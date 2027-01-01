@@ -2107,13 +2107,40 @@
       { week: 9, title: 'Tuần 9: Kỹ năng tự lập chuẩn bị vào Lớp 1', world: 'skill', lessonId: 'sk-school' }
     ];
 
+    const REWARD_ICONS = [
+      { id: 'park',       emoji: '🎡', label: 'Công viên',    bg: '#E0F2FE', border: '#7DD3FC' },
+      { id: 'book',       emoji: '📚', label: 'Truyện tranh', bg: '#F3E8FF', border: '#D8B4FE' },
+      { id: 'crayon',     emoji: '🎨', label: 'Bút màu',      bg: '#FEF3C7', border: '#FCD34D' },
+      { id: 'cake',       emoji: '🧁', label: 'Làm bánh',     bg: '#FFE4E6', border: '#FDA4AF' },
+      { id: 'lego',       emoji: '🧱', label: 'Lắp ghép',     bg: '#DCFCE7', border: '#86EFAC' },
+      { id: 'sticker',    emoji: '✨', label: 'Sticker',      bg: '#FEF9C3', border: '#FDE047' },
+      { id: 'icecream',   emoji: '🍦', label: 'Ăn kem',       bg: '#FCE7F3', border: '#F9A8D4' },
+      { id: 'pizza',      emoji: '🍕', label: 'Pizza / Đồ ăn',bg: '#FFEDD5', border: '#FDBA74' },
+      { id: 'milk_tea',   emoji: '🧋', label: 'Đồ uống ngon', bg: '#FEF3C7', border: '#F59E0B' },
+      { id: 'fruit',      emoji: '🍓', label: 'Trái cây',     bg: '#FFE4E6', border: '#FB7185' },
+      { id: 'car',        emoji: '🚗', label: 'Ô tô đồ chơi', bg: '#DBEAFE', border: '#60A5FA' },
+      { id: 'robot',      emoji: '🤖', label: 'Robot',        bg: '#E0E7FF', border: '#818CF8' },
+      { id: 'doll',       emoji: '🧸', label: 'Gấu bông',     bg: '#FEF3C7', border: '#FBBF24' },
+      { id: 'ball',       emoji: '⚽', label: 'Bóng đá',      bg: '#DCFCE7', border: '#4ADE80' },
+      { id: 'bike',       emoji: '🚲', label: 'Đạp xe',       bg: '#CFFAFE', border: '#22D3EE' },
+      { id: 'zoo',        emoji: '🦁', label: 'Đi sở thú',    bg: '#FFEDD5', border: '#FB923C' },
+      { id: 'swim',       emoji: '🏊', label: 'Đi bơi',       bg: '#E0F2FE', border: '#38BDF8' },
+      { id: 'movie',      emoji: '🎬', label: 'Xem hoạt hình',bg: '#EDE9FE', border: '#A78BFA' },
+      { id: 'game_time',  emoji: '🎮', label: 'Chơi thêm giờ',bg: '#E0E7FF', border: '#6366F1' },
+      { id: 'music',      emoji: '🎵', label: 'Đàn / Nhạc',   bg: '#FCE7F3', border: '#F472B6' },
+      { id: 'backpack',   emoji: '🎒', label: 'Đồ học tập',   bg: '#DBEAFE', border: '#3B82F6' },
+      { id: 'hug',        emoji: '❤️', label: 'Ôm bố mẹ',     bg: '#FFE4E6', border: '#F43F5E' },
+      { id: 'trophy',     emoji: '🏆', label: 'Cúp bé ngoan', bg: '#FEF9C3', border: '#EAB308' },
+      { id: 'gift',       emoji: '🎁', label: 'Quà bí mật',   bg: '#FFE4E6', border: '#FB7185' }
+    ];
+
     const DEFAULT_REWARDS = [
-      { id: 'rw-park', title: 'Đi công viên cuối tuần cùng bố mẹ', cost: 20, prop: 'duck' },
-      { id: 'rw-story', title: 'Đọc thêm 2 cuốn truyện tranh trước giờ ngủ', cost: 12, prop: 'book' },
-      { id: 'rw-crayon', title: 'Hộp bút màu sáp 24 màu mới', cost: 35, prop: 'palette' },
-      { id: 'rw-cake', title: 'Cùng mẹ làm bánh thơm ngon tại nhà', cost: 25, prop: 'apple' },
-      { id: 'rw-lego', title: '30 phút chơi lắp ghép sáng tạo', cost: 15, prop: 'gift' },
-      { id: 'rw-backpack', title: 'Sticker trang trí cặp sách Lớp 1', cost: 18, prop: 'backpack' }
+      { id: 'rw-park', title: 'Đi công viên cuối tuần cùng bố mẹ', cost: 20, prop: 'duck', icon: 'park' },
+      { id: 'rw-story', title: 'Đọc thêm 2 cuốn truyện tranh trước giờ ngủ', cost: 12, prop: 'book', icon: 'book' },
+      { id: 'rw-crayon', title: 'Hộp bút màu sáp 24 màu mới', cost: 35, prop: 'palette', icon: 'crayon' },
+      { id: 'rw-cake', title: 'Cùng mẹ làm bánh thơm ngon tại nhà', cost: 25, prop: 'apple', icon: 'cake' },
+      { id: 'rw-lego', title: '30 phút chơi lắp ghép sáng tạo', cost: 15, prop: 'gift', icon: 'lego' },
+      { id: 'rw-backpack', title: 'Sticker trang trí cặp sách Lớp 1', cost: 18, prop: 'backpack', icon: 'sticker' }
     ];
 
     /* =========================================================================
@@ -18163,11 +18190,14 @@ QUY TẮC TUYỆT ĐỐI:
           </div>
 
           <div class="no-print" style="background:#F7F3EB;padding:14px;border-radius:20px;margin-bottom:14px;">
-            <div style="font-weight:900;margin-bottom:8px;">Thêm phần thưởng mới vào Kho quà của gia đình:</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div style="font-weight:900;">Kho quà đổi sao của gia đình (có 24 Icon trực quan & giọng đọc):</div>
+              <button class="btn-clay btn-clay-sm btn-clay-amber" style="min-height:40px;font-size:13px;" onclick="App.openRewardManagerModal()">🎁 Mở Trình Tạo & Chọn Icon Quà</button>
+            </div>
             <div class="flex flex-wrap gap-2">
-              <input id="rw-title" placeholder="Ví dụ: Đi nhà sách cuối tuần..." style="flex:1;min-width:180px;height:48px;border-radius:14px;border:2px solid #D8C8B0;padding:0 12px;font-weight:800;" />
-              <input id="rw-cost" type="number" min="5" max="200" value="20" style="width:90px;height:48px;border-radius:14px;border:2px solid #D8C8B0;padding:0 12px;font-weight:800;" />
-              <button class="btn-clay btn-clay-sm btn-clay-green" onclick="ParentGate.addCustomReward()">+ Thêm quà</button>
+              <input id="rw-title" placeholder="Ví dụ: Đi nhà sách cuối tuần..." style="flex:1;min-width:180px;height:48px;background:#FFFFFF;color:#173B56;border-radius:14px;border:2px solid #D8C8B0;padding:0 12px;font-weight:800;" />
+              <input id="rw-cost" type="number" min="1" max="200" value="20" style="width:90px;height:48px;background:#FFFFFF;color:#173B56;border-radius:14px;border:2px solid #D8C8B0;padding:0 12px;font-weight:800;" />
+              <button class="btn-clay btn-clay-sm btn-clay-green" onclick="ParentGate.addCustomReward()">+ Thêm nhanh</button>
             </div>
           </div>
 
@@ -19454,35 +19484,299 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         notifyToast('Thói quen tốt bảo vệ mắt (+1 sao)!');
       },
 
-      /* ================= MÀN HÌNH KHO QUÀ CỬA HÀNG ĐỒ CHƠI 3D ================= */
+      /* ================= MÀN HÌNH KHO QUÀ CỬA HÀNG ĐỒ CHƠI 3D (CÓ CHẠM ĐỌC & PHỤ HUYNH TỰ TẠO QUÀ + ICON) ================= */
+      rewardSpeakingId: null,
+      rewardDraft: { editId: null, title: '', cost: 15, icon: 'gift' },
+
+      escGiftHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      },
+
+      resolveRewardIcon(rw) {
+        if (rw && rw.icon) {
+          const found = REWARD_ICONS.find(x => x.id === rw.icon);
+          if (found) return found;
+        }
+        const legacyMap = { duck: 'park', book: 'book', palette: 'crayon', apple: 'cake', gift: 'lego', backpack: 'sticker' };
+        const mappedId = rw && rw.id === 'rw-park' ? 'park'
+          : rw && rw.id === 'rw-story' ? 'book'
+          : rw && rw.id === 'rw-crayon' ? 'crayon'
+          : rw && rw.id === 'rw-cake' ? 'cake'
+          : rw && rw.id === 'rw-lego' ? 'lego'
+          : rw && rw.id === 'rw-backpack' ? 'sticker'
+          : (rw && legacyMap[rw.prop]) || 'gift';
+        return REWARD_ICONS.find(x => x.id === mappedId) || REWARD_ICONS[REWARD_ICONS.length - 1];
+      },
+
+      renderRewardIcon(rw, size = 90) {
+        const ic = this.resolveRewardIcon(rw);
+        const emojiSize = Math.round(size * 0.54);
+        return `
+          <div style="width:${size}px;height:${size}px;border-radius:50%;background:${ic.bg};border:4px solid ${ic.border};box-shadow:0 5px 0 ${ic.border}66, inset 0 4px 8px rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;font-size:${emojiSize}px;line-height:1;user-select:none;margin:0 auto;">
+            <span role="img" aria-label="${this.escGiftHtml(ic.label)}">${ic.emoji}</span>
+          </div>`;
+      },
+
+      speakReward(rwId) {
+        const p = Store.current();
+        const rw = (Store.data.rewards || DEFAULT_REWARDS).find(x => x.id === rwId);
+        if (!rw) return;
+        AudioFX.tap();
+        this.rewardSpeakingId = rwId;
+        this.render();
+        const stars = p.stars || 0;
+        const msg = stars >= rw.cost
+          ? `Món quà: ${rw.title}. Cần ${rw.cost} ngôi sao. Con đã đủ sao rồi, bấm nút màu xanh bên dưới để đổi quà nhé!`
+          : `Món quà: ${rw.title}. Cần ${rw.cost} ngôi sao. Con đang có ${stars} sao, cố gắng kiếm thêm ${rw.cost - stars} ngôi sao nữa nhé!`;
+        VoiceAI.speak(msg, null, 'guide');
+        clearTimeout(this._rwSpeakTimer);
+        this._rwSpeakTimer = setTimeout(() => {
+          if (this.rewardSpeakingId === rwId) { this.rewardSpeakingId = null; if (this.view === 'gifts') this.render(); }
+        }, 2800);
+      },
+
+      openRewardManagerModal(editId = null) {
+        if (editId) {
+          const rw = (Store.data.rewards || DEFAULT_REWARDS).find(x => x.id === editId);
+          if (rw) {
+            this.rewardDraft = { editId: rw.id, title: rw.title, cost: rw.cost, icon: this.resolveRewardIcon(rw).id };
+          }
+        } else if (!this.rewardDraft || this.rewardDraft.editId) {
+          this.rewardDraft = { editId: null, title: '', cost: 15, icon: 'icecream' };
+        }
+        this.renderRewardManagerModal();
+      },
+
+      selectRewardDraftIcon(iconId) {
+        this.rewardDraft.icon = iconId;
+        const titleEl = document.getElementById('rw-mgr-title');
+        const costEl = document.getElementById('rw-mgr-cost');
+        if (titleEl) this.rewardDraft.title = titleEl.value;
+        if (costEl) this.rewardDraft.cost = Math.max(1, parseInt(costEl.value, 10) || 15);
+        AudioFX.tap();
+        this.renderRewardManagerModal();
+      },
+
+      setRewardDraftCost(val) {
+        const titleEl = document.getElementById('rw-mgr-title');
+        if (titleEl) this.rewardDraft.title = titleEl.value;
+        this.rewardDraft.cost = val;
+        AudioFX.tap();
+        this.renderRewardManagerModal();
+      },
+
+      previewRewardDraftVoice() {
+        const titleEl = document.getElementById('rw-mgr-title');
+        const costEl = document.getElementById('rw-mgr-cost');
+        const ic = REWARD_ICONS.find(x => x.id === this.rewardDraft.icon) || REWARD_ICONS[0];
+        const t = ((titleEl ? titleEl.value : this.rewardDraft.title) || ic.label).trim();
+        const c = Math.max(1, parseInt(costEl ? costEl.value : this.rewardDraft.cost, 10) || 15);
+        AudioFX.tap();
+        VoiceAI.speak(`Món quà: ${t}. Cần ${c} ngôi sao để đổi nhé!`, null, 'guide');
+      },
+
+      saveRewardFromModal() {
+        const titleEl = document.getElementById('rw-mgr-title');
+        const costEl = document.getElementById('rw-mgr-cost');
+        const title = String(titleEl ? titleEl.value : this.rewardDraft.title || '').trim();
+        const cost = Math.max(1, Math.min(500, parseInt(costEl ? costEl.value : this.rewardDraft.cost, 10) || 15));
+        const icon = this.rewardDraft.icon || 'gift';
+        if (!title) {
+          notifyToast('Ba mẹ hãy nhập tên món quà trước khi lưu nhé!');
+          if (titleEl) titleEl.focus();
+          return;
+        }
+        Store.data.rewards = Array.isArray(Store.data.rewards) ? Store.data.rewards : DEFAULT_REWARDS.map(x => ({ ...x }));
+        if (this.rewardDraft.editId) {
+          const idx = Store.data.rewards.findIndex(x => x.id === this.rewardDraft.editId);
+          if (idx >= 0) {
+            Store.data.rewards[idx] = { ...Store.data.rewards[idx], title, cost, icon };
+          }
+          notifyToast(`Đã cập nhật món quà "${title}"!`);
+        } else {
+          Store.data.rewards.unshift({ id: 'rw-' + Date.now(), title, cost, prop: 'gift', icon });
+          notifyToast(`Đã thêm quà mới "${title}" vào Kho Quà!`);
+        }
+        this.rewardDraft = { editId: null, title: '', cost: 15, icon: 'gift' };
+        Store.save();
+        AudioFX.chimeSuccess();
+        this.render();
+        this.renderRewardManagerModal();
+      },
+
+      deleteRewardFromModal(rwId) {
+        Store.data.rewards = (Store.data.rewards || DEFAULT_REWARDS).filter(x => x.id !== rwId);
+        if (this.rewardDraft && this.rewardDraft.editId === rwId) {
+          this.rewardDraft = { editId: null, title: '', cost: 15, icon: 'gift' };
+        }
+        Store.save();
+        AudioFX.tap();
+        notifyToast('Đã xóa món quà khỏi Kho Quà!');
+        this.render();
+        this.renderRewardManagerModal();
+      },
+
+      resetDefaultRewards() {
+        Store.data.rewards = DEFAULT_REWARDS.map(x => ({ ...x }));
+        this.rewardDraft = { editId: null, title: '', cost: 15, icon: 'gift' };
+        Store.save();
+        AudioFX.tap();
+        notifyToast('Đã khôi phục 6 món quà mặc định!');
+        this.render();
+        this.renderRewardManagerModal();
+      },
+
+      renderRewardManagerModal() {
+        const d = this.rewardDraft || { editId: null, title: '', cost: 15, icon: 'icecream' };
+        const rewards = Store.data.rewards || DEFAULT_REWARDS;
+        const curIc = REWARD_ICONS.find(x => x.id === d.icon) || REWARD_ICONS[0];
+        const previewTitle = (d.title || '').trim() || `Ví dụ: ${curIc.label} cuối tuần`;
+        App.openModal(`
+          <div id="rw-manager-modal">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="node-ribbon" style="background:#FFE6A3;color:#804D00;">👨‍👩‍👧 KHU PHỤ HUYNH — TỰ TẠO QUÀ ĐỔI SAO</span>
+                <h3 style="font-size:21px;font-weight:900;margin-top:4px;color:#173B56;">${d.editId ? '✏️ Chỉnh sửa món quà' : '🎁 Tạo Món Quà Mới Cho Bé'}</h3>
+              </div>
+              <button class="btn-clay btn-clay-sm" onclick="App.closeModal()">Đóng</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start mb-4">
+              <!-- FORM TẠO / SỬA QUÀ + CHỌN 24 ICON -->
+              <div class="lg:col-span-8 space-y-3" style="background:#FFFDF8;border:2.5px solid #F2DFBD;border-radius:22px;padding:14px;">
+                <div>
+                  <label style="font-size:13.5px;font-weight:900;color:#173B56;display:block;margin-bottom:4px;">1. Tên món quà (Cô Linh sẽ đọc câu này khi bé chạm vào quà):</label>
+                  <div class="flex flex-wrap gap-2">
+                    <input id="rw-mgr-title" value="${this.escGiftHtml(d.title)}" oninput="App.rewardDraft.title=this.value;const el=document.getElementById('rw-live-title');if(el)el.textContent=this.value.trim()||'${this.escGiftHtml(curIc.label)}';"
+                      placeholder="Ví dụ: Ăn 1 cây kem ốc quế, Mua bộ Lego mới..."
+                      style="flex:1;min-width:200px;height:46px;background:#FFFFFF;color:#173B56;border:2px solid #D8C8B0;border-radius:14px;padding:0 12px;font-weight:800;font-size:15px;" />
+                    <button type="button" class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:46px;" onclick="App.previewRewardDraftVoice()">🔊 Nghe thử</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label style="font-size:13.5px;font-weight:900;color:#173B56;display:block;margin-bottom:4px;">2. Số sao cần để đổi quà:</label>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input id="rw-mgr-cost" type="number" min="1" max="500" value="${d.cost}" oninput="App.rewardDraft.cost=Math.max(1,parseInt(this.value,10)||1);const el=document.getElementById('rw-live-cost');if(el)el.textContent=App.rewardDraft.cost+' sao';"
+                      style="width:100px;height:44px;background:#FFFFFF;color:#173B56;border:2px solid #D8C8B0;border-radius:14px;padding:0 12px;font-weight:900;font-size:16px;" />
+                    ${[5, 10, 15, 20, 30, 50].map(v => `
+                      <button type="button" class="btn-clay btn-clay-sm ${Number(d.cost) === v ? 'btn-clay-amber' : ''}" style="min-height:38px;padding:0 12px;font-size:13px;" onclick="App.setRewardDraftCost(${v})">★ ${v}</button>`).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label style="font-size:13.5px;font-weight:900;color:#173B56;display:block;margin-bottom:6px;">3. Chọn Icon hình ảnh hiển thị ngoài màn hình (giúp bé chưa biết chữ nhận ra ngay!):</label>
+                  <div id="rw-icon-picker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:230px;overflow-y:auto;padding:4px;">
+                    ${REWARD_ICONS.map(ic => {
+                      const active = d.icon === ic.id;
+                      return `
+                        <button type="button" data-icon-id="${ic.id}" onclick="App.selectRewardDraftIcon('${ic.id}')"
+                          style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;border-radius:16px;cursor:pointer;transition:transform 0.12s;
+                            background:${active ? ic.bg : '#FFFFFF'};
+                            border:3px solid ${active ? '#1B8FE3' : '#E2E8F0'};
+                            box-shadow:${active ? '0 0 0 3px #BFDBFE' : '0 2px 0 #E2E8F0'};">
+                          <span style="font-size:30px;line-height:1;">${ic.emoji}</span>
+                          <span style="font-size:11px;font-weight:900;color:#173B56;line-height:1.2;text-align:center;">${ic.label}</span>
+                        </button>`;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2 pt-1">
+                  ${d.editId ? `<button type="button" class="btn-clay btn-clay-sm" onclick="App.openRewardManagerModal(null)">Hủy sửa</button>` : ''}
+                  <button type="button" class="btn-clay btn-clay-green" onclick="App.saveRewardFromModal()">
+                    ${d.editId ? '✓ Lưu thay đổi món quà' : '✨ Thêm quà này vào Kho Quà'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- THẺ XEM TRƯỚC TRỰC TIẾP (HIỂN THỊ Y HỆT NGOÀI MÀN HÌNH CỦA BÉ) -->
+              <div class="lg:col-span-4" style="background:#FFF8E8;border:2.5px dashed #F59E0B;border-radius:22px;padding:14px;">
+                <div style="font-size:12.5px;font-weight:900;color:#92400E;margin-bottom:10px;text-align:center;">👀 Xem trước thẻ quà bé sẽ thấy:</div>
+                <div onclick="App.previewRewardDraftVoice()" style="background:#FFFFFF;border:3.5px solid #F2DFBD;border-radius:24px;padding:16px;box-shadow:0 5px 0 #E3CEAA;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;cursor:pointer;position:relative;">
+                  <span style="position:absolute;top:10px;right:10px;background:#EFF6FF;border:2px solid #93C5FD;color:#145A96;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:900;">🔊</span>
+                  ${this.renderRewardIcon({ icon: d.icon }, 84)}
+                  <div id="rw-live-title" style="font-size:16.5px;font-weight:900;line-height:1.3;color:#173B56;">${this.escGiftHtml(previewTitle)}</div>
+                  <div class="flex items-center gap-1 font-black text-amber-700" style="font-size:16px;">
+                    ${ClayArt.starIcon(20)} <span id="rw-live-cost">${d.cost} sao</span>
+                  </div>
+                  <div style="width:100%;padding:8px;border-radius:14px;background:#22A958;color:#FFF;font-weight:900;font-size:13.5px;">Đổi món quà này</div>
+                </div>
+                <div style="font-size:11.5px;font-weight:700;color:#78350F;text-align:center;margin-top:8px;">Bấm vào thẻ xem trước để nghe thử Cô Linh đọc!</div>
+              </div>
+            </div>
+
+            <!-- DANH SÁCH QUÀ ĐANG CÓ TRONG KHO (SỬA / XÓA / NGHE THỬ) -->
+            <div style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:20px;padding:12px;">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div style="font-size:14.5px;font-weight:900;color:#173B56;">📋 Danh sách quà đang hiển thị cho bé (${rewards.length} món):</div>
+                <button type="button" class="btn-clay btn-clay-sm" style="min-height:34px;font-size:12px;padding:0 10px;" onclick="App.resetDefaultRewards()">↺ Khôi phục quà mặc định</button>
+              </div>
+              <div class="space-y-2" style="max-height:220px;overflow-y:auto;">
+                ${rewards.map(rw => {
+                  const ic = this.resolveRewardIcon(rw);
+                  return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-2xl" style="background:#FFFFFF;border:2px solid #E2E8F0;">
+                      <div class="flex items-center gap-3" style="min-width:0;flex:1;">
+                        <span style="width:42px;height:42px;border-radius:50%;background:${ic.bg};border:2.5px solid ${ic.border};display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">${ic.emoji}</span>
+                        <div style="min-width:0;">
+                          <div style="font-size:14px;font-weight:900;color:#173B56;">${this.escGiftHtml(rw.title)}</div>
+                          <div style="font-size:12px;font-weight:800;color:#B45309;">★ ${rw.cost} sao • Icon: ${ic.label}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:34px;padding:0 10px;font-size:12px;" onclick="App.speakReward('${rw.id}')">🔊</button>
+                        <button type="button" class="btn-clay btn-clay-sm btn-clay-amber" style="min-height:34px;padding:0 10px;font-size:12px;" onclick="App.openRewardManagerModal('${rw.id}')">✏️ Sửa</button>
+                        <button type="button" class="btn-clay btn-clay-sm btn-clay-pink" style="min-height:34px;padding:0 10px;font-size:12px;" onclick="App.deleteRewardFromModal('${rw.id}')">🗑️</button>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `);
+      },
+
       renderGiftShop() {
         const p = Store.current();
         const rewards = Store.data.rewards || DEFAULT_REWARDS;
         return `
           <section class="story-panel" style="background:linear-gradient(180deg,#FFF8E8 0%,#FFFDF9 100%);">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <span class="node-ribbon" style="background:#FFE6A3;color:#804D00;">Cửa hàng phần thưởng gia đình</span>
-                <h2 style="font-size:26px;font-weight:900;margin-top:4px;">Kho Quà Đổi Sao Của ${p.name}</h2>
+                <h2 style="font-size:26px;font-weight:900;margin-top:4px;">Kho Quà Đổi Sao Của ${this.escGiftHtml(p.name)}</h2>
+                <div style="font-size:13.5px;font-weight:800;color:#145A96;margin-top:4px;">🔊 Chạm vào hình món quà bất kỳ để nghe Cô Linh đọc đó là quà gì nhé!</div>
               </div>
-              <div class="clay-pill star-pill" style="cursor:default;">
-                <span>${ClayArt.starIcon(26)}</span>
-                <span>Con đang có ${p.stars} sao</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-parent-create-reward" class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:48px;" onclick="App.openRewardManagerModal(null)">
+                  👨‍👩‍👧 Phụ huynh tự tạo quà
+                </button>
+                <div class="clay-pill star-pill" style="cursor:default;">
+                  <span>${ClayArt.starIcon(26)}</span>
+                  <span>Con đang có ${p.stars} sao</span>
+                </div>
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;">
+            <div id="gift-shop-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;">
               ${rewards.map(rw => {
                 const enough = (p.stars || 0) >= rw.cost;
+                const speaking = this.rewardSpeakingId === rw.id;
                 return `
-                  <div style="background:#FFFFFF;border:3.5px solid #F2DFBD;border-radius:28px;padding:18px;box-shadow:0 6px 0 #E3CEAA;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;gap:10px;">
-                    <div>${ClayArt.propSVG(rw.prop || 'gift', 88)}</div>
-                    <div style="font-size:18px;font-weight:900;line-height:1.3;">${rw.title}</div>
+                  <div class="gift-reward-card" data-rw-id="${rw.id}" onclick="App.speakReward('${rw.id}')"
+                    style="position:relative;cursor:pointer;background:#FFFFFF;border:3.5px solid ${speaking ? '#1B8FE3' : '#F2DFBD'};border-radius:28px;padding:18px;box-shadow:${speaking ? '0 0 0 5px #BFDBFE, 0 6px 0 #1B8FE3' : '0 6px 0 #E3CEAA'};display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;gap:10px;transition:transform 0.14s, border-color 0.15s;">
+                    <button type="button" aria-label="Nghe đọc tên món quà" onclick="event.stopPropagation();App.speakReward('${rw.id}')"
+                      style="position:absolute;top:12px;right:12px;min-width:40px;height:40px;border-radius:50%;background:${speaking ? '#1B8FE3' : '#EFF6FF'};color:${speaking ? '#FFFFFF' : '#145A96'};border:2.5px solid ${speaking ? '#145A96' : '#93C5FD'};display:inline-flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;box-shadow:0 2px 0 #93C5FD;">
+                      🔊
+                    </button>
+                    <div style="margin-top:4px;">${this.renderRewardIcon(rw, 92)}</div>
+                    <div style="font-size:18px;font-weight:900;line-height:1.3;color:#173B56;">${this.escGiftHtml(rw.title)}</div>
                     <div class="flex items-center gap-1 font-black text-amber-700" style="font-size:18px;">
                       ${ClayArt.starIcon(22)} <span>${rw.cost} sao</span>
                     </div>
                     <button class="btn-clay btn-clay-sm ${enough ? 'btn-clay-green' : ''}" style="width:100%;${enough ? '' : 'opacity:0.65;'}"
-                      onclick="App.redeemReward('${rw.id}')">
+                      onclick="event.stopPropagation();App.redeemReward('${rw.id}')">
                       ${enough ? 'Đổi món quà này' : 'Cần thêm ' + (rw.cost - (p.stars || 0)) + ' sao'}
                     </button>
                   </div>
@@ -19494,7 +19788,7 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
               <div style="margin-top:24px;background:#EFFBF3;border:3px solid #8CE0AC;border-radius:24px;padding:16px;">
                 <div style="font-size:18px;font-weight:900;color:#146434;margin-bottom:8px;">Phiếu quà con đã đổi thành công (Đưa bố mẹ xem nhé):</div>
                 <div class="flex flex-wrap gap-2">
-                  ${p.redeemed.map(r => `<span class="node-ribbon" style="background:#FFFFFF;border:2px solid #7AD9A0;color:#173B56;font-size:14px;padding:6px 14px;">★ ${r.title} (${r.date})</span>`).join('')}
+                  ${p.redeemed.map(r => `<span class="node-ribbon" style="background:#FFFFFF;border:2px solid #7AD9A0;color:#173B56;font-size:14px;padding:6px 14px;">★ ${this.escGiftHtml(r.title)} (${this.escGiftHtml(r.date)})</span>`).join('')}
                 </div>
               </div>
             ` : ''}
