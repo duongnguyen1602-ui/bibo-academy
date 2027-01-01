@@ -2021,7 +2021,9 @@
         if (!this.data.voiceProfileId) this.data.voiceProfileId = 'nu-linh-hn';
         if (typeof this.data.preferredVoiceURI !== 'string') this.data.preferredVoiceURI = '';
         if (!this.data.hwAiConfig || typeof this.data.hwAiConfig !== 'object') {
-          this.data.hwAiConfig = { mode: 'none', proxyUrl: '', geminiKey: '', model: 'gemini-2.5-flash', consentAccepted: false };
+          this.data.hwAiConfig = { mode: 'offline_ocr', proxyUrl: '', geminiKey: '', model: 'gemini-2.5-flash', consentAccepted: false };
+        } else if (this.data.hwAiConfig.mode === 'none') {
+          this.data.hwAiConfig.mode = 'offline_ocr';
         }
         this.data.profiles.forEach(p => {
           this.ensureVnProfile(p);
@@ -13642,8 +13644,343 @@
     };
 
     /* -------------------------------------------------------------------------
-       5. HW_VISION — KẾT NỐI AI VISION THẬT (BACKEND PROXY HOẶC GEMINI KEY CỤC BỘ)
-          TUYỆT ĐỐI KHÔNG NHÚNG KEY VÀO MÃ NGUỒN, KHÔNG GIẢ LẬP OCR KHI CHƯA KẾT NỐI!
+       4B. HW_OFFLINE_OCR — AI OCR CHẠY TRỰC TIẾP TRÊN MÁY (OFFLINE WASM + CHROME NANO)
+           - Không cần API Key, không cần máy chủ, không gửi ảnh ra ngoài!
+           - Tầng 1: Nếu Chrome có sẵn Gemini Nano đa phương thức (window.LanguageModel), dùng AI Vision nội bộ 100% offline.
+           - Tầng 2: Tesseract.js WASM (vie+eng) chạy trực tiếp trên trình duyệt, tự lưu cache IndexedDB để dùng OFFLINE các lần sau + bộ phân tích cấu trúc Toán / Tiếng Việt / Phonics thông minh!
+    ------------------------------------------------------------------------- */
+    const HW_OFFLINE_OCR = {
+      worker: null,
+      workerPromise: null,
+      cachedReady: false,
+
+      /* Tiền xử lý nâng tương phản đen-trắng giúp OCR đọc chữ in & phép tính sắc nét hơn */
+      async enhanceForOcr(dataUrl) {
+        const img = await HW_PREPROCESS.loadImage(dataUrl);
+        const targetW = Math.min(1800, Math.max(900, img.naturalWidth || img.width || 900));
+        const scale = targetW / Math.max(1, img.naturalWidth || img.width || 900);
+        const w = Math.round((img.naturalWidth || img.width || 900) * scale);
+        const h = Math.round((img.naturalHeight || img.height || 600) * scale);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        let minL = 255, maxL = 0;
+        const lums = new Uint8Array(w * h);
+        for (let i = 0, p = 0; i < lums.length; i++, p += 4) {
+          const lum = Math.round(0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]);
+          lums[i] = lum;
+          if (lum < minL) minL = lum;
+          if (lum > maxL) maxL = lum;
+        }
+        const span = Math.max(20, maxL - minL);
+        for (let i = 0, p = 0; i < lums.length; i++, p += 4) {
+          let v = Math.round(((lums[i] - minL) / span) * 255);
+          /* Giãn tương phản nhẹ giữ nguyên dấu tiếng Việt mảnh */
+          v = v < 145 ? Math.max(0, Math.round(v * 0.78)) : Math.min(255, Math.round(255 - (255 - v) * 0.65));
+          d[p] = d[p + 1] = d[p + 2] = v;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return { dataUrl: c.toDataURL('image/png'), width: w, height: h };
+      },
+
+      /* Tầng 1 (nếu trình duyệt có Chrome Built-in AI Gemini Nano Multimodal chạy hoàn toàn Offline) */
+      async tryChromeBuiltInVision(pageObj, pageNum) {
+        try {
+          if (typeof window.LanguageModel === 'undefined' || !window.LanguageModel.availability) return null;
+          const avail = await window.LanguageModel.availability({ expectedInputs: [{ type: 'image' }, { type: 'text' }] });
+          if (avail !== 'available') return null;
+          const session = await window.LanguageModel.create({ expectedInputs: [{ type: 'image' }, { type: 'text' }] });
+          const dataUrl = HW_STORE.getPageDataUrl(pageObj);
+          const blob = await (await fetch(dataUrl)).blob();
+          const raw = await session.prompt([{
+            role: 'user',
+            content: [
+              { type: 'text', value: HW_VISION.buildVisionPrompt(pageNum) },
+              { type: 'image', value: blob }
+            ]
+          }]);
+          if (session.destroy) session.destroy();
+          const parsed = HW_PARSER.parseAiJson(raw, pageNum);
+          parsed.engineUsed = 'chrome_nano';
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      },
+
+      /* Tải Tesseract.js v5 một lần (tự cache gói ngôn ngữ Việt-Anh vào IndexedDB để dùng Offline) */
+      ensureTesseractScript() {
+        return new Promise((resolve, reject) => {
+          if (window.Tesseract && window.Tesseract.createWorker) return resolve(window.Tesseract);
+          const sc = document.createElement('script');
+          sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          sc.onload = () => (window.Tesseract && window.Tesseract.createWorker) ? resolve(window.Tesseract) : reject(new Error('Không khởi tạo được bộ đọc OCR trên máy.'));
+          sc.onerror = () => reject(new Error('Thiết bị đang ngoại tuyến và chưa kịp lưu gói OCR Việt–Anh lần đầu. Chỉ cần mở 1 lần khi có mạng để máy tự lưu cache offline; hiện tại con vẫn có thể bấm "Mở ngay trên Bàn Học" để làm trực tiếp trên ảnh gốc!'));
+          document.head.appendChild(sc);
+        });
+      },
+
+      async getWorker(onProgress) {
+        if (this.worker) return this.worker;
+        if (this.workerPromise) return this.workerPromise;
+        this.workerPromise = (async () => {
+          const Tess = await this.ensureTesseractScript();
+          const w = await Tess.createWorker(['vie', 'eng'], 1, {
+            logger: (m) => {
+              if (!onProgress || !m) return;
+              const pct = Math.round((m.progress || 0) * 100);
+              if (m.status === 'loading language traineddata') {
+                onProgress(`Đang tải gói chữ Việt–Anh lần đầu để lưu chạy Offline (${pct}%)...`);
+              } else if (m.status === 'recognizing text') {
+                onProgress(`Đang đọc đề bài trực tiếp trên máy (${pct}%)...`);
+              }
+            }
+          });
+          this.worker = w;
+          this.cachedReady = true;
+          return w;
+        })().catch(err => {
+          this.workerPromise = null;
+          throw err;
+        });
+        return this.workerPromise;
+      },
+
+      /* Bộ chuyển đổi các dòng OCR thật (+ bbox thật) thành câu hỏi tương tác Bibo Academy */
+      parseOcrLinesToQuestions(lines, imgW, imgH, pageNum = 1) {
+        const cleanLines = (lines || [])
+          .map(ln => ({
+            text: HW_PARSER.sanitizePlain(ln.text || '').replace(/[|¦]/g, ' ').replace(/\s+/g, ' ').trim(),
+            confidence: Number(ln.confidence != null ? ln.confidence : 75),
+            bbox: ln.bbox || { x0: 40, y0: 40, x1: (imgW || 800) - 40, y1: 120 }
+          }))
+          .filter(ln => ln.text.length >= 2);
+
+        const toNormBbox = (b) => {
+          const W = Math.max(1, imgW || 800), H = Math.max(1, imgH || 600);
+          return [
+            Math.max(0, Math.min(990, Math.round((b.y0 / H) * 1000))),
+            Math.max(0, Math.min(990, Math.round((b.x0 / W) * 1000))),
+            Math.max(10, Math.min(1000, Math.round((b.y1 / H) * 1000))),
+            Math.max(10, Math.min(1000, Math.round((b.x1 / W) * 1000)))
+          ];
+        };
+
+        let detectedTitle = '';
+        let bodyLines = cleanLines.slice();
+        if (bodyLines.length >= 2 && /^(phiếu|bài tập|đề|toán|tiếng việt|english|worksheet|kiểm tra)/i.test(bodyLines[0].text) && !/[+\-−=<>?]/.test(bodyLines[0].text)) {
+          detectedTitle = bodyLines.shift().text;
+        }
+
+        /* Gom các dòng thuộc cùng 1 câu hỏi (theo dấu hiệu Câu 1 / Bài 1 / 1. / 1) / Q1 hoặc dòng phép tính độc lập) */
+        const blocks = [];
+        const qStartRe = /^(?:câu|bài|q|question)\s*\d+\s*[:.)\-]?|\d+\s*[.)]\s+/i;
+        const optRe = /^[A-D]\s*[.)]\s+/i;
+        const eqLineRe = /\b\d{1,2}\s*[+\-−–]\s*\d{1,2}\s*=/;
+
+        bodyLines.forEach(ln => {
+          const isNewQ = qStartRe.test(ln.text) || (eqLineRe.test(ln.text) && !optRe.test(ln.text));
+          if (!blocks.length || (isNewQ && !optRe.test(ln.text))) {
+            blocks.push({ lines: [ln], bbox: { ...ln.bbox } });
+          } else {
+            const cur = blocks[blocks.length - 1];
+            cur.lines.push(ln);
+            cur.bbox = {
+              x0: Math.min(cur.bbox.x0, ln.bbox.x0),
+              y0: Math.min(cur.bbox.y0, ln.bbox.y0),
+              x1: Math.max(cur.bbox.x1, ln.bbox.x1),
+              y1: Math.max(cur.bbox.y1, ln.bbox.y1)
+            };
+          }
+        });
+
+        const questions = [];
+        const subjVotes = { math: 0, vn: 0, en: 0 };
+
+        blocks.forEach((blk, idx) => {
+          const joined = blk.lines.map(l => l.text).join(' ').trim();
+          const avgConf = blk.lines.reduce((a, l) => a + l.confidence, 0) / Math.max(1, blk.lines.length);
+          const confState = avgConf >= 68 ? 'recognized' : avgConf >= 40 ? 'needs_confirm' : 'unreadable';
+          const normBox = toNormBbox(blk.bbox);
+          const low = joined.toLowerCase();
+
+          /* 1. Phát hiện Phép cộng / Phép trừ CPA (VD: 5 + 3 = ?, 8 - 3 = ...) */
+          const mathM = /(\d{1,2})\s*([+\-−–])\s*(\d{1,2})(?:\s*=\s*([?._\s]*\d*))?/.exec(joined);
+          if (mathM) {
+            const a = Number(mathM[1]);
+            const op = (mathM[2] === '+') ? '+' : '-';
+            const b = Number(mathM[3]);
+            if (a <= 20 && b <= 20 && (op === '+' ? (a + b <= 20) : (a >= b))) {
+              subjVotes.math++;
+              const ans = op === '+' ? (a + b) : (a - b);
+              const rawRight = (mathM[4] || '').replace(/[?._\s]/g, '');
+              const handwriting = (rawRight && /^\d+$/.test(rawRight)) ? rawRight : '';
+              const opts = MATH_GENERATOR.shuffle(Array.from(new Set([ans, Math.max(0, ans - 1), ans + 1, ans + 2]))).slice(0, 4).map(String);
+              questions.push(HW_PARSER.normalizeQuestion({
+                number: questions.length + 1, page: pageNum, bbox: normBox, subject: 'math', type: 'add_sub',
+                prompt: `Tính phép tính: ${a} ${op === '-' ? '−' : '+'} ${b} = ?`,
+                instruction: op === '-' ? `Con có ${a} đồ vật, đưa ${b} đồ vật ra ngoài rồi đếm số còn lại nhé!` : `Gộp thêm ${b} đồ vật vào nhóm ${a} đồ vật rồi đếm tổng nhé!`,
+                handwritingDetected: handwriting,
+                confidence: confState,
+                mathOp: { a, b, op, prop: op === '-' ? 'fish' : 'apple' },
+                options: opts, answer: String(ans),
+                steps: op === '-'
+                  ? [`Ban đầu có ${a} đồ vật.`, `Chạm đưa ${b} đồ vật ra ngoài.`, `Đếm số đồ vật còn lại để tìm kết quả!`]
+                  : [`Trong giỏ đang có ${a} đồ vật.`, `Chạm đưa thêm ${b} đồ vật vào giỏ.`, `Đếm tổng tất cả số đồ vật!`],
+                skills: [op === '-' ? 'math:subtraction' : 'math:addition']
+              }, idx, pageNum));
+              return;
+            }
+          }
+
+          /* 2. Phát hiện So sánh (>, <, =) */
+          const cmpM = /(\d{1,2})\s*(?:\.\.\.|___|\[[^\]]*\]|\(\s*\)|và)\s*(\d{1,2})/i.exec(joined);
+          if (cmpM && (low.includes('so sánh') || low.includes('dấu') || joined.includes('...') || joined.includes('___') || joined.includes('['))) {
+            subjVotes.math++;
+            const a = Number(cmpM[1]), b = Number(cmpM[2]);
+            const ans = a > b ? '> (Lớn hơn)' : a < b ? '< (Bé hơn)' : '= (Bằng nhau)';
+            questions.push(HW_PARSER.normalizeQuestion({
+              number: questions.length + 1, page: pageNum, bbox: normBox, subject: 'math', type: 'mcq',
+              prompt: `Điền dấu so sánh thích hợp: ${a}  [ ? ]  ${b}`,
+              confidence: confState,
+              options: ['> (Lớn hơn)', '< (Bé hơn)', '= (Bằng nhau)'],
+              answer: ans,
+              steps: [`So sánh số lượng ${a} và ${b}.`, `Miệng dấu mở rộng luôn hướng về phía số lớn hơn!`],
+              skills: ['math:compare']
+            }, idx, pageNum));
+            return;
+          }
+
+          /* 3. Phát hiện Sắp xếp dãy số */
+          if (low.includes('sắp xếp') || low.includes('thứ tự')) {
+            const nums = (joined.match(/\b\d{1,2}\b/g) || []).filter((n, i) => !(i === 0 && qStartRe.test(joined)));
+            const uniqNums = Array.from(new Set(nums));
+            if (uniqNums.length >= 3 && uniqNums.length <= 6) {
+              subjVotes.math++;
+              const desc = low.includes('lớn đến bé') || low.includes('giảm dần');
+              const sorted = uniqNums.slice().sort((x, y) => desc ? (Number(y) - Number(x)) : (Number(x) - Number(y)));
+              questions.push(HW_PARSER.normalizeQuestion({
+                number: questions.length + 1, page: pageNum, bbox: normBox, subject: 'math', type: 'order',
+                prompt: joined,
+                confidence: confState,
+                orderItems: uniqNums, answer: sorted,
+                steps: [desc ? 'Tìm số lớn nhất đặt lên đầu tiên.' : 'Tìm số bé nhất đặt lên đầu tiên.', 'Tiếp tục chọn lần lượt các số còn lại!'],
+                skills: ['math:order']
+              }, idx, pageNum));
+              return;
+            }
+          }
+
+          /* 4. Phát hiện Trắc nghiệm có các phương án A. B. C. D. */
+          const optMatches = joined.match(/[A-D]\s*[.)]\s*[^A-D]+/g);
+          if (optMatches && optMatches.length >= 2) {
+            const promptPart = joined.slice(0, joined.indexOf(optMatches[0])).trim() || joined;
+            const opts = optMatches.map(o => o.trim());
+            const subj = /\b(cat|dog|sun|apple|listen|choose|circle|word)\b/i.test(joined) ? 'en' : 'vn';
+            subjVotes[subj]++;
+            questions.push(HW_PARSER.normalizeQuestion({
+              number: questions.length + 1, page: pageNum, bbox: normBox, subject: subj, type: 'mcq',
+              prompt: promptPart,
+              instruction: 'Ba mẹ có thể bấm "✏️ Sửa OCR" để xác nhận đáp án tham chiếu nếu cần chấm tự động.',
+              confidence: 'needs_confirm',
+              options: opts, answer: opts[0],
+              steps: ['Đọc kỹ từng phương án A, B, C rồi chọn câu trả lời đúng nhất nhé!'],
+              skills: [`${subj}:mcq`]
+            }, idx, pageNum));
+            return;
+          }
+
+          /* 5. Phát hiện Tập viết */
+          if (low.includes('tập viết') || low.includes('tô chữ') || low.includes('viết chữ')) {
+            subjVotes.vn++;
+            const sampleM = /["“'‘]([a-zA-Z0-9ăâđêôơưĂÂĐÊÔƠƯ]{1,4})["”'’]/.exec(joined);
+            questions.push(HW_PARSER.normalizeQuestion({
+              number: questions.length + 1, page: pageNum, bbox: normBox, subject: 'vn', type: 'writing',
+              prompt: joined,
+              writingSample: sampleM ? sampleM[1] : 'a',
+              confidence: confState,
+              steps: ['Bấm "Xem nét chậm" để quan sát hướng bút rồi dùng tay tô cẩn thận nhé!'],
+              skills: ['vn:writing']
+            }, idx, pageNum));
+            return;
+          }
+
+          /* 6. Phát hiện Điền vào chỗ trống (___ / ...) */
+          if (joined.includes('___') || joined.includes('...') || low.includes('điền')) {
+            const isEn = /\b(fill|word|cat|dog|sun|pen|bat|mat|letter)\b/i.test(joined);
+            const subj = isEn ? 'en' : 'vn';
+            subjVotes[subj]++;
+            questions.push(HW_PARSER.normalizeQuestion({
+              number: questions.length + 1, page: pageNum, bbox: normBox, subject: subj, type: 'fill',
+              prompt: joined,
+              instruction: 'Ba mẹ có thể bấm "✏️ Sửa OCR" để nhập đáp án tham chiếu cho câu điền khuyết này.',
+              confidence: 'needs_confirm',
+              answer: '',
+              steps: ['Đọc kỹ câu hỏi và suy nghĩ chữ hoặc số phù hợp điền vào ô trống!'],
+              skills: [`${subj}:fill`]
+            }, idx, pageNum));
+            return;
+          }
+
+          /* 7. Câu hỏi hình ảnh / đếm tranh / sơ đồ phức tạp: KHÔNG tự bịa số lượng — giữ nguyên ảnh gốc để làm trực tiếp! */
+          const subj = low.includes('đếm') || low.includes('hình') ? 'math' : (/\b(the|and|cat|dog|sun|red|blue|circle)\b/i.test(joined) ? 'en' : 'general');
+          if (subjVotes[subj] != null) subjVotes[subj]++;
+          questions.push(HW_PARSER.normalizeQuestion({
+            number: questions.length + 1, page: pageNum, bbox: normBox, subject: subj, type: 'image_annotate',
+            prompt: joined,
+            instruction: 'Dùng bút vẽ, khoanh tròn hoặc tô màu ngay trên ảnh gốc (hoặc ba mẹ bấm "✏️ Sửa OCR" để chuyển sang dạng trắc nghiệm/điền số).',
+            confidence: confState === 'recognized' ? 'needs_confirm' : confState,
+            useOriginalCrop: true,
+            steps: ['Quan sát trực tiếp hình minh họa trên trang bài tập gốc.', 'Dùng bút màu hoặc công cụ khoanh tròn để hoàn thành bài!'],
+            skills: [`${subj}:image_annotate`]
+          }, idx, pageNum));
+        });
+
+        const topSubj = subjVotes.math >= subjVotes.vn && subjVotes.math >= subjVotes.en && subjVotes.math > 0 ? 'math'
+          : subjVotes.en > subjVotes.vn && subjVotes.en > 0 ? 'en'
+          : subjVotes.vn > 0 ? 'vn' : 'mixed';
+
+        return {
+          title: detectedTitle || `Bài tập phân tích trên máy (Trang ${pageNum})`,
+          subject: topSubj,
+          pageClarity: questions.length ? 'clear' : 'blurry',
+          pageWarning: questions.length ? '' : 'Chưa đọc được dòng chữ in rõ ràng trên trang này — giữ nguyên ảnh gốc để con tương tác trực tiếp!',
+          engineUsed: 'offline_tesseract',
+          questions
+        };
+      },
+
+      async analyzePage(pageObj, pageNum, onProgress) {
+        /* Ưu tiên 1: Chrome Built-in Gemini Nano Multimodal (nếu trình duyệt đã cài sẵn, 100% Offline) */
+        if (onProgress) onProgress(`Trang ${pageNum}: Kiểm tra AI nội bộ trên thiết bị...`);
+        const nanoRes = await this.tryChromeBuiltInVision(pageObj, pageNum);
+        if (nanoRes && nanoRes.questions && nanoRes.questions.length) return nanoRes;
+
+        /* Ưu tiên 2: Tesseract.js WASM (vie+eng) chạy trực tiếp trên trình duyệt + cache Offline */
+        if (onProgress) onProgress(`Trang ${pageNum}: Đang tăng độ sắc nét ảnh trước khi đọc chữ...`);
+        const rawUrl = HW_STORE.getPageDataUrl(pageObj);
+        const enhanced = await this.enhanceForOcr(rawUrl);
+        const worker = await this.getWorker(onProgress);
+        if (onProgress) onProgress(`Trang ${pageNum}: Đang nhận diện chữ Việt–Anh & phép tính trên máy...`);
+        const ret = await worker.recognize(enhanced.dataUrl);
+        const lines = (ret && ret.data && Array.isArray(ret.data.lines) && ret.data.lines.length)
+          ? ret.data.lines
+          : String((ret && ret.data && ret.data.text) || '').split('\n').filter(Boolean).map((t, i) => ({
+              text: t, confidence: (ret && ret.data && ret.data.confidence) || 65,
+              bbox: { x0: 40, y0: 40 + i * 48, x1: enhanced.width - 40, y1: 82 + i * 48 }
+            }));
+        return this.parseOcrLinesToQuestions(lines, enhanced.width, enhanced.height, pageNum);
+      }
+    };
+
+    /* -------------------------------------------------------------------------
+       5. HW_VISION — BỘ ĐIỀU PHỐI PHÂN TÍCH 3 TẦNG (OFFLINE TRÊN MÁY • PROXY • GEMINI)
+          MẶC ĐỊNH CHẠY NGAY TRÊN MÁY (OFFLINE OCR, KHÔNG CẦN KEY) • KHÔNG GIẢ LẬP OCR!
     ------------------------------------------------------------------------- */
     const HW_VISION = {
       busy: false,
@@ -13652,14 +13989,15 @@
       pendingConnection: false,
 
       getConfig() {
-        const cfg = (Store.data && Store.data.hwAiConfig) || { mode: 'none', proxyUrl: '', geminiKey: '', model: 'gemini-2.5-flash', consentAccepted: false };
+        const cfg = (Store.data && Store.data.hwAiConfig) || { mode: 'offline_ocr', proxyUrl: '', geminiKey: '', model: 'gemini-2.5-flash', consentAccepted: false };
+        if (cfg.mode === 'none') cfg.mode = 'offline_ocr';
         return cfg;
       },
 
       saveConfig(next) {
         const cur = this.getConfig();
         Store.data.hwAiConfig = {
-          mode: next.mode || cur.mode || 'none',
+          mode: next.mode || cur.mode || 'offline_ocr',
           proxyUrl: String(next.proxyUrl != null ? next.proxyUrl : cur.proxyUrl || '').trim(),
           geminiKey: String(next.geminiKey != null ? next.geminiKey : cur.geminiKey || '').trim(),
           model: String(next.model || cur.model || 'gemini-2.5-flash').trim(),
@@ -13668,8 +14006,14 @@
         Store.save();
       },
 
+      isCloudMode() {
+        const c = this.getConfig();
+        return c.mode === 'proxy' || c.mode === 'gemini';
+      },
+
       isConfigured() {
         const c = this.getConfig();
+        if (c.mode === 'offline_ocr') return true;
         if (c.mode === 'proxy' && /^https?:\/\//i.test(c.proxyUrl)) return true;
         if (c.mode === 'gemini' && c.geminiKey.length >= 15) return true;
         return false;
@@ -13717,6 +14061,14 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
 
       async callProviderForPage(pageObj, pageNum) {
         const cfg = this.getConfig();
+        if (cfg.mode === 'offline_ocr') {
+          return HW_OFFLINE_OCR.analyzePage(pageObj, pageNum, (txt) => {
+            this.progressText = txt;
+            const el = document.getElementById('hw-vision-progress');
+            if (el) el.textContent = '🧠 ' + txt;
+          });
+        }
+
         const dataUrl = HW_STORE.getPageDataUrl(pageObj);
         const m = /^data:(image\/[a-z+]+);base64,(.+)$/i.exec(dataUrl || '');
         if (!m) throw new Error(`Trang ${pageNum} không có dữ liệu ảnh hợp lệ.`);
@@ -13769,14 +14121,14 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
           this.lastError = 'Vui lòng chọn ít nhất 1 trang để phân tích.';
           return { ok: false, error: this.lastError };
         }
+        const cfg = this.getConfig();
         if (!this.isConfigured()) {
           this.pendingConnection = true;
-          this.lastError = 'Chức năng AI phân tích ảnh tự động đang chờ kết nối dịch vụ AI Vision (Máy chủ Proxy hoặc Gemini API Key trong Cổng Phụ Huynh). Hệ thống KHÔNG giả lập kết quả OCR khi chưa có kết nối thật.';
+          this.lastError = 'Chế độ AI Vision Cloud chưa có URL Proxy hoặc Gemini API Key. Ba mẹ có thể nhập khóa ở ⚙️ Cấu hình AI, hoặc chuyển về chế độ "AI OCR trực tiếp trên máy (Offline)" miễn phí không cần khóa!';
           return { ok: false, pendingConnection: true, error: this.lastError };
         }
-        const cfg = this.getConfig();
-        if (!cfg.consentAccepted) {
-          this.lastError = 'Ba mẹ vui lòng xác nhận đồng ý gửi ảnh bài tập (đã cắt/che thông tin cá nhân nếu cần) tới dịch vụ AI Vision đã cấu hình.';
+        if (this.isCloudMode() && !cfg.consentAccepted) {
+          this.lastError = 'Ba mẹ vui lòng xác nhận đồng ý gửi ảnh bài tập (đã cắt/che thông tin cá nhân nếu cần) tới dịch vụ AI Vision Cloud đã cấu hình.';
           return { ok: false, needConsent: true, error: this.lastError };
         }
 
@@ -13785,12 +14137,16 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
         const pageWarnings = [];
         let detectedTitle = titleOverride || '';
         let detectedSubject = 'mixed';
+        let usedEngine = cfg.mode;
         try {
           for (let i = 0; i < selected.length; i++) {
             const pg = selected[i];
-            this.progressText = `Đang phân tích Trang ${pg.pageNum} (${i + 1}/${selected.length}) bằng AI Vision...`;
+            this.progressText = cfg.mode === 'offline_ocr'
+              ? `Đang đọc & phân tích Trang ${pg.pageNum} (${i + 1}/${selected.length}) trực tiếp trên máy...`
+              : `Đang phân tích Trang ${pg.pageNum} (${i + 1}/${selected.length}) bằng AI Vision Cloud...`;
             App.render();
             const parsed = await this.callProviderForPage(pg, pg.pageNum);
+            if (parsed.engineUsed) usedEngine = parsed.engineUsed;
             if (!detectedTitle && parsed.title) detectedTitle = parsed.title;
             if (parsed.subject && detectedSubject === 'mixed') detectedSubject = parsed.subject;
             if (parsed.pageWarning) pageWarnings.push(`Trang ${pg.pageNum}: ${parsed.pageWarning}`);
@@ -13806,7 +14162,7 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
             selected.forEach((pg, idx) => {
               allQuestions.push(HW_PARSER.normalizeQuestion({
                 number: idx + 1, page: pg.pageNum, subject: 'general', type: 'image_annotate',
-                prompt: `Trang ${pg.pageNum}: Chưa nhận diện rõ văn bản câu hỏi — con có thể làm trực tiếp trên ảnh gốc hoặc ba mẹ bấm "Sửa đề OCR".`,
+                prompt: `Trang ${pg.pageNum}: Chưa đọc được dòng chữ in rõ ràng — con có thể làm trực tiếp trên ảnh gốc hoặc ba mẹ bấm "✏️ Sửa đề OCR".`,
                 confidence: 'needs_confirm', useOriginalCrop: true
               }, idx, pg.pageNum));
             });
@@ -13817,6 +14173,7 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
             createdAt: Date.now(), updatedAt: Date.now(),
             subject: detectedSubject,
             sourceKind: selected[0].sourceKind || 'image',
+            engineUsed: usedEngine,
             isSample: false,
             status: 'unstarted',
             currentQuestionIdx: 0,
@@ -13832,7 +14189,7 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
           HW_STORE.upsert(ws);
           return { ok: true, worksheet: ws };
         } catch (err) {
-          this.lastError = err.message || 'Lỗi khi kết nối dịch vụ AI Vision.';
+          this.lastError = err.message || 'Lỗi khi phân tích trang bài tập.';
           return { ok: false, error: this.lastError };
         } finally {
           this.busy = false;
@@ -14841,23 +15198,23 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
           <div class="space-y-3">
             <div>
               <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">Nội dung đề bài:</label>
-              <textarea id="hw-edit-prompt" rows="3" style="width:100%;border:2px solid #CBD5E1;border-radius:14px;padding:10px;font-weight:700;">${HW_UTILS.escHtml(q.prompt)}</textarea>
+              <textarea id="hw-edit-prompt" rows="3" style="width:100%;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:14px;padding:10px;font-weight:700;">${HW_UTILS.escHtml(q.prompt)}</textarea>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">Dạng tương tác:</label>
-                <select id="hw-edit-type" style="width:100%;height:44px;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:800;">
+                <select id="hw-edit-type" style="width:100%;height:44px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:800;">
                   ${HW_PARSER.ALLOWED_TYPES.map(tp => `<option value="${tp}" ${q.type === tp ? 'selected' : ''}>${HW_UTILS.typeLabel(tp)}</option>`).join('')}
                 </select>
               </div>
               <div>
                 <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">Đáp án tham chiếu (nếu chấm tự động):</label>
-                <input id="hw-edit-answer" value="${HW_UTILS.escHtml(Array.isArray(q.answer) ? q.answer.join(', ') : q.answer)}" style="width:100%;height:44px;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:800;" />
+                <input id="hw-edit-answer" value="${HW_UTILS.escHtml(Array.isArray(q.answer) ? q.answer.join(', ') : q.answer)}" style="width:100%;height:44px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:800;" />
               </div>
             </div>
             <div>
               <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">Các phương án lựa chọn (cách nhau bằng dấu | nếu là trắc nghiệm/điền khuyết):</label>
-              <input id="hw-edit-options" value="${HW_UTILS.escHtml((q.options || []).join(' | '))}" style="width:100%;height:44px;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:800;" />
+              <input id="hw-edit-options" value="${HW_UTILS.escHtml((q.options || []).join(' | '))}" style="width:100%;height:44px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:800;" />
             </div>
             <div class="flex justify-end gap-2 pt-2">
               <button class="btn-clay btn-clay-sm" onclick="App.closeModal()">Hủy</button>
@@ -14898,32 +15255,32 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
         const c = HW_VISION.getConfig();
         App.openModal(`
           <div class="flex items-center justify-between gap-2 mb-3">
-            <h3 style="font-size:20px;font-weight:900;">🤖 Cấu hình Dịch vụ AI Vision (Bảo mật)</h3>
+            <h3 style="font-size:20px;font-weight:900;">🧠 Cấu hình AI Phân tích Bài tập (Offline & Cloud)</h3>
             <button class="btn-clay btn-clay-sm" onclick="App.closeModal()">Đóng</button>
           </div>
-          <div style="background:#FFF8E7;border:2px solid #FDE68A;border-radius:16px;padding:10px 12px;font-size:13px;font-weight:700;color:#78350F;margin-bottom:12px;">
-            <b>Nguyên tắc bảo mật trẻ em:</b> Không bao giờ nhúng khóa API bí mật vào mã nguồn công khai hay GitHub Pages. Ba mẹ có thể kết nối <b>Máy chủ Proxy riêng</b> (khóa lưu phía server) hoặc nhập <b>Gemini API Key cá nhân</b> (chỉ lưu cục bộ trong trình duyệt máy này).
+          <div style="background:#ECFDF5;border:2px solid #86EFAC;border-radius:16px;padding:10px 12px;font-size:13px;font-weight:700;color:#14532D;margin-bottom:12px;">
+            <b>Mặc định chạy trực tiếp trên máy (Offline OCR Việt–Anh):</b> Miễn phí, không cần API Key, ảnh không rời khỏi máy bé, tự lưu bộ nhớ đệm để dùng cả khi mất mạng (sau lần tải đầu). Nếu cần AI đọc cả chữ viết tay phức tạp & đếm hình vẽ tranh, ba mẹ có thể nâng cấp sang Proxy hoặc Gemini Vision Cloud bên dưới.
           </div>
           <div class="space-y-3">
             <div>
-              <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">Chế độ kết nối AI Vision:</label>
-              <select id="hw-cfg-mode" style="width:100%;height:46px;border:2px solid #CBD5E1;border-radius:14px;padding:0 10px;font-weight:800;">
-                <option value="none" ${c.mode === 'none' ? 'selected' : ''}>Chưa kết nối (Dùng chế độ thủ công & Phiếu mẫu)</option>
-                <option value="proxy" ${c.mode === 'proxy' ? 'selected' : ''}>Máy chủ Backend Proxy (Khuyến nghị bảo mật cao)</option>
-                <option value="gemini" ${c.mode === 'gemini' ? 'selected' : ''}>Google Gemini Vision API Key (Lưu cục bộ trên thiết bị này)</option>
+              <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">Chế độ phân tích bài tập:</label>
+              <select id="hw-cfg-mode" style="width:100%;height:46px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:14px;padding:0 10px;font-weight:800;">
+                <option value="offline_ocr" ${c.mode === 'offline_ocr' ? 'selected' : ''}>🧠 Trực tiếp trên máy — Offline OCR Việt–Anh & Chrome AI (Mặc định • Không cần Key)</option>
+                <option value="proxy" ${c.mode === 'proxy' ? 'selected' : ''}>☁️ AI Vision Cloud — Máy chủ Backend Proxy riêng (Bảo mật cao)</option>
+                <option value="gemini" ${c.mode === 'gemini' ? 'selected' : ''}>☁️ AI Vision Cloud — Gemini API Key cá nhân (Lưu cục bộ trên thiết bị này)</option>
               </select>
             </div>
             <div>
-              <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">URL Máy chủ Proxy (nếu chọn Proxy):</label>
-              <input id="hw-cfg-proxy" value="${HW_UTILS.escHtml(c.proxyUrl)}" placeholder="https://your-worker.workers.dev/analyze" style="width:100%;height:44px;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:700;" />
+              <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">URL Máy chủ Proxy (chỉ cần nếu chọn Proxy Cloud):</label>
+              <input id="hw-cfg-proxy" value="${HW_UTILS.escHtml(c.proxyUrl)}" placeholder="https://your-worker.workers.dev/analyze" style="width:100%;height:44px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:700;" />
             </div>
             <div>
-              <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">Gemini API Key cá nhân (nếu chọn Gemini cục bộ):</label>
-              <input id="hw-cfg-key" type="password" value="${HW_UTILS.escHtml(c.geminiKey)}" placeholder="AIza..." style="width:100%;height:44px;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:700;" />
+              <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">Gemini API Key cá nhân (chỉ cần nếu chọn Gemini Cloud):</label>
+              <input id="hw-cfg-key" type="password" value="${HW_UTILS.escHtml(c.geminiKey)}" placeholder="AIza..." style="width:100%;height:44px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:700;" />
             </div>
             <label class="flex items-start gap-2 cursor-pointer" style="font-size:13px;font-weight:700;">
               <input id="hw-cfg-consent" type="checkbox" ${c.consentAccepted ? 'checked' : ''} style="margin-top:4px;width:18px;height:18px;" />
-              <span>Tôi đồng ý gửi ảnh trang bài tập (đã cho phép cắt/che tên trường của bé) tới dịch vụ AI Vision đã chọn ở trên để trích xuất bài học.</span>
+              <span>Nếu bật chế độ Cloud (Proxy/Gemini), tôi đồng ý gửi ảnh bài tập đã cắt/che thông tin cá nhân tới dịch vụ AI đã chọn.</span>
             </label>
             <div class="flex justify-end gap-2 pt-2">
               <button class="btn-clay btn-clay-sm" onclick="App.closeModal()">Đóng</button>
@@ -14935,7 +15292,7 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
 
       saveAiConfigFromModal() {
         HW_VISION.saveConfig({
-          mode: (document.getElementById('hw-cfg-mode') || {}).value || 'none',
+          mode: (document.getElementById('hw-cfg-mode') || {}).value || 'offline_ocr',
           proxyUrl: (document.getElementById('hw-cfg-proxy') || {}).value || '',
           geminiKey: (document.getElementById('hw-cfg-key') || {}).value || '',
           consentAccepted: !!(document.getElementById('hw-cfg-consent') || {}).checked
@@ -14943,7 +15300,8 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
         HW_VISION.pendingConnection = false;
         HW_VISION.lastError = '';
         App.closeModal();
-        notifyToast(HW_VISION.isConfigured() ? 'Đã lưu cấu hình AI Vision thành công!' : 'Đã lưu trạng thái (chưa kết nối AI ngoài).');
+        const mode = HW_VISION.getConfig().mode;
+        notifyToast(mode === 'offline_ocr' ? 'Đã bật chế độ AI OCR trực tiếp trên máy (Offline, không cần Key)!' : HW_VISION.isConfigured() ? 'Đã lưu cấu hình AI Vision Cloud thành công!' : 'Đã lưu cấu hình — vui lòng nhập đủ URL Proxy hoặc API Key.');
         App.render();
       },
 
@@ -15085,7 +15443,7 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="node-ribbon" style="background:${HW_VISION.isConfigured() ? '#DCFCE7' : '#FEF3C7'};color:${HW_VISION.isConfigured() ? '#146C38' : '#92400E'};">
-                  ${HW_VISION.isConfigured() ? '🤖 AI Vision: Đã kết nối' : '⏳ AI Vision: Chờ kết nối'}
+                  ${HW_VISION.getConfig().mode === 'offline_ocr' ? '🧠 AI Trên Máy (Offline OCR): Sẵn sàng' : HW_VISION.isConfigured() ? '☁️ AI Vision Cloud: Đã kết nối' : '⏳ AI Vision Cloud: Thiếu khóa'}
                 </span>
                 <button class="btn-clay btn-clay-sm" style="min-height:42px;font-size:13px;" onclick="HW_APP.openAiConfigModal()">⚙️ Cấu hình AI</button>
               </div>
@@ -15253,7 +15611,7 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
             </div>
 
             ${HW_CAMERA.pdfLoading ? `<div class="p-4 mb-3 rounded-2xl text-center font-black" style="background:#EEF8FF;color:#145A96;">⏳ ${HW_UTILS.escHtml(HW_CAMERA.pdfStatus)}</div>` : ''}
-            ${HW_VISION.busy ? `<div class="p-4 mb-3 rounded-2xl text-center font-black" style="background:#DCFCE7;color:#146C38;">🤖 ${HW_UTILS.escHtml(HW_VISION.progressText)}</div>` : ''}
+            ${HW_VISION.busy ? `<div id="hw-vision-progress" class="p-4 mb-3 rounded-2xl text-center font-black" style="background:#DCFCE7;color:#146C38;border:2px solid #86EFAC;">🧠 ${HW_UTILS.escHtml(HW_VISION.progressText)}</div>` : ''}
 
             ${!pg ? `<div class="p-6 text-center font-bold">Chưa có trang nào. Hãy chụp ảnh hoặc tải tệp lên nhé!</div>` : `
               <!-- DANH SÁCH TRANG (CHỌN TRANG CẦN HỌC) -->
@@ -15291,8 +15649,8 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
                 <!-- CỘT PHẢI: CÔNG CỤ XOAY, CẮT, CHE TÊN RIÊNG TƯ & PHÂN TÍCH AI -->
                 <div class="lg:col-span-5 space-y-3" style="background:#FFFDF8;border:2.5px solid #E7DAC4;border-radius:22px;padding:14px;">
                   <div>
-                    <label style="font-size:12.5px;font-weight:900;display:block;margin-bottom:4px;">Tên bài tập:</label>
-                    <input value="${HW_UTILS.escHtml(this.stagedTitle)}" oninput="HW_APP.stagedTitle=this.value" placeholder="Ví dụ: Phiếu Toán tuần 5..." style="width:100%;height:42px;border:2px solid #D8C8B0;border-radius:12px;padding:0 10px;font-weight:800;" />
+                    <label style="font-size:12.5px;font-weight:900;display:block;margin-bottom:4px;color:#173B56;">Tên bài tập:</label>
+                    <input value="${HW_UTILS.escHtml(this.stagedTitle)}" oninput="HW_APP.stagedTitle=this.value" placeholder="Ví dụ: Phiếu Toán tuần 5..." style="width:100%;height:42px;background:#FFFFFF;color:#173B56;border:2px solid #D8C8B0;border-radius:12px;padding:0 10px;font-weight:800;" />
                   </div>
 
                   <div class="flex flex-wrap gap-2">
@@ -15312,22 +15670,29 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
                     <button class="btn-clay btn-clay-sm mt-2" style="min-height:36px;width:100%;font-size:12.5px;" onclick="HW_APP.applyCropAndPrivacy(${this.stagedActiveIdx})">✂️ Áp dụng cắt ảnh</button>
                   </div>
 
-                  <!-- THÔNG BÁO QUYỀN RIÊNG TƯ -->
-                  <label class="flex items-start gap-2 cursor-pointer p-2 rounded-xl" style="background:#EFF6FF;font-size:12px;font-weight:700;color:#1E3A8A;">
-                    <input type="checkbox" ${cfg.consentAccepted ? 'checked' : ''} onchange="HW_VISION.saveConfig({consentAccepted:this.checked});App.render();" style="margin-top:2px;width:17px;height:17px;" />
-                    <span>Tôi đồng ý gửi ${selectedCount} trang bài tập đã chọn tới dịch vụ AI Vision đã cấu hình (không dùng cho mục đích khác, có thể xóa bất cứ lúc nào).</span>
-                  </label>
+                  <!-- TRẠNG THÁI XỬ LÝ OFFLINE TRÊN MÁY HOẶC CLOUD -->
+                  ${cfg.mode === 'offline_ocr' ? `
+                    <div class="p-3 rounded-xl" style="background:#ECFDF5;border:2px solid #86EFAC;font-size:12.5px;font-weight:800;color:#14532D;">
+                      <div>🔒 <b>Chế độ AI OCR trực tiếp trên máy (Miễn phí • Offline):</b> Ảnh được đọc trực tiếp trong trình duyệt (không gửi ra máy chủ, không cần API Key). Sau lần tải gói Việt–Anh đầu tiên sẽ chạy được cả khi ngoại tuyến!</div>
+                      <div style="font-size:11.5px;font-weight:700;color:#166534;margin-top:4px;">Muốn AI đọc cả chữ viết tay phức tạp & đếm tranh vẽ? <button style="text-decoration:underline;font-weight:900;background:none;border:none;color:#145A96;cursor:pointer;" onclick="HW_APP.openAiConfigModal()">Nâng cấp AI Vision Cloud</button></div>
+                    </div>`
+                  : `
+                    <label class="flex items-start gap-2 cursor-pointer p-2 rounded-xl" style="background:#EFF6FF;font-size:12px;font-weight:700;color:#1E3A8A;">
+                      <input type="checkbox" ${cfg.consentAccepted ? 'checked' : ''} onchange="HW_VISION.saveConfig({consentAccepted:this.checked});App.render();" style="margin-top:2px;width:17px;height:17px;" />
+                      <span>Tôi đồng ý gửi ${selectedCount} trang bài tập đã chọn tới dịch vụ AI Vision Cloud đã cấu hình (không dùng cho mục đích khác, có thể xóa bất cứ lúc nào).</span>
+                    </label>`}
 
                   ${HW_VISION.lastError ? `
                     <div id="hw-vision-notice" class="p-3 rounded-xl" style="background:${HW_VISION.pendingConnection ? '#FEF3C7' : '#FEE2E2'};border:2px solid ${HW_VISION.pendingConnection ? '#F59E0B' : '#FCA5A5'};font-size:12.5px;font-weight:800;color:${HW_VISION.pendingConnection ? '#92400E' : '#B91C1C'};">
                       <div>${HW_VISION.pendingConnection ? '⏳' : '⚠️'} ${HW_UTILS.escHtml(HW_VISION.lastError)}</div>
                       <div class="flex flex-wrap gap-2 mt-2">
-                        <button class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:36px;font-size:12px;" onclick="HW_APP.openAiConfigModal()">⚙️ Kết nối AI Vision ngay</button>
+                        ${cfg.mode !== 'offline_ocr' ? `<button class="btn-clay btn-clay-sm btn-clay-green" style="min-height:36px;font-size:12px;" onclick="HW_VISION.saveConfig({mode:'offline_ocr'});HW_VISION.lastError='';HW_VISION.pendingConnection=false;App.render();">🧠 Dùng AI OCR Offline (Miễn phí)</button>` : ''}
+                        <button class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:36px;font-size:12px;" onclick="HW_APP.openAiConfigModal()">⚙️ Cấu hình AI</button>
                       </div>
                     </div>` : ''}
 
                   <button class="btn-clay btn-clay-green" style="width:100%;" onclick="HW_APP.runAiAnalyze()" ${HW_VISION.busy ? 'disabled' : ''}>
-                    🤖 Phân tích ${selectedCount} trang bằng AI Vision
+                    ${cfg.mode === 'offline_ocr' ? `🧠 Phân tích ${selectedCount} trang ngay trên máy (Offline OCR)` : `☁️ Phân tích ${selectedCount} trang bằng AI Vision Cloud`}
                   </button>
                   <button class="btn-clay btn-clay-sm btn-clay-blue" style="width:100%;" onclick="HW_APP.createManualWorksheetFromStaged()">
                     ✏️ Mở ngay trên Bàn Học (Làm trực tiếp trên ảnh gốc)
@@ -15494,7 +15859,7 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
                     ${chatMsgs.slice(-4).map(m => `<div style="font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:12px;background:${m.role === 'user' ? '#EEF8FF' : '#FEF9C3'};"><b>${m.role === 'user' ? 'Bé:' : 'Cô Linh:'}</b> ${HW_UTILS.escHtml(m.text)}</div>`).join('')}
                   </div>` : ''}
                 <div class="flex gap-2">
-                  <input id="hw-ask-input" placeholder="Ví dụ: Cô ơi câu này làm sao ạ?" onkeydown="if(event.key==='Enter'){HW_TUTOR.askAboutQuestion(HW_APP.getActiveWorksheet(),HW_APP.getCurrentQuestion(HW_APP.getActiveWorksheet()),this.value);this.value='';}" style="flex:1;height:42px;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:700;font-size:13.5px;" />
+                  <input id="hw-ask-input" placeholder="Ví dụ: Cô ơi câu này làm sao ạ?" onkeydown="if(event.key==='Enter'){HW_TUTOR.askAboutQuestion(HW_APP.getActiveWorksheet(),HW_APP.getCurrentQuestion(HW_APP.getActiveWorksheet()),this.value);this.value='';}" style="flex:1;height:42px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:700;font-size:13.5px;" />
                   <button class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:42px;" onclick="const i=document.getElementById('hw-ask-input');if(i){HW_TUTOR.askAboutQuestion(HW_APP.getActiveWorksheet(),HW_APP.getCurrentQuestion(HW_APP.getActiveWorksheet()),i.value);i.value='';}">Hỏi cô</button>
                 </div>
               </div>
@@ -15520,7 +15885,7 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
           return `
             <div class="text-center">
               <div style="font-size:14px;font-weight:800;color:#475569;margin-bottom:8px;">Nhập câu trả lời hoặc chạm chọn thẻ gợi ý:</div>
-              <input id="hw-fill-input" value="${HW_UTILS.escHtml(q.state.userAnswer || '')}" oninput="HW_APP.setAnswer(this.value)" placeholder="Điền chữ hoặc số vào đây..." style="width:100%;max-width:340px;height:54px;border:3px solid #60A5FA;border-radius:16px;text-align:center;font-size:22px;font-weight:900;margin-bottom:12px;" />
+              <input id="hw-fill-input" value="${HW_UTILS.escHtml(q.state.userAnswer || '')}" oninput="HW_APP.setAnswer(this.value)" placeholder="Điền chữ hoặc số vào đây..." style="width:100%;max-width:340px;height:54px;background:#FFFFFF;color:#173B56;border:3px solid #60A5FA;border-radius:16px;text-align:center;font-size:22px;font-weight:900;margin-bottom:12px;" />
               ${(q.options || []).length ? `
                 <div class="flex flex-wrap justify-center gap-2">
                   ${q.options.map(opt => `<button class="btn-clay btn-clay-sm ${q.state.userAnswer === opt ? 'btn-clay-blue' : ''}" onclick="HW_APP.setAnswer('${HW_UTILS.escHtml(opt).replace(/'/g, "\\'")}')">${HW_UTILS.escHtml(opt)}</button>`).join('')}
@@ -15730,7 +16095,7 @@ QUY TẮC BẢO MẬT & CHÍNH XÁC TUYỆT ĐỐI:
               <button class="btn-clay btn-clay-sm" style="min-height:36px;font-size:12px;" onclick="HW_APP.openAiConfigModal()">⚙️ ${HW_VISION.isConfigured() ? 'Đổi cấu hình AI Vision' : 'Kết nối AI Vision'}</button>
             </div>
             <div style="font-size:12.5px;font-weight:700;color:#475569;margin-bottom:8px;">
-              Trạng thái dịch vụ AI Vision: <b>${cfg.mode === 'proxy' && cfg.proxyUrl ? 'Máy chủ Proxy riêng' : cfg.mode === 'gemini' && cfg.geminiKey ? 'Gemini Vision API (cục bộ)' : 'Chưa kết nối (đang dùng thủ công / phiếu mẫu)'}</b> • Tổng số bài tập của ${HW_UTILS.escHtml(p.name)}: <b>${list.length}</b>
+              Trạng thái phân tích AI: <b>${cfg.mode === 'offline_ocr' ? 'AI OCR trực tiếp trên máy (Miễn phí • Offline)' : cfg.mode === 'proxy' && cfg.proxyUrl ? 'Máy chủ Proxy Cloud' : cfg.mode === 'gemini' && cfg.geminiKey ? 'Gemini Vision API (cục bộ)' : 'Chế độ Cloud chưa nhập khóa'}</b> • Tổng số bài tập của ${HW_UTILS.escHtml(p.name)}: <b>${list.length}</b>
               ${weakEntries.length ? ` • Kỹ năng cần kèm thêm: <b>${HW_UTILS.escHtml(weakEntries.slice(0, 3).map(e => e[0]).join(', '))}</b>` : ''}
             </div>
             ${!list.length ? `
