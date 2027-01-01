@@ -1198,6 +1198,73 @@
       .arc-tube { width: 52px; height: 150px; }
     }
 
+    /* ===== RẠP PHIM QUÀ TẶNG CUỘC SỐNG 100 VIDEO IN-APP ===== */
+    .qtcs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+    .qtcs-card {
+      border-radius: 24px; background: #FFFFFF; border: 3px solid #F3E2CA;
+      box-shadow: 0 6px 0 #E4D0B2, 0 10px 20px rgba(23,59,86,0.06);
+      overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .qtcs-card:hover { transform: translateY(-4px); box-shadow: 0 10px 0 #E4D0B2, 0 16px 26px rgba(23,59,86,0.10); }
+    .qtcs-thumb {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #1E293B; overflow: hidden;
+    }
+    .qtcs-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .qtcs-rank-badge {
+      position: absolute; top: 8px; left: 8px; padding: 4px 10px; border-radius: 999px;
+      font-weight: 900; font-size: 12.5px; color: #FFFFFF; background: rgba(23,59,86,0.86);
+      border: 2px solid rgba(255,255,255,0.8);
+    }
+    .qtcs-rank-badge.top3 { background: linear-gradient(135deg,#F59E0B,#EF4444); }
+    .qtcs-dur-badge {
+      position: absolute; bottom: 8px; right: 8px; padding: 3px 8px; border-radius: 8px;
+      font-weight: 900; font-size: 12px; color: #FFFFFF; background: rgba(15,23,42,0.82);
+    }
+    .qtcs-done-badge {
+      position: absolute; top: 8px; right: 8px; padding: 4px 9px; border-radius: 999px;
+      font-weight: 900; font-size: 12px; color: #FFFFFF; background: #16A34A;
+      border: 2px solid #FFFFFF;
+    }
+    .qtcs-player-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 520px;
+      background: #0F172A; border-radius: 26px; overflow: hidden;
+      border: 5px solid #FFFFFF; box-shadow: 0 12px 28px rgba(23,59,86,0.18);
+    }
+    .qtcs-player-wrap iframe, #qtcs-yt-host {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    }
+    /* Transparent shields preventing accidental clicks out to YouTube app/web */
+    .qtcs-shield-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 58px; z-index: 6;
+      background: linear-gradient(180deg, rgba(15,23,42,0.84) 0%, rgba(15,23,42,0) 100%);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; color: #FFFFFF; font-weight: 900; font-size: 14.5px;
+      pointer-events: auto; user-select: none;
+    }
+    .qtcs-shield-br {
+      position: absolute; right: 0; bottom: 0; width: 128px; height: 52px; z-index: 6;
+      background: transparent; pointer-events: auto;
+    }
+    .qtcs-quiz-card {
+      background: linear-gradient(180deg,#FFFDF4 0%,#FFF4DC 100%);
+      border: 4px solid #FCD34D; border-radius: 26px; padding: 20px 22px;
+      box-shadow: 0 8px 0 #E5B22C; margin-top: 16px;
+    }
+    .qtcs-quiz-opt {
+      width: 100%; text-align: left; padding: 14px 18px; border-radius: 20px;
+      background: #FFFFFF; border: 3px solid #E2D5BE; box-shadow: 0 5px 0 #D8C7AB;
+      font-weight: 900; font-size: 16px; color: #173B56; cursor: pointer;
+      display: flex; align-items: center; gap: 12px; transition: transform 0.12s, border-color 0.12s;
+    }
+    .qtcs-quiz-opt:hover { transform: translateY(-2px); border-color: #38BDF8; }
+    .qtcs-quiz-opt.correct { background: #DCFCE7; border-color: #22C55E; box-shadow: 0 5px 0 #16A34A; color: #14532D; }
+    .qtcs-quiz-opt.wrong { background: #FEE2E2; border-color: #EF4444; box-shadow: 0 5px 0 #DC2626; color: #991B1B; }
+
     /* ===== GÓC BÀI TẬP THÔNG MINH (AI HOMEWORK TUTOR) ===== */
     .world-card-featured {
       grid-column: 1 / -1;
@@ -19829,27 +19896,363 @@ QUY TẮC TUYỆT ĐỐI:
     };
 
     /* =========================================================================
-       8. RẠP CHIẾU PHIM "QUÀ TẶNG CUỘC SỐNG" (TRÌNH PHÁT HOẠT HÌNH NỘI BỘ AN TOÀN)
+       8. RẠP PHIM "QUÀ TẶNG CUỘC SỐNG" — TOP 100 VIDEO SUNRISE MEDIA XEM TRỰC TIẾP TRONG APP
+          + CÂU HỎI RÚT RA BÀI HỌC & TẶNG SAO (KHÔNG CHUYỂN QUA APP/WEB YOUTUBE)
     ========================================================================= */
+    const QTCS_TOP100 = [{"rank":1,"id":"8l-SXF-LFHs","title":"Nông Dân Lười Biếng","views":"687 N lượt xem","dur":"55:06","cat":"diligent","lesson":"Có làm thì mới có ăn — chăm chỉ học tập và lao động mới mang lại hạnh phúc bền lâu.","q":"Qua phim \"Nông Dân Lười Biếng\", muốn đạt được kết quả tốt trong học tập và cuộc sống, con cần làm gì?","opts":["Chăm chỉ rèn luyện mỗi ngày, không ỷ lại chờ sẵn","Ngồi chơi chờ phép màu tự mang quà tới","Nhờ người khác làm hết mọi việc giúp mình"],"ans":0},{"rank":2,"id":"98HGk3FbYGg","title":"Ham Ăn Lười Làm","views":"498 N lượt xem","dur":"59:55","cat":"diligent","lesson":"Có làm thì mới có ăn — chăm chỉ học tập và lao động mới mang lại hạnh phúc bền lâu.","q":"Qua phim \"Ham Ăn Lười Làm\", muốn đạt được kết quả tốt trong học tập và cuộc sống, con cần làm gì?","opts":["Chăm chỉ rèn luyện mỗi ngày, không ỷ lại chờ sẵn","Ngồi chơi chờ phép màu tự mang quà tới","Nhờ người khác làm hết mọi việc giúp mình"],"ans":0},{"rank":3,"id":"idpYDS8uYQE","title":"Lãng Phí Đồ Ăn","views":"472 N lượt xem","dur":"1:00:49","cat":"humble","lesson":"Biết trân trọng từng hạt cơm, đồ ăn và công sức của người làm ra chúng.","q":"Sau khi xem \"Lãng Phí Đồ Ăn\", con rút ra bài học gì về việc ăn uống hằng ngày?","opts":["Ăn vừa đủ, không bỏ thừa hay lãng phí thức ăn","Lấy thật nhiều đồ ăn rồi bỏ đi cũng được","Chỉ ăn món đắt tiền mới là người giỏi"],"ans":0},{"rank":4,"id":"dzA-JD-zHhM","title":"Câu Cá Trên Ruộng Khoai","views":"448 N lượt xem","dur":"1:01:44","cat":"diligent","lesson":"Chăm học hỏi, biết lắng nghe góp ý và suy nghĩ thông minh trước khi hành động.","q":"Câu chuyện \"Câu Cá Trên Ruộng Khoai\" dạy con bài học thông minh nào?","opts":["Ham học hỏi, lắng nghe góp ý và suy nghĩ kỹ trước khi làm","Không cần học nhưng vẫn cãi lại mọi người","Làm theo ý mình mà chẳng cần suy nghĩ"],"ans":0},{"rank":5,"id":"F-YM--zFdks","title":"Nước Mía Toàn Đá","views":"432 N lượt xem","dur":"1:00:33","cat":"honest","lesson":"Trung thực trong lời nói và việc làm sẽ giúp mọi người luôn tin yêu mình.","q":"Bài học trung thực từ câu chuyện \"Nước Mía Toàn Đá\" nhắc nhở con điều gì?","opts":["Luôn thật thà, không gian dối hay lừa gạt ai","Nói dối một chút để có lợi cho mình","Giấu lỗi sai để không ai phát hiện"],"ans":0},{"rank":6,"id":"gdGR_BE0Ldo","title":"Hết Tiền Vẫn Ăn Nhậu","views":"334 N lượt xem","dur":"53:05","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Hết Tiền Vẫn Ăn Nhậu\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":7,"id":"MAhGYTNQaQc","title":"Mâm Cỗ Đắt Nhất Lịch Sử","views":"324 N lượt xem","dur":"1:02:52","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Mâm Cỗ Đắt Nhất Lịch Sử\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":8,"id":"Ed7cjNto3A8","title":"Đại Gia Ăn Cá Vụn","views":"321 N lượt xem","dur":"56:34","cat":"humble","lesson":"Biết trân trọng từng hạt cơm, đồ ăn và công sức của người làm ra chúng.","q":"Sau khi xem \"Đại Gia Ăn Cá Vụn\", con rút ra bài học gì về việc ăn uống hằng ngày?","opts":["Ăn vừa đủ, không bỏ thừa hay lãng phí thức ăn","Lấy thật nhiều đồ ăn rồi bỏ đi cũng được","Chỉ ăn món đắt tiền mới là người giỏi"],"ans":0},{"rank":9,"id":"Ouzsv3uUuM8","title":"Bán Trà Đá Lãi Tiền Tỷ","views":"261 N lượt xem","dur":"54:27","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Bán Trà Đá Lãi Tiền Tỷ\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":10,"id":"H0gKv0ZZg_Y","title":"Mặc Sang Đi Ăn Chực","views":"245 N lượt xem","dur":"58:59","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Mặc Sang Đi Ăn Chực\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":11,"id":"inGeq0I539I","title":"Dốt Còn Hay Cãi","views":"240 N lượt xem","dur":"1:06:35","cat":"diligent","lesson":"Chăm học hỏi, biết lắng nghe góp ý và suy nghĩ thông minh trước khi hành động.","q":"Câu chuyện \"Dốt Còn Hay Cãi\" dạy con bài học thông minh nào?","opts":["Ham học hỏi, lắng nghe góp ý và suy nghĩ kỹ trước khi làm","Không cần học nhưng vẫn cãi lại mọi người","Làm theo ý mình mà chẳng cần suy nghĩ"],"ans":0},{"rank":12,"id":"Tp4y1fC99Cc","title":"Có Tài Mà Bất Hiếu","views":"226 N lượt xem","dur":"39:37","cat":"family","lesson":"Lòng hiếu thảo, yêu thương và kính trọng ông bà, bố mẹ là điều quý giá nhất.","q":"Qua phim \"Có Tài Mà Bất Hiếu\", điều quan trọng nhất con cần làm đối với bố mẹ và ông bà là gì?","opts":["Luôn hiếu thảo, lễ phép và quan tâm bố mẹ","Chỉ quan tâm đến bản thân mình thôi","Cãi lời bố mẹ khi mình giỏi hơn"],"ans":0},{"rank":13,"id":"9lPAZa1y9vI","title":"Nhà Giàu Ăn Cơm Thiu","views":"213 N lượt xem","dur":"1:02:21","cat":"humble","lesson":"Biết trân trọng từng hạt cơm, đồ ăn và công sức của người làm ra chúng.","q":"Sau khi xem \"Nhà Giàu Ăn Cơm Thiu\", con rút ra bài học gì về việc ăn uống hằng ngày?","opts":["Ăn vừa đủ, không bỏ thừa hay lãng phí thức ăn","Lấy thật nhiều đồ ăn rồi bỏ đi cũng được","Chỉ ăn món đắt tiền mới là người giỏi"],"ans":0},{"rank":14,"id":"bicsFfzBPOg","title":"Xấu Tính Còn Tham Ăn","views":"204 N lượt xem","dur":"1:02:31","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Xấu Tính Còn Tham Ăn\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":15,"id":"syX0qcckYE0","title":"Quan Già Cứu Đói","views":"194 N lượt xem","dur":"48:56","cat":"family","lesson":"Yêu thương, sẻ chia chân thành với bạn bè và hàng xóm sẽ mang lại niềm vui ấm áp.","q":"Qua câu chuyện \"Quan Già Cứu Đói\", cách cư xử đẹp với bạn bè và mọi người xung quanh là gì?","opts":["Chân thành giúp đỡ, yêu thương và hòa thuận với mọi người","Chỉ giúp đỡ để khoe khoang cho người khác khen","Gặp bạn khó khăn thì quay mặt bỏ đi"],"ans":0},{"rank":16,"id":"J27hzx1cTgQ","title":"Phá Sản Vì Tham Lam","views":"190 N lượt xem","dur":"1:00:42","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Phá Sản Vì Tham Lam\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":17,"id":"KLDwwaIUfDM","title":"Đổ Oan Cho Người Tốt","views":"187 N lượt xem","dur":"56:56","cat":"honest","lesson":"Cần bình tĩnh quan sát, công bằng và không vội đổ lỗi cho người tốt.","q":"Qua câu chuyện \"Đổ Oan Cho Người Tốt\", khi gặp sự việc chưa rõ ràng, con nên làm gì?","opts":["Tìm hiểu rõ sự thật, không vội đổ oan cho người khác","Tin ngay lời đồn mà không cần kiểm tra","Đổ lỗi cho bạn bên cạnh cho nhanh"],"ans":0},{"rank":18,"id":"v0mF3bmJcJk","title":"Có Tài Mà Gian Dối","views":"186 N lượt xem","dur":"49:26","cat":"honest","lesson":"Trung thực trong lời nói và việc làm sẽ giúp mọi người luôn tin yêu mình.","q":"Bài học trung thực từ câu chuyện \"Có Tài Mà Gian Dối\" nhắc nhở con điều gì?","opts":["Luôn thật thà, không gian dối hay lừa gạt ai","Nói dối một chút để có lợi cho mình","Giấu lỗi sai để không ai phát hiện"],"ans":0},{"rank":19,"id":"FKZFnVZHdxo","title":"Phú Ông Nuôi Kẻ Trộm","views":"185 N lượt xem","dur":"1:02:09","cat":"honest","lesson":"Không bao giờ lấy đồ không phải của mình; hãy làm việc chăm chỉ để tự tạo ra thành quả.","q":"Từ câu chuyện \"Phú Ông Nuôi Kẻ Trộm\", con học được quy tắc nào khi thấy đồ vật của người khác?","opts":["Không tự ý lấy, luôn tôn trọng tài sản của mọi người","Thấy đẹp thì lén cầm về nhà chơi","Lấy dùng tạm không cần xin phép ai"],"ans":0},{"rank":20,"id":"fUQ2qWAkTnI","title":"Nghèo Còn Đòi Ăn Sang","views":"184 N lượt xem","dur":"1:03:21","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Nghèo Còn Đòi Ăn Sang\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":21,"id":"T2BYO8Yxvxg","title":"Chất Lượng Hơn Số Lượng","views":"178 N lượt xem","dur":"1:03:38","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Chất Lượng Hơn Số Lượng\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":22,"id":"uOboBhpJgY4","title":"Cháy Nhà Để Đổi Đời","views":"177 N lượt xem","dur":"1:03:19","cat":"diligent","lesson":"Chăm học hỏi, biết lắng nghe góp ý và suy nghĩ thông minh trước khi hành động.","q":"Câu chuyện \"Cháy Nhà Để Đổi Đời\" dạy con bài học thông minh nào?","opts":["Ham học hỏi, lắng nghe góp ý và suy nghĩ kỹ trước khi làm","Không cần học nhưng vẫn cãi lại mọi người","Làm theo ý mình mà chẳng cần suy nghĩ"],"ans":0},{"rank":23,"id":"aKVKYEJPimI","title":"Tham Ăn Làm Giàu","views":"165 N lượt xem","dur":"1:02:10","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Tham Ăn Làm Giàu\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":24,"id":"w_s1z6EQntk","title":"Mở Miệng Là Nói Điêu","views":"164 N lượt xem","dur":"56:57","cat":"honest","lesson":"Trung thực trong lời nói và việc làm sẽ giúp mọi người luôn tin yêu mình.","q":"Bài học trung thực từ câu chuyện \"Mở Miệng Là Nói Điêu\" nhắc nhở con điều gì?","opts":["Luôn thật thà, không gian dối hay lừa gạt ai","Nói dối một chút để có lợi cho mình","Giấu lỗi sai để không ai phát hiện"],"ans":0},{"rank":25,"id":"z7PT9SM2j44","title":"Dốt Đòi Làm Giàu","views":"161 N lượt xem","dur":"1:03:02","cat":"diligent","lesson":"Chăm học hỏi, biết lắng nghe góp ý và suy nghĩ thông minh trước khi hành động.","q":"Câu chuyện \"Dốt Đòi Làm Giàu\" dạy con bài học thông minh nào?","opts":["Ham học hỏi, lắng nghe góp ý và suy nghĩ kỹ trước khi làm","Không cần học nhưng vẫn cãi lại mọi người","Làm theo ý mình mà chẳng cần suy nghĩ"],"ans":0},{"rank":26,"id":"HRma3yuV6qc","title":"Bí Mật Nhà Hàng Xóm","views":"159 N lượt xem","dur":"53:40","cat":"family","lesson":"Yêu thương, sẻ chia chân thành với bạn bè và hàng xóm sẽ mang lại niềm vui ấm áp.","q":"Qua câu chuyện \"Bí Mật Nhà Hàng Xóm\", cách cư xử đẹp với bạn bè và mọi người xung quanh là gì?","opts":["Chân thành giúp đỡ, yêu thương và hòa thuận với mọi người","Chỉ giúp đỡ để khoe khoang cho người khác khen","Gặp bạn khó khăn thì quay mặt bỏ đi"],"ans":0},{"rank":27,"id":"UDHBKuBCroo","title":"Nằm Không Đòi Phật Độ","views":"151 N lượt xem","dur":"49:53","cat":"diligent","lesson":"Có làm thì mới có ăn — chăm chỉ học tập và lao động mới mang lại hạnh phúc bền lâu.","q":"Qua phim \"Nằm Không Đòi Phật Độ\", muốn đạt được kết quả tốt trong học tập và cuộc sống, con cần làm gì?","opts":["Chăm chỉ rèn luyện mỗi ngày, không ỷ lại chờ sẵn","Ngồi chơi chờ phép màu tự mang quà tới","Nhờ người khác làm hết mọi việc giúp mình"],"ans":0},{"rank":28,"id":"ZhXr7A5WK0Q","title":"Mụ Vợ Tham Lam","views":"149 N lượt xem","dur":"56:43","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Mụ Vợ Tham Lam\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":29,"id":"qeK4X9Re11c","title":"Tham Ăn Gặp Họa Lớn","views":"149 N lượt xem","dur":"1:01:38","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Tham Ăn Gặp Họa Lớn\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":30,"id":"5XDloY6JMl4","title":"Đại Gia Đi Ăn Chực","views":"149 N lượt xem","dur":"1:05:18","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Đại Gia Đi Ăn Chực\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":31,"id":"X93F7qU1mw8","title":"Phú Hộ Chê Mùi Nghèo","views":"143 N lượt xem","dur":"56:34","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Phú Hộ Chê Mùi Nghèo\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":32,"id":"B4cUa84JEJA","title":"Nhà Giàu Còn Ăn Vụng","views":"141 N lượt xem","dur":"1:02:17","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Nhà Giàu Còn Ăn Vụng\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":33,"id":"CnINWqjulQE","title":"Vỡ Nợ Bán Nhà","views":"141 N lượt xem","dur":"1:02:33","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Vỡ Nợ Bán Nhà\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":34,"id":"x5ixhYx6qgE","title":"Quan Lớn Đi Ăn Chực","views":"126 N lượt xem","dur":"1:04:27","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Quan Lớn Đi Ăn Chực\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":35,"id":"Ne-ZNdzLElU","title":"Quan Lớn Thua Kiện","views":"125 N lượt xem","dur":"1:05:17","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Quan Lớn Thua Kiện\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":36,"id":"uspvno0JpcM","title":"Đãi Khách Cơm Thiu","views":"119 N lượt xem","dur":"1:02:42","cat":"humble","lesson":"Biết trân trọng từng hạt cơm, đồ ăn và công sức của người làm ra chúng.","q":"Sau khi xem \"Đãi Khách Cơm Thiu\", con rút ra bài học gì về việc ăn uống hằng ngày?","opts":["Ăn vừa đủ, không bỏ thừa hay lãng phí thức ăn","Lấy thật nhiều đồ ăn rồi bỏ đi cũng được","Chỉ ăn món đắt tiền mới là người giỏi"],"ans":0},{"rank":37,"id":"_KFfo1Ib9go","title":"Chất Lượng Hơn Số Lượng","views":"115 N lượt xem","dur":"1:04:23","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Chất Lượng Hơn Số Lượng\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":38,"id":"KHIN7m8gAew","title":"Quan Tham Bị Lừa","views":"115 N lượt xem","dur":"1:03:43","cat":"honest","lesson":"Cần bình tĩnh quan sát, công bằng và không vội đổ lỗi cho người tốt.","q":"Qua câu chuyện \"Quan Tham Bị Lừa\", khi gặp sự việc chưa rõ ràng, con nên làm gì?","opts":["Tìm hiểu rõ sự thật, không vội đổ oan cho người khác","Tin ngay lời đồn mà không cần kiểm tra","Đổ lỗi cho bạn bên cạnh cho nhanh"],"ans":0},{"rank":39,"id":"lp1xl1y5Y_A","title":"Tình Bạn Giá 0 Đồng","views":"110 N lượt xem","dur":"59:24","cat":"family","lesson":"Yêu thương, sẻ chia chân thành với bạn bè và hàng xóm sẽ mang lại niềm vui ấm áp.","q":"Qua câu chuyện \"Tình Bạn Giá 0 Đồng\", cách cư xử đẹp với bạn bè và mọi người xung quanh là gì?","opts":["Chân thành giúp đỡ, yêu thương và hòa thuận với mọi người","Chỉ giúp đỡ để khoe khoang cho người khác khen","Gặp bạn khó khăn thì quay mặt bỏ đi"],"ans":0},{"rank":40,"id":"WXD0zxIuT4g","title":"Thư Sinh Đi Ăn Chực","views":"108 N lượt xem","dur":"59:03","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Thư Sinh Đi Ăn Chực\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":41,"id":"3_bi1cbeCD0","title":"Sợ Tốn Tiền Tết Nhà Vợ","views":"108 N lượt xem","dur":"1:00:39","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Sợ Tốn Tiền Tết Nhà Vợ\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":42,"id":"K6qCv3nfWz0","title":"Ăn Nhậu Quên Cả Vợ","views":"106 N lượt xem","dur":"50:54","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Ăn Nhậu Quên Cả Vợ\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":43,"id":"B8EC9byih5U","title":"Hàng Xóm Đi Ăn Trộm","views":"105 N lượt xem","dur":"55:54","cat":"honest","lesson":"Không bao giờ lấy đồ không phải của mình; hãy làm việc chăm chỉ để tự tạo ra thành quả.","q":"Từ câu chuyện \"Hàng Xóm Đi Ăn Trộm\", con học được quy tắc nào khi thấy đồ vật của người khác?","opts":["Không tự ý lấy, luôn tôn trọng tài sản của mọi người","Thấy đẹp thì lén cầm về nhà chơi","Lấy dùng tạm không cần xin phép ai"],"ans":0},{"rank":44,"id":"_p5uIVQgSAQ","title":"Người Anh Tham Lam","views":"104 N lượt xem","dur":"1:15:37","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Người Anh Tham Lam\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":45,"id":"uif7n8BxS6Q","title":"Ăn Sẵn Nằm Ngửa","views":"104 N lượt xem","dur":"46:49","cat":"diligent","lesson":"Có làm thì mới có ăn — chăm chỉ học tập và lao động mới mang lại hạnh phúc bền lâu.","q":"Qua phim \"Ăn Sẵn Nằm Ngửa\", muốn đạt được kết quả tốt trong học tập và cuộc sống, con cần làm gì?","opts":["Chăm chỉ rèn luyện mỗi ngày, không ỷ lại chờ sẵn","Ngồi chơi chờ phép màu tự mang quà tới","Nhờ người khác làm hết mọi việc giúp mình"],"ans":0},{"rank":46,"id":"oHO3k-zMpXI","title":"Trời Đánh Tránh Miếng Ăn","views":"104 N lượt xem","dur":"42:46","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Trời Đánh Tránh Miếng Ăn\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":47,"id":"_2weFDiCYuU","title":"Keo Kiệt Cả Đời","views":"101 N lượt xem","dur":"1:06:49","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Keo Kiệt Cả Đời\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":48,"id":"AOBZXpB2FCk","title":"Ngồi Mát Ăn Bát Vàng","views":"101 N lượt xem","dur":"53:35","cat":"diligent","lesson":"Có làm thì mới có ăn — chăm chỉ học tập và lao động mới mang lại hạnh phúc bền lâu.","q":"Qua phim \"Ngồi Mát Ăn Bát Vàng\", muốn đạt được kết quả tốt trong học tập và cuộc sống, con cần làm gì?","opts":["Chăm chỉ rèn luyện mỗi ngày, không ỷ lại chờ sẵn","Ngồi chơi chờ phép màu tự mang quà tới","Nhờ người khác làm hết mọi việc giúp mình"],"ans":0},{"rank":49,"id":"B0mYua3mJtQ","title":"Ăn Mày Nhưng Rất Giàu","views":"98 N lượt xem","dur":"1:02:14","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Ăn Mày Nhưng Rất Giàu\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":50,"id":"_61JGuRlfOE","title":"Phú Ông Ăn Củi Luộc","views":"97 N lượt xem","dur":"1:02:04","cat":"humble","lesson":"Biết trân trọng từng hạt cơm, đồ ăn và công sức của người làm ra chúng.","q":"Sau khi xem \"Phú Ông Ăn Củi Luộc\", con rút ra bài học gì về việc ăn uống hằng ngày?","opts":["Ăn vừa đủ, không bỏ thừa hay lãng phí thức ăn","Lấy thật nhiều đồ ăn rồi bỏ đi cũng được","Chỉ ăn món đắt tiền mới là người giỏi"],"ans":0},{"rank":51,"id":"WDOqx8ZUIO0","title":"Hộp Cơm Giá 500 Triệu","views":"94 N lượt xem","dur":"1:04:14","cat":"humble","lesson":"Biết trân trọng từng hạt cơm, đồ ăn và công sức của người làm ra chúng.","q":"Sau khi xem \"Hộp Cơm Giá 500 Triệu\", con rút ra bài học gì về việc ăn uống hằng ngày?","opts":["Ăn vừa đủ, không bỏ thừa hay lãng phí thức ăn","Lấy thật nhiều đồ ăn rồi bỏ đi cũng được","Chỉ ăn món đắt tiền mới là người giỏi"],"ans":0},{"rank":52,"id":"AELtU8O80Es","title":"Mất Sạch Tiền Vì Chó","views":"94 N lượt xem","dur":"1:01:04","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Mất Sạch Tiền Vì Chó\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":53,"id":"ieeVargh6k4","title":"Tin Người Gặp Họa","views":"91 N lượt xem","dur":"1:01:06","cat":"honest","lesson":"Cần bình tĩnh quan sát, công bằng và không vội đổ lỗi cho người tốt.","q":"Qua câu chuyện \"Tin Người Gặp Họa\", khi gặp sự việc chưa rõ ràng, con nên làm gì?","opts":["Tìm hiểu rõ sự thật, không vội đổ oan cho người khác","Tin ngay lời đồn mà không cần kiểm tra","Đổ lỗi cho bạn bên cạnh cho nhanh"],"ans":0},{"rank":54,"id":"KNmA_iJZiUw","title":"Phú Ông Tham Tiền","views":"91 N lượt xem","dur":"56:04","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Phú Ông Tham Tiền\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":55,"id":"tWorWs_IUhg","title":"Bán Thuốc Kiếm Tiền Tỷ","views":"90 N lượt xem","dur":"1:05:53","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Bán Thuốc Kiếm Tiền Tỷ\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":56,"id":"9cNcujYwQYc","title":"Cân Điêu Làm Giàu","views":"89 N lượt xem","dur":"59:02","cat":"honest","lesson":"Trung thực trong lời nói và việc làm sẽ giúp mọi người luôn tin yêu mình.","q":"Bài học trung thực từ câu chuyện \"Cân Điêu Làm Giàu\" nhắc nhở con điều gì?","opts":["Luôn thật thà, không gian dối hay lừa gạt ai","Nói dối một chút để có lợi cho mình","Giấu lỗi sai để không ai phát hiện"],"ans":0},{"rank":57,"id":"3k--ELv2i0o","title":"Phú Ông Mờ Mắt Vì Tiền","views":"88 N lượt xem","dur":"1:01:13","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Phú Ông Mờ Mắt Vì Tiền\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":58,"id":"LZkWLQJ9aaQ","title":"Sĩ Diện Ăn Khoai","views":"86 N lượt xem","dur":"1:00:03","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Sĩ Diện Ăn Khoai\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":59,"id":"XaDfOVwhAEI","title":"Có Vàng Mà Vẫn Nghèo","views":"86 N lượt xem","dur":"1:00:27","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Có Vàng Mà Vẫn Nghèo\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":60,"id":"xOx1UuOib6Q","title":"Bàn Kế Đổi Đời","views":"83 N lượt xem","dur":"59:15","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Bàn Kế Đổi Đời\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":61,"id":"lw7w9lPtfO8","title":"Một Chồng Hai Vợ","views":"81 N lượt xem","dur":"1:03:37","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Một Chồng Hai Vợ\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":62,"id":"Jfm0HeSNacU","title":"Cướp Đất Đổi Đời","views":"79 N lượt xem","dur":"1:06:21","cat":"honest","lesson":"Không bao giờ lấy đồ không phải của mình; hãy làm việc chăm chỉ để tự tạo ra thành quả.","q":"Từ câu chuyện \"Cướp Đất Đổi Đời\", con học được quy tắc nào khi thấy đồ vật của người khác?","opts":["Không tự ý lấy, luôn tôn trọng tài sản của mọi người","Thấy đẹp thì lén cầm về nhà chơi","Lấy dùng tạm không cần xin phép ai"],"ans":0},{"rank":63,"id":"Q74Zp0K48UI","title":"Đại Gia Chê Tiền","views":"78 N lượt xem","dur":"59:57","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Đại Gia Chê Tiền\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":64,"id":"dbavjXtiYKw","title":"Bàn Kế Cướp Vàng","views":"76 N lượt xem","dur":"1:03:42","cat":"honest","lesson":"Không bao giờ lấy đồ không phải của mình; hãy làm việc chăm chỉ để tự tạo ra thành quả.","q":"Từ câu chuyện \"Bàn Kế Cướp Vàng\", con học được quy tắc nào khi thấy đồ vật của người khác?","opts":["Không tự ý lấy, luôn tôn trọng tài sản của mọi người","Thấy đẹp thì lén cầm về nhà chơi","Lấy dùng tạm không cần xin phép ai"],"ans":0},{"rank":65,"id":"cYKJ-DdlNZ0","title":"Bán Hến Làm Giàu","views":"76 N lượt xem","dur":"58:10","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Bán Hến Làm Giàu\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":66,"id":"A60F4MnyU6k","title":"Tham Lam Gặp Quả Báo","views":"74 N lượt xem","dur":"1:01:15","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Tham Lam Gặp Quả Báo\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":67,"id":"XxL1r4lp_uY","title":"Nhậu Thịt Chuột","views":"72 N lượt xem","dur":"48:30","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Nhậu Thịt Chuột\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":68,"id":"QFWesdU3OC4","title":"Bán Bún Làm Giàu","views":"70 N lượt xem","dur":"43:05","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Bán Bún Làm Giàu\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":69,"id":"gInoP3rvgrA","title":"Vừa Lười Vừa Tham","views":"70 N lượt xem","dur":"54:10","cat":"diligent","lesson":"Có làm thì mới có ăn — chăm chỉ học tập và lao động mới mang lại hạnh phúc bền lâu.","q":"Qua phim \"Vừa Lười Vừa Tham\", muốn đạt được kết quả tốt trong học tập và cuộc sống, con cần làm gì?","opts":["Chăm chỉ rèn luyện mỗi ngày, không ỷ lại chờ sẵn","Ngồi chơi chờ phép màu tự mang quà tới","Nhờ người khác làm hết mọi việc giúp mình"],"ans":0},{"rank":70,"id":"jorcJtWsm30","title":"Nông Dân Làm Giàu","views":"70 N lượt xem","dur":"1:08:05","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Nông Dân Làm Giàu\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":71,"id":"E7PZqUmiArw","title":"Chịu Lỗ Lấy Lãi","views":"69 N lượt xem","dur":"1:01:47","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Chịu Lỗ Lấy Lãi\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":72,"id":"kFhHQ6ykaWM","title":"Lão Nông Tham Lam","views":"68 N lượt xem","dur":"1:02:10","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Lão Nông Tham Lam\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":73,"id":"o_awlFRV51g","title":"Trộm Tiền Đi Ăn Ngon","views":"68 N lượt xem","dur":"1:00:42","cat":"honest","lesson":"Không bao giờ lấy đồ không phải của mình; hãy làm việc chăm chỉ để tự tạo ra thành quả.","q":"Từ câu chuyện \"Trộm Tiền Đi Ăn Ngon\", con học được quy tắc nào khi thấy đồ vật của người khác?","opts":["Không tự ý lấy, luôn tôn trọng tài sản của mọi người","Thấy đẹp thì lén cầm về nhà chơi","Lấy dùng tạm không cần xin phép ai"],"ans":0},{"rank":74,"id":"oX_A4GzaUEo","title":"Sính Ngoại Quá Đà","views":"67 N lượt xem","dur":"1:07:11","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Sính Ngoại Quá Đà\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":75,"id":"acdPT7yyIts","title":"Phú Ông Kén Rể","views":"66 N lượt xem","dur":"1:05:42","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Phú Ông Kén Rể\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":76,"id":"m6v0iktbHos","title":"Phú Ông Hống Hách","views":"65 N lượt xem","dur":"1:00:26","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Phú Ông Hống Hách\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":77,"id":"6LL2azzYWh4","title":"Chơi Đểu Phú Ông","views":"65 N lượt xem","dur":"33:53","cat":"honest","lesson":"Cần bình tĩnh quan sát, công bằng và không vội đổ lỗi cho người tốt.","q":"Qua câu chuyện \"Chơi Đểu Phú Ông\", khi gặp sự việc chưa rõ ràng, con nên làm gì?","opts":["Tìm hiểu rõ sự thật, không vội đổ oan cho người khác","Tin ngay lời đồn mà không cần kiểm tra","Đổ lỗi cho bạn bên cạnh cho nhanh"],"ans":0},{"rank":78,"id":"me1DM0kg9JM","title":"Ghen Ăn Tức Ở","views":"62 N lượt xem","dur":"1:00:09","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Ghen Ăn Tức Ở\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":79,"id":"_x6oIMOFv4c","title":"Đưa Mẹ Đi Ăn Sang","views":"62 N lượt xem","dur":"1:02:25","cat":"family","lesson":"Lòng hiếu thảo, yêu thương và kính trọng ông bà, bố mẹ là điều quý giá nhất.","q":"Qua phim \"Đưa Mẹ Đi Ăn Sang\", điều quan trọng nhất con cần làm đối với bố mẹ và ông bà là gì?","opts":["Luôn hiếu thảo, lễ phép và quan tâm bố mẹ","Chỉ quan tâm đến bản thân mình thôi","Cãi lời bố mẹ khi mình giỏi hơn"],"ans":0},{"rank":80,"id":"k8B1u5G5dLk","title":"Từ Thiện Phông Bạt","views":"60 N lượt xem","dur":"1:00:18","cat":"family","lesson":"Yêu thương, sẻ chia chân thành với bạn bè và hàng xóm sẽ mang lại niềm vui ấm áp.","q":"Qua câu chuyện \"Từ Thiện Phông Bạt\", cách cư xử đẹp với bạn bè và mọi người xung quanh là gì?","opts":["Chân thành giúp đỡ, yêu thương và hòa thuận với mọi người","Chỉ giúp đỡ để khoe khoang cho người khác khen","Gặp bạn khó khăn thì quay mặt bỏ đi"],"ans":0},{"rank":81,"id":"EGdJo8SW-es","title":"Người Chồng Thâm Sâu","views":"55 N lượt xem","dur":"1:01:37","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Người Chồng Thâm Sâu\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":82,"id":"foHd13m0AY8","title":"Bán Ớt Làm Giàu","views":"54 N lượt xem","dur":"1:02:27","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Bán Ớt Làm Giàu\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":83,"id":"0gJFRXEUJ-M","title":"Lòng Tham Vô Đáy","views":"53 N lượt xem","dur":"1:00:44","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Lòng Tham Vô Đáy\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":84,"id":"jSh7tXwkgdo","title":"Nóng Giận Mất Khôn","views":"53 N lượt xem","dur":"1:02:29","cat":"humble","lesson":"Bình tĩnh hít thở sâu khi bực bội sẽ giúp con giải quyết mọi chuyện khôn ngoan hơn.","q":"Qua phim \"Nóng Giận Mất Khôn\", khi con cảm thấy bực mình hoặc tức giận, con nên làm gì?","opts":["Hít thở sâu, bình tĩnh lại rồi mới nói chuyện nhẹ nhàng","Quát to và ném đồ đạc xung quanh","Trút giận sang bạn bè và người thân"],"ans":0},{"rank":85,"id":"DS30za3GU14","title":"Bỏ Của Chạy Lấy Người","views":"51 N lượt xem","dur":"1:00:58","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Bỏ Của Chạy Lấy Người\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":86,"id":"6ONth1EZOtM","title":"Mùa Đông Mặc Áo Ba Lỗ","views":"50 N lượt xem","dur":"58:18","cat":"diligent","lesson":"Chăm học hỏi, biết lắng nghe góp ý và suy nghĩ thông minh trước khi hành động.","q":"Câu chuyện \"Mùa Đông Mặc Áo Ba Lỗ\" dạy con bài học thông minh nào?","opts":["Ham học hỏi, lắng nghe góp ý và suy nghĩ kỹ trước khi làm","Không cần học nhưng vẫn cãi lại mọi người","Làm theo ý mình mà chẳng cần suy nghĩ"],"ans":0},{"rank":87,"id":"Odz2q_EfBik","title":"Xem Giờ Đóng Họ","views":"49 N lượt xem","dur":"1:01:13","cat":"diligent","lesson":"Chăm học hỏi, biết lắng nghe góp ý và suy nghĩ thông minh trước khi hành động.","q":"Câu chuyện \"Xem Giờ Đóng Họ\" dạy con bài học thông minh nào?","opts":["Ham học hỏi, lắng nghe góp ý và suy nghĩ kỹ trước khi làm","Không cần học nhưng vẫn cãi lại mọi người","Làm theo ý mình mà chẳng cần suy nghĩ"],"ans":0},{"rank":88,"id":"cfiu_Ku_LHA","title":"Bắt 100 Con Cá Thối","views":"47 N lượt xem","dur":"1:03:04","cat":"diligent","lesson":"Chăm học hỏi, biết lắng nghe góp ý và suy nghĩ thông minh trước khi hành động.","q":"Câu chuyện \"Bắt 100 Con Cá Thối\" dạy con bài học thông minh nào?","opts":["Ham học hỏi, lắng nghe góp ý và suy nghĩ kỹ trước khi làm","Không cần học nhưng vẫn cãi lại mọi người","Làm theo ý mình mà chẳng cần suy nghĩ"],"ans":0},{"rank":89,"id":"81eJZM_n9a8","title":"Trộm Cơm Của Cướp","views":"46 N lượt xem","dur":"1:55:59","cat":"honest","lesson":"Không bao giờ lấy đồ không phải của mình; hãy làm việc chăm chỉ để tự tạo ra thành quả.","q":"Từ câu chuyện \"Trộm Cơm Của Cướp\", con học được quy tắc nào khi thấy đồ vật của người khác?","opts":["Không tự ý lấy, luôn tôn trọng tài sản của mọi người","Thấy đẹp thì lén cầm về nhà chơi","Lấy dùng tạm không cần xin phép ai"],"ans":0},{"rank":90,"id":"DpDbW2DRHFE","title":"Bạn Thân Hóa Thù","views":"46 N lượt xem","dur":"1:04:04","cat":"family","lesson":"Yêu thương, sẻ chia chân thành với bạn bè và hàng xóm sẽ mang lại niềm vui ấm áp.","q":"Qua câu chuyện \"Bạn Thân Hóa Thù\", cách cư xử đẹp với bạn bè và mọi người xung quanh là gì?","opts":["Chân thành giúp đỡ, yêu thương và hòa thuận với mọi người","Chỉ giúp đỡ để khoe khoang cho người khác khen","Gặp bạn khó khăn thì quay mặt bỏ đi"],"ans":0},{"rank":91,"id":"WpF-_M1Z__M","title":"Phú Ông Bỏ Tiền Mua Nhục","views":"45 N lượt xem","dur":"54:32","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Phú Ông Bỏ Tiền Mua Nhục\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":92,"id":"TY_13MZT2EU","title":"Bỗng Dưng Đổi Đời","views":"45 N lượt xem","dur":"1:03:33","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Bỗng Dưng Đổi Đời\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":93,"id":"1DiqdOeAq5s","title":"Bí Kíp Tán Gái Siêu Tốc","views":"45 N lượt xem","dur":"38:02","cat":"humble","lesson":"Sống tử tế, suy nghĩ thấu đáo và đối xử chân thành sẽ luôn nhận lại điều tốt đẹp.","q":"Qua câu chuyện dân gian \"Bí Kíp Tán Gái Siêu Tốc\", con học được cách sống đẹp nào?","opts":["Sống tử tế, suy nghĩ kỹ và yêu thương mọi người xung quanh","Chỉ làm theo ý thích mà không quan tâm đến ai","Thấy việc khó thì né tránh không muốn cố gắng"],"ans":0},{"rank":94,"id":"4d7lwUXA3IM","title":"Nông Dân Đi Chợ","views":"43 N lượt xem","dur":"1:02:10","cat":"diligent","lesson":"Muốn thành công phải kiên trì, sáng tạo và làm việc tử tế, đặt chất lượng lên hàng đầu.","q":"Qua tập phim \"Nông Dân Đi Chợ\", bí quyết giúp công việc thành công bền vững là gì?","opts":["Kiên trì, giữ chữ tín và làm việc thật cẩn thận, tử tế","Làm ẩu cho thật nhanh để kiếm nhiều tiền ngay","Bỏ cuộc ngay khi gặp một chút khó khăn"],"ans":0},{"rank":95,"id":"u_yu7bUhX4s","title":"Xấu Người Xấu Cả Nết","views":"41 N lượt xem","dur":"1:27:47","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Xấu Người Xấu Cả Nết\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0},{"rank":96,"id":"8wMUPH2kEck","title":"Cùng Nhau Nói Dối","views":"39 N lượt xem","dur":"1:01:47","cat":"honest","lesson":"Trung thực trong lời nói và việc làm sẽ giúp mọi người luôn tin yêu mình.","q":"Bài học trung thực từ câu chuyện \"Cùng Nhau Nói Dối\" nhắc nhở con điều gì?","opts":["Luôn thật thà, không gian dối hay lừa gạt ai","Nói dối một chút để có lợi cho mình","Giấu lỗi sai để không ai phát hiện"],"ans":0},{"rank":97,"id":"KJ0aoTgZkvA","title":"Mua Láng Giềng Gần","views":"39 N lượt xem","dur":"2:15:13","cat":"family","lesson":"Yêu thương, sẻ chia chân thành với bạn bè và hàng xóm sẽ mang lại niềm vui ấm áp.","q":"Qua câu chuyện \"Mua Láng Giềng Gần\", cách cư xử đẹp với bạn bè và mọi người xung quanh là gì?","opts":["Chân thành giúp đỡ, yêu thương và hòa thuận với mọi người","Chỉ giúp đỡ để khoe khoang cho người khác khen","Gặp bạn khó khăn thì quay mặt bỏ đi"],"ans":0},{"rank":98,"id":"a2z4ppI07Y0","title":"Chưa Giàu Đã Lên Mặt","views":"38 N lượt xem","dur":"54:37","cat":"humble","lesson":"Sống khiêm tốn, giản dị, không khoe khoang và luôn tôn trọng mọi người xung quanh.","q":"Bài học về sự khiêm tốn từ câu chuyện \"Chưa Giàu Đã Lên Mặt\" là gì?","opts":["Sống giản dị, khiêm tốn và tôn trọng tất cả mọi người","Khoe khoang và chê bai những người khó khăn hơn mình","Luôn đòi hỏi đồ đắt tiền để ra oai với bạn"],"ans":0},{"rank":99,"id":"WAKfHA-4rzA","title":"Nằm Chờ Ăn Săn","views":"38 N lượt xem","dur":"46:49","cat":"diligent","lesson":"Có làm thì mới có ăn — chăm chỉ học tập và lao động mới mang lại hạnh phúc bền lâu.","q":"Qua phim \"Nằm Chờ Ăn Săn\", muốn đạt được kết quả tốt trong học tập và cuộc sống, con cần làm gì?","opts":["Chăm chỉ rèn luyện mỗi ngày, không ỷ lại chờ sẵn","Ngồi chơi chờ phép màu tự mang quà tới","Nhờ người khác làm hết mọi việc giúp mình"],"ans":0},{"rank":100,"id":"ciSy0nWFyLE","title":"Trọc Phú Xấu Tính","views":"37 N lượt xem","dur":"1:02:52","cat":"honest","lesson":"Biết đủ, biết sẻ chia và không tham lam ích kỷ sẽ giúp tâm hồn luôn vui vẻ, bình an.","q":"Sau khi xem \"Trọc Phú Xấu Tính\", con rút ra bài học quý giá nào cho bản thân?","opts":["Không tham lam hay ích kỷ, luôn biết sẻ chia với mọi người","Càng giành hết phần ngon về mình càng vui","Ghen tị mỗi khi thấy bạn đạt được điều tốt đẹp"],"ans":0}];
+
+    const QTCS_CAT_META = {
+      all:      { label: 'Tất cả (100)',        bg: '#FFE0C5', fg: '#8A3B00' },
+      diligent: { label: '💪 Chăm chỉ & Thông minh', bg: '#DCFCE7', fg: '#166534' },
+      honest:   { label: '💛 Trung thực & Sẻ chia',  bg: '#FEF3C7', fg: '#92400E' },
+      humble:   { label: '✨ Khiêm tốn & Biết ơn',   bg: '#E0F2FE', fg: '#075985' },
+      family:   { label: '🫶 Hiếu thảo & Yêu thương', bg: '#FCE7F3', fg: '#9D174D' },
+      done:     { label: '✅ Đã rút bài học',    bg: '#D1FAE5', fg: '#065F46' }
+    };
+
     const CinemaTheater = {
+      tab: 'yt100',        // 'yt100' | 'offline'
+      catFilter: 'all',    // all | diligent | honest | humble | family | done
+      search: '',
+      page: 0,
+      pageSize: 12,
+      activeVideo: null,
       activeStory: null,
       sceneIdx: 0,
 
+      /* In-app YouTube IFrame API runtime */
+      ytPlayer: null,
+      ytReady: false,
+      ytPlaying: false,
+      ytFallbackTimer: null,
+      quizOpen: false,
+      quizOpts: [],
+      quizPicked: -1,
+      quizSolved: false,
+      quizMsg: '',
+
+      cleanup() {
+        clearTimeout(this.ytFallbackTimer);
+        this.ytFallbackTimer = null;
+        if (this.ytPlayer && typeof this.ytPlayer.destroy === 'function') {
+          try { this.ytPlayer.destroy(); } catch (_) {}
+        }
+        this.ytPlayer = null;
+        this.ytReady = false;
+        this.ytPlaying = false;
+      },
+
+      openHub() {
+        this.cleanup();
+        this.activeVideo = null;
+        this.activeStory = null;
+        this.quizOpen = false;
+      },
+
+      isVideoDone(vid) {
+        const p = Store.current();
+        return (p.watched || []).includes('qtcs-' + vid);
+      },
+
+      getDoneCount() {
+        const p = Store.current();
+        const w = p.watched || [];
+        return QTCS_TOP100.filter(v => w.includes('qtcs-' + v.id)).length;
+      },
+
+      openVideo(vid) {
+        const v = QTCS_TOP100.find(x => x.id === vid);
+        if (!v) return;
+        this.cleanup();
+        VoiceAI.stop();
+        AudioFX.tap();
+        this.activeStory = null;
+        this.activeVideo = v;
+        this.quizOpen = false;
+        this.quizPicked = -1;
+        this.quizSolved = this.isVideoDone(v.id);
+        this.quizMsg = '';
+        this.prepareQuizOptions(v);
+        App.render();
+        App.scrollToTop();
+        setTimeout(() => this.mountInAppPlayer(v), 50);
+      },
+
+      prepareQuizOptions(v) {
+        const arr = v.opts.map((text, idx) => ({ text, isRight: idx === v.ans }));
+        // Shuffle choices so correct answer isn't always A
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        this.quizOpts = arr;
+      },
+
+      ensureYTAPI(cb) {
+        if (window.YT && window.YT.Player) { cb(); return; }
+        window.__qtcsYTCallbacks = window.__qtcsYTCallbacks || [];
+        window.__qtcsYTCallbacks.push(cb);
+        if (!document.getElementById('qtcs-yt-api-script')) {
+          const prevReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevReady === 'function') prevReady();
+            (window.__qtcsYTCallbacks || []).forEach(fn => { try { fn(); } catch (_) {} });
+            window.__qtcsYTCallbacks = [];
+          };
+          const s = document.createElement('script');
+          s.id = 'qtcs-yt-api-script';
+          s.src = 'https://www.youtube.com/iframe_api';
+          s.async = true;
+          document.head.appendChild(s);
+        }
+      },
+
+      mountInAppPlayer(v) {
+        const host = document.getElementById('qtcs-yt-host');
+        if (!host || !this.activeVideo || this.activeVideo.id !== v.id) return;
+
+        // Fallback direct nocookie inline iframe if YT API blocked/slow
+        clearTimeout(this.ytFallbackTimer);
+        this.ytFallbackTimer = setTimeout(() => {
+          if (!this.ytReady && this.activeVideo && this.activeVideo.id === v.id) {
+            const h = document.getElementById('qtcs-yt-host');
+            if (h && !h.querySelector('iframe')) {
+              h.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="${v.title}"></iframe>`;
+            }
+          }
+        }, 2200);
+
+        this.ensureYTAPI(() => {
+          if (!this.activeVideo || this.activeVideo.id !== v.id) return;
+          const h = document.getElementById('qtcs-yt-host');
+          if (!h) return;
+          try {
+            const pVars = {
+              autoplay: 1,
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1,
+              iv_load_policy: 3,
+              fs: 1,
+              cc_load_policy: 0
+            };
+            if (window.location && /^https?:/.test(window.location.origin)) {
+              pVars.origin = window.location.origin;
+            }
+            this.ytPlayer = new window.YT.Player('qtcs-yt-host', {
+              host: 'https://www.youtube-nocookie.com',
+              videoId: v.id,
+              playerVars: pVars,
+              events: {
+                onReady: () => {
+                  this.ytReady = true;
+                  clearTimeout(this.ytFallbackTimer);
+                },
+                onStateChange: (ev) => {
+                  this.ytPlaying = (ev.data === 1);
+                  const btn = document.getElementById('qtcs-play-toggle');
+                  if (btn) btn.textContent = this.ytPlaying ? '⏸️ Tạm dừng' : '▶️ Tiếp tục xem';
+                  if (ev.data === 0) {
+                    // Video ended -> immediately cover YouTube end-screen and open lesson quiz!
+                    this.openLessonQuiz(true);
+                  }
+                },
+                onError: () => {
+                  const h2 = document.getElementById('qtcs-yt-host');
+                  if (h2) {
+                    h2.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                  }
+                }
+              }
+            });
+          } catch (_) {
+            h.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+          }
+        });
+      },
+
+      togglePlay() {
+        AudioFX.tap();
+        if (!this.ytPlayer || typeof this.ytPlayer.getPlayerState !== 'function') return;
+        try {
+          const st = this.ytPlayer.getPlayerState();
+          if (st === 1) this.ytPlayer.pauseVideo();
+          else this.ytPlayer.playVideo();
+        } catch (_) {}
+      },
+
+      seekBy(sec) {
+        AudioFX.tap();
+        if (!this.ytPlayer || typeof this.ytPlayer.getCurrentTime !== 'function') return;
+        try {
+          const cur = this.ytPlayer.getCurrentTime() || 0;
+          this.ytPlayer.seekTo(Math.max(0, cur + sec), true);
+        } catch (_) {}
+      },
+
+      toggleFullscreen() {
+        AudioFX.tap();
+        const wrap = document.getElementById('qtcs-player-wrap');
+        if (!wrap) return;
+        try {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else if (wrap.requestFullscreen) wrap.requestFullscreen();
+          else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+        } catch (_) {}
+      },
+
+      openLessonQuiz(autoEnded = false) {
+        if (!this.activeVideo) return;
+        if (this.ytPlayer && typeof this.ytPlayer.pauseVideo === 'function') {
+          try { this.ytPlayer.pauseVideo(); } catch (_) {}
+        }
+        this.quizOpen = true;
+        this.quizPicked = -1;
+        this.quizMsg = autoEnded
+          ? '🎉 Con đã xem hết tập phim rồi! Trả lời đúng câu hỏi dưới đây để rút ra bài học và nhận +2 sao nhé!'
+          : '🌟 Con hãy trả lời câu hỏi dưới đây để rút ra bài học ý nghĩa và nhận +2 sao nhé!';
+        const v = this.activeVideo;
+        this.prepareQuizOptions(v);
+        const box = document.getElementById('qtcs-quiz-zone');
+        if (box) {
+          box.innerHTML = this.renderQuizHTML();
+          box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          App.render();
+        }
+        const cover = document.getElementById('qtcs-ended-cover');
+        if (cover && autoEnded) cover.style.display = 'flex';
+        this.speakQuiz();
+      },
+
+      speakQuiz() {
+        if (!this.activeVideo) return;
+        const v = this.activeVideo;
+        const letters = ['A', 'B', 'C'];
+        const spoken = `${v.q} ` + this.quizOpts.map((o, i) => `Đáp án ${letters[i]}: ${o.text}.`).join(' ');
+        VoiceAI.speak(spoken, 0.92, 'teach');
+      },
+
+      answerQuiz(idx) {
+        if (!this.activeVideo) return;
+        const v = this.activeVideo;
+        const opt = this.quizOpts[idx];
+        if (!opt) return;
+        this.quizPicked = idx;
+        if (opt.isRight) {
+          this.quizSolved = true;
+          AudioFX.chimeSuccess();
+          const p = Store.current();
+          p.watched = p.watched || [];
+          const key = 'qtcs-' + v.id;
+          const isNew = !p.watched.includes(key);
+          if (isNew) {
+            p.watched.push(key);
+            Store.addStars(2, 'qtcs-yt-' + v.id);
+            Store.save();
+          }
+          this.quizMsg = isNew
+            ? '🎉 Tuyệt vời quá! Con đã rút ra bài học thật ý nghĩa và nhận được +2 ⭐!'
+            : '🎉 Chính xác! Con nhớ bài học của câu chuyện này rất kỹ!';
+          notifyToast(isNew ? `🌟 Đúng rồi! +2 sao cho bài học "${v.title}"!` : `🌟 Đúng rồi! Bài học thật ý nghĩa!`);
+          VoiceAI.speak(`Giỏi quá! ${v.lesson}`, 0.94, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.quizMsg = '💡 Chưa đúng rồi con yêu! Con nghĩ xem cách ứng xử nào là tốt đẹp, tử tế nhất rồi chọn lại nhé!';
+          VoiceAI.speak('Chưa đúng rồi con yêu, con suy nghĩ xem cách ứng xử nào tốt đẹp nhất rồi chọn lại nhé!', 0.92, 'encourage');
+        }
+        const box = document.getElementById('qtcs-quiz-zone');
+        if (box) box.innerHTML = this.renderQuizHTML();
+        else App.render();
+      },
+
+      renderQuizHTML() {
+        const v = this.activeVideo;
+        if (!v) return '';
+        if (!this.quizOpen) {
+          return `
+            <div class="qtcs-quiz-card" style="text-align:center;">
+              <div style="font-size:18px;font-weight:900;color:#8A3B00;margin-bottom:6px;">
+                🌟 Xem xong phim, đừng quên rút ra bài học để nhận +2 ⭐ nhé!
+              </div>
+              <p style="font-size:14px;font-weight:700;color:#64748B;margin-bottom:12px;">
+                Khi video chạy hết, câu hỏi sẽ tự động hiện ra — hoặc con bấm nút dưới đây khi đã xem xong câu chuyện!
+              </p>
+              <button class="btn-clay btn-clay-green" onclick="CinemaTheater.openLessonQuiz(false)">
+                ✨ Xem xong rồi! Trả lời câu hỏi nhận +2 ⭐
+              </button>
+            </div>
+          `;
+        }
+        const letters = ['A', 'B', 'C'];
+        const nextVid = QTCS_TOP100.find(x => x.rank === v.rank + 1);
+        return `
+          <div class="qtcs-quiz-card">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <div style="width:58px;height:58px;flex-shrink:0;">${ClayArt.coLinh(this.quizSolved ? 'praise' : 'teach', false)}</div>
+                <div>
+                  <span class="node-ribbon" style="background:#FEF08A;color:#854D0E;">🌟 Câu hỏi rút ra bài học</span>
+                  <div style="font-size:18px;font-weight:900;color:#173B56;margin-top:4px;">${v.q}</div>
+                </div>
+              </div>
+              <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="CinemaTheater.speakQuiz()">🔊 Nghe Cô Linh đọc</button>
+            </div>
+
+            ${this.quizMsg ? `<div style="font-weight:900;font-size:15px;color:${this.quizSolved ? '#15803D' : '#B45309'};background:rgba(255,255,255,0.85);padding:10px 14px;border-radius:14px;margin-bottom:12px;">${this.quizMsg}</div>` : ''}
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${this.quizOpts.map((o, i) => {
+                let cls = '';
+                if (this.quizPicked === i) cls = o.isRight ? 'correct' : 'wrong';
+                else if (this.quizSolved && o.isRight) cls = 'correct';
+                return `
+                  <button class="qtcs-quiz-opt ${cls}" onclick="CinemaTheater.answerQuiz(${i})" ${this.quizSolved ? 'disabled' : ''}>
+                    <span style="width:34px;height:34px;border-radius:12px;background:#FFF3C9;border:2px solid #F59E0B;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0;">${letters[i]}</span>
+                    <span>${o.text}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${this.quizSolved ? `
+              <div style="margin-top:14px;padding:14px 16px;border-radius:18px;background:#ECFDF5;border:2.5px solid #22C55E;text-align:left;">
+                <div style="font-size:13.5px;font-weight:900;color:#15803D;margin-bottom:4px;">💡 BÀI HỌC CUỘC SỐNG GHI NHỚ:</div>
+                <div style="font-size:16px;font-weight:900;color:#173B56;">${v.lesson}</div>
+              </div>
+              <div class="flex flex-wrap justify-between gap-3 mt-4">
+                <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.closeVideo()">📚 Về 100 tập phim</button>
+                ${nextVid ? `<button class="btn-clay btn-clay-green" onclick="CinemaTheater.openVideo('${nextVid.id}')">🎬 Xem tập tiếp theo (#${nextVid.rank}: ${nextVid.title}) →</button>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      closeVideo() {
+        this.cleanup();
+        this.activeVideo = null;
+        this.quizOpen = false;
+        VoiceAI.stop();
+        App.render();
+      },
+
+      /* --- Giữ nguyên 4 câu chuyện hoạt hình nội bộ offline --- */
       openStory(id) {
         const st = CINEMA_STORIES.find(s => s.id === id);
         if (!st) return;
+        this.cleanup();
+        this.activeVideo = null;
         this.activeStory = st;
         this.sceneIdx = 0;
         App.render();
         this.narrateCurrentScene();
       },
-
       narrateCurrentScene() {
         if (!this.activeStory) return;
         const sc = this.activeStory.scenes[this.sceneIdx];
         VoiceAI.speak(sc.voice, null, 'teach');
       },
-
       nextScene() {
         if (!this.activeStory) return;
         if (this.sceneIdx < this.activeStory.scenes.length - 1) {
@@ -19861,16 +20264,84 @@ QUY TẮC TUYỆT ĐỐI:
           p.watched = p.watched || [];
           if (!p.watched.includes(this.activeStory.id)) {
             p.watched.push(this.activeStory.id);
-            Store.addStars(2);
+            Store.addStars(2, 'qtcs-off-' + this.activeStory.id);
             notifyToast('Con đã xem xong câu chuyện ý nghĩa (+2 sao)!');
           }
           this.activeStory = null;
           App.render();
         }
       },
+      closeStory() {
+        this.activeStory = null;
+        VoiceAI.stop();
+        App.render();
+      },
+
+      getFilteredVideos() {
+        const q = (this.search || '').trim().toLowerCase();
+        return QTCS_TOP100.filter(v => {
+          if (this.catFilter === 'done' && !this.isVideoDone(v.id)) return false;
+          if (this.catFilter !== 'all' && this.catFilter !== 'done' && v.cat !== this.catFilter) return false;
+          if (q && !v.title.toLowerCase().includes(q) && !String(v.rank).includes(q)) return false;
+          return true;
+        });
+      },
 
       render() {
         const p = Store.current();
+
+        /* 1. Màn hình phát video YouTube trực tiếp trong ứng dụng + Câu hỏi bài học */
+        if (this.activeVideo) {
+          const v = this.activeVideo;
+          const catInfo = QTCS_CAT_META[v.cat] || QTCS_CAT_META.humble;
+          const done = this.isVideoDone(v.id);
+          return `
+            <section class="story-panel" style="background:linear-gradient(180deg,#FFF5EB 0%,#FFFDF9 100%);">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                  <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.closeVideo()">← Danh sách 100 phim</button>
+                  <div>
+                    <div style="font-size:20px;font-weight:900;color:#173B56;line-height:1.2;">#${v.rank}. ${v.title}</div>
+                    <div style="font-size:12.5px;font-weight:800;color:var(--ink-soft);">👁️ ${v.views} · ⏱️ ${v.dur} · Xem trực tiếp trong Bibo Academy</div>
+                  </div>
+                </div>
+                <span class="node-ribbon" style="background:${done ? '#DCFCE7' : catInfo.bg};color:${done ? '#15803D' : catInfo.fg};">
+                  ${done ? '✅ Đã rút bài học (+2⭐)' : catInfo.label}
+                </span>
+              </div>
+
+              <div class="qtcs-player-wrap" id="qtcs-player-wrap">
+                <div id="qtcs-yt-host"></div>
+                <div class="qtcs-shield-top">
+                  <span>🎬 Tập #${v.rank} · ${v.title}</span>
+                  <span style="font-size:12px;background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:999px;">🔒 Xem an toàn trong Bibo</span>
+                </div>
+                <div class="qtcs-shield-br" title="Xem trực tiếp trong Bibo Academy"></div>
+                <div id="qtcs-ended-cover" class="arcade-overlay" style="display:none;z-index:8;">
+                  <div class="arcade-overlay-card">
+                    <div style="font-size:24px;font-weight:900;margin-bottom:6px;">🎬 Đã xem xong tập phim!</div>
+                    <p style="font-size:14.5px;font-weight:800;color:#475569;margin-bottom:14px;">Con kéo xuống trả lời câu hỏi rút ra bài học cùng Cô Linh để nhận +2 sao nhé!</p>
+                    <button class="btn-clay btn-clay-amber btn-clay-sm" onclick="document.getElementById('qtcs-ended-cover').style.display='none';CinemaTheater.seekBy(-99999);CinemaTheater.togglePlay();">🔄 Xem lại từ đầu</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3" style="background:#FFFBF2;border:2.5px solid #F2E2C4;border-radius:20px;padding:10px 14px;">
+                <div class="flex flex-wrap gap-2">
+                  <button id="qtcs-play-toggle" class="btn-clay btn-clay-sm btn-clay-blue" onclick="CinemaTheater.togglePlay()">⏯️ Phát / Tạm dừng</button>
+                  <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.seekBy(-15)">⏪ Lùi 15s</button>
+                  <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.seekBy(15)">⏩ Tua 15s</button>
+                  <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.toggleFullscreen()">⛶ Phóng to</button>
+                </div>
+                <button class="btn-clay btn-clay-sm btn-clay-green" onclick="CinemaTheater.openLessonQuiz(false)">🌟 Trả lời câu hỏi nhận +2 ⭐</button>
+              </div>
+
+              <div id="qtcs-quiz-zone">${this.renderQuizHTML()}</div>
+            </section>
+          `;
+        }
+
+        /* 2. Màn hình xem truyện hoạt hình nội bộ offline (giữ nguyên tính năng cũ) */
         if (this.activeStory) {
           const sc = this.activeStory.scenes[this.sceneIdx];
           return `
@@ -19880,7 +20351,6 @@ QUY TẮC TUYỆT ĐỐI:
                 <div style="font-size:20px;font-weight:900;">${this.activeStory.title}</div>
                 <span class="node-ribbon" style="background:#FFE0C5;color:#8A3B00;">Cảnh ${this.sceneIdx + 1} / ${this.activeStory.scenes.length}</span>
               </div>
-
               <div style="border-radius:28px;background:${sc.bg};border:6px solid #FFFFFF;box-shadow:0 12px 28px rgba(23,59,86,0.12);padding:28px;text-align:center;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;">
                 <div style="display:flex;align-items:center;justify-content:center;gap:24px;">
                   <div style="width:130px;height:130px;">${ClayArt.coLinh('teach', true)}</div>
@@ -19890,7 +20360,6 @@ QUY TẮC TUYỆT ĐỐI:
                   ${sc.caption}
                 </p>
               </div>
-
               <div class="flex flex-wrap items-center justify-between gap-3 mt-5">
                 <button class="btn-clay" onclick="CinemaTheater.narrateCurrentScene()">Nghe lại lời kể</button>
                 <button class="btn-clay btn-clay-green" onclick="CinemaTheater.nextScene()">
@@ -19901,50 +20370,123 @@ QUY TẮC TUYỆT ĐỐI:
           `;
         }
 
+        /* 3. Thư viện chính: 100 Video Top View Quà Tặng Cuộc Sống SR + Tab Truyện Offline */
+        const filtered = this.getFilteredVideos();
+        const totalPages = Math.max(1, Math.ceil(filtered.length / this.pageSize));
+        if (this.page >= totalPages) this.page = 0;
+        const pageItems = filtered.slice(this.page * this.pageSize, (this.page + 1) * this.pageSize);
+        const doneCount = this.getDoneCount();
+
         return `
           <section class="story-panel" style="background:linear-gradient(180deg,#FFF3E6 0%,#FFFDF9 100%);">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div class="flex items-center gap-3">
-                <button class="btn-clay btn-clay-sm" onclick="App.go('home')">← Trang chủ</button>
+                <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.cleanup();App.go('home')">← Trang chủ</button>
                 <div>
-                  <h2 style="font-size:26px;font-weight:900;">Rạp Phim Quà Tặng Cuộc Sống</h2>
-                  <p style="font-size:14.5px;font-weight:700;color:var(--ink-soft);">Phim truyện hoạt hình nuôi dưỡng tâm hồn — An toàn 100%, không quảng cáo</p>
+                  <h2 style="font-size:25px;font-weight:900;margin:0;">🎬 Quà Tặng Cuộc Sống — Top 100 Video</h2>
+                  <p style="font-size:13.5px;font-weight:700;color:var(--ink-soft);margin:2px 0 0;">
+                    100 tập nhiều lượt xem nhất kênh Quà Tặng Cuộc Sống SR · Xem trực tiếp trong app · Trả lời bài học nhận +2 ⭐
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="arcade-stat-pill" style="background:#DCFCE7;border-color:#86EFAC;color:#166534;">🏆 Đã học: ${doneCount}/100 tập</span>
+                <div class="vn-mode-switch">
+                  <button class="vn-mode-btn ${this.tab === 'yt100' ? 'active' : ''}" onclick="CinemaTheater.tab='yt100';App.render();">🎬 100 Video Hay Nhất</button>
+                  <button class="vn-mode-btn ${this.tab === 'offline' ? 'active' : ''}" onclick="CinemaTheater.tab='offline';App.render();">🧸 Truyện Offline (${CINEMA_STORIES.length})</button>
                 </div>
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
-              ${CINEMA_STORIES.map(m => {
-                const watched = (p.watched || []).includes(m.id);
-                return `
-                  <div class="world-card" onclick="CinemaTheater.openStory('${m.id}')">
-                    <div style="height:175px;background:#FFE8D6;position:relative;display:flex;align-items:center;justify-content:center;">
-                      ${ClayArt.worldDiorama('movie')}
-                    </div>
-                    <div style="padding:16px 18px;background:#FFFDF9;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-                      <div>
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                          <span class="node-ribbon" style="background:#FFE0C5;color:#8C3D00;">${m.category}</span>
-                          <span style="font-size:13px;font-weight:800;color:var(--ink-soft);">${m.duration}</span>
+            ${this.tab === 'yt100' ? `
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4" style="background:#FFFBF2;border:2.5px solid #F2E2C4;border-radius:20px;padding:10px 14px;">
+                <div class="flex flex-wrap gap-2">
+                  ${Object.entries(QTCS_CAT_META).map(([k, info]) => `
+                    <button class="btn-clay btn-clay-sm ${this.catFilter === k ? 'btn-clay-amber' : ''}" style="font-size:12.5px;padding:6px 11px;"
+                      onclick="CinemaTheater.catFilter='${k}';CinemaTheater.page=0;App.render();">
+                      ${info.label}
+                    </button>
+                  `).join('')}
+                </div>
+                <input type="text" id="qtcs-search-input" value="${this.search.replace(/"/g, '&quot;')}" placeholder="🔍 Tìm tên phim hoặc số tập..."
+                  oninput="CinemaTheater.search=this.value;CinemaTheater.page=0;App.render();setTimeout(()=>{const el=document.getElementById('qtcs-search-input');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},10);"
+                  style="height:40px;min-width:210px;border-radius:14px;border:2.5px solid #E5D5B8;padding:0 12px;font-weight:800;font-size:13.5px;background:#FFFFFF;" />
+              </div>
+
+              ${pageItems.length === 0 ? `
+                <div style="text-align:center;padding:36px 16px;font-weight:900;color:var(--ink-soft);">
+                  Không tìm thấy tập phim phù hợp — Con thử xóa từ khóa tìm kiếm hoặc chọn "Tất cả (100)" nhé!
+                </div>
+              ` : `
+                <div class="qtcs-grid">
+                  ${pageItems.map(v => {
+                    const done = this.isVideoDone(v.id);
+                    const catInfo = QTCS_CAT_META[v.cat] || QTCS_CAT_META.humble;
+                    return `
+                      <div class="qtcs-card" onclick="CinemaTheater.openVideo('${v.id}')">
+                        <div class="qtcs-thumb">
+                          <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy"
+                            onerror="this.style.display='none';" />
+                          <span class="qtcs-rank-badge ${v.rank <= 3 ? 'top3' : ''}">${v.rank <= 3 ? '👑 ' : ''}#${v.rank}</span>
+                          ${done ? `<span class="qtcs-done-badge">✅ +2⭐</span>` : ''}
+                          <span class="qtcs-dur-badge">${v.dur}</span>
                         </div>
-                        <div style="font-size:19px;font-weight:900;margin-top:6px;">${m.title}</div>
+                        <div style="padding:12px 14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+                          <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                              <span class="node-ribbon" style="background:${catInfo.bg};color:${catInfo.fg};font-size:11px;padding:3px 8px;">${catInfo.label}</span>
+                              <span style="font-size:12px;font-weight:800;color:#64748B;">👁️ ${v.views}</span>
+                            </div>
+                            <div style="font-size:16px;font-weight:900;color:#173B56;line-height:1.3;margin-top:4px;">${v.title}</div>
+                          </div>
+                          <button class="btn-clay btn-clay-sm ${done ? '' : 'btn-clay-pink'}" style="width:100%;font-size:13.5px;padding:8px 10px;">
+                            ${done ? '✅ Xem lại & Ôn bài học' : '▶ Xem ngay trong app'}
+                          </button>
+                        </div>
                       </div>
-                      <button class="btn-clay btn-clay-sm ${watched ? '' : 'btn-clay-pink'}" style="width:100%;">
-                        ${watched ? 'Đã xem • Xem lại phim' : '▶ Phát phim ngay'}
-                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+
+              ${totalPages > 1 ? `
+                <div class="flex flex-wrap justify-center items-center gap-2 mt-5">
+                  <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.page=Math.max(0,CinemaTheater.page-1);App.render();App.scrollToTop();" ${this.page === 0 ? 'disabled style="opacity:0.45;"' : ''}>← Trang trước</button>
+                  ${Array.from({ length: totalPages }, (_, i) => `
+                    <button class="btn-clay btn-clay-sm ${i === this.page ? 'btn-clay-amber' : ''}" style="min-width:38px;padding:6px 10px;"
+                      onclick="CinemaTheater.page=${i};App.render();App.scrollToTop();">${i + 1}</button>
+                  `).join('')}
+                  <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.page=Math.min(${totalPages - 1},CinemaTheater.page+1);App.render();App.scrollToTop();" ${this.page >= totalPages - 1 ? 'disabled style="opacity:0.45;"' : ''}>Trang sau →</button>
+                </div>
+              ` : ''}
+            ` : `
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
+                ${CINEMA_STORIES.map(m => {
+                  const watched = (p.watched || []).includes(m.id);
+                  return `
+                    <div class="world-card" onclick="CinemaTheater.openStory('${m.id}')">
+                      <div style="height:175px;background:#FFE8D6;position:relative;display:flex;align-items:center;justify-content:center;">
+                        ${ClayArt.worldDiorama('movie')}
+                      </div>
+                      <div style="padding:16px 18px;background:#FFFDF9;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                        <div>
+                          <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="node-ribbon" style="background:#FFE0C5;color:#8C3D00;">${m.category}</span>
+                            <span style="font-size:13px;font-weight:800;color:var(--ink-soft);">${m.duration}</span>
+                          </div>
+                          <div style="font-size:19px;font-weight:900;margin-top:6px;">${m.title}</div>
+                        </div>
+                        <button class="btn-clay btn-clay-sm ${watched ? '' : 'btn-clay-pink'}" style="width:100%;">
+                          ${watched ? 'Đã xem • Xem lại phim' : '▶ Phát phim ngay'}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
           </section>
         `;
-      },
-
-      closeStory() {
-        this.activeStory = null;
-        VoiceAI.stop();
-        App.render();
       }
     };
 
@@ -20625,6 +21167,7 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
       go(view, worldKey = null) {
         clearInterval(this.storyTimer);
         if (view !== 'games') BrainArcade.cleanup();
+        if (view !== 'cinema') CinemaTheater.cleanup();
         if (this.view === 'math_hub' && view !== 'math_hub') {
           MATH_WRITING.stopAnim();
           MATH_SPEECH.stop();
@@ -20700,7 +21243,7 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
           BrainArcade.openHub();
           this.go('games');
         } else if (worldKey === 'movie') {
-          CinemaTheater.activeStory = null;
+          CinemaTheater.openHub();
           this.go('cinema');
         } else {
           this.go('map', worldKey);
