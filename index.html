@@ -2166,7 +2166,7 @@
             preferredVoiceURI: '',
             soundOn: true,
             reducedMotion: false,
-            rewards: DEFAULT_REWARDS,
+            rewards: DEFAULT_REWARDS.map(x => ({ ...x })),
             profiles: [
               { id: 'minh-hoang', name: 'Minh Hoàng', gender: 'boy', age: '5–6 tuổi', stars: 15, photo: '', done: ['vn-a-ca'], review: [], redeemed: [], watched: [], rewardedIds: [] },
               { id: 'bao-ngoc', name: 'Bảo Ngọc', gender: 'girl', age: '5–6 tuổi', stars: 10, photo: '', done: [], review: [], redeemed: [], watched: [], rewardedIds: [] }
@@ -2174,6 +2174,7 @@
           };
           this.save();
         }
+        if (!Array.isArray(this.data.rewards)) this.data.rewards = DEFAULT_REWARDS.map(x => ({ ...x }));
         if (!this.data.voiceMode) this.data.voiceMode = 'hanoi-cloud';
         if (!this.data.voiceProfileId) this.data.voiceProfileId = 'nu-linh-hn';
         if (typeof this.data.preferredVoiceURI !== 'string') this.data.preferredVoiceURI = '';
@@ -2190,6 +2191,7 @@
           this.ensureMathProfile(p);
           this.ensureEnProfile(p);
           this.ensureHwProfile(p);
+          this.ensureRewardProgress(p);
         });
         document.body.classList.toggle('reduced-motion', !!this.data.reducedMotion);
         this.syncChrome();
@@ -2351,6 +2353,94 @@
         return h;
       },
 
+      ensureRewardProgress(p) {
+        if (!p) return;
+        if (!p.rewardStars || typeof p.rewardStars !== 'object') p.rewardStars = {};
+        if (typeof p.targetRewardId !== 'string') p.targetRewardId = null;
+        if (!p.lastStarAlloc || typeof p.lastStarAlloc !== 'object') p.lastStarAlloc = null;
+        const rewards = (this.data && Array.isArray(this.data.rewards)) ? this.data.rewards : DEFAULT_REWARDS;
+        const validIds = new Set(rewards.map(r => r.id));
+        if (p.targetRewardId && !validIds.has(p.targetRewardId)) p.targetRewardId = null;
+        Object.keys(p.rewardStars).forEach(k => {
+          if (!validIds.has(k)) delete p.rewardStars[k];
+          else p.rewardStars[k] = Math.max(0, Number(p.rewardStars[k]) || 0);
+        });
+      },
+
+      getRewardSavedStars(p, rwId) {
+        this.ensureRewardProgress(p);
+        return Math.max(0, Number(p.rewardStars[rwId]) || 0);
+      },
+
+      getTotalBankedStars(p) {
+        this.ensureRewardProgress(p);
+        return Object.values(p.rewardStars).reduce((a, b) => a + (Number(b) || 0), 0);
+      },
+
+      getFreeStars(p) {
+        this.ensureRewardProgress(p);
+        return Math.max(0, (p.stars || 0) - this.getTotalBankedStars(p));
+      },
+
+      /* Dồn sao theo nguyên tắc: ƯU TIÊN quà bé đang chọn; nếu chưa chọn (hoặc đã đủ) thì hệ thống chọn NGẪU NHIÊN 1 món chưa đủ sao! */
+      allocateStarsToReward(p, amount) {
+        this.ensureRewardProgress(p);
+        let rem = Math.max(0, Number(amount) || 0);
+        if (!rem) return null;
+        const rewards = (this.data && Array.isArray(this.data.rewards)) ? this.data.rewards : [];
+        if (!rewards.length) return null;
+
+        let lastAlloc = null;
+        const pourInto = (rw, mode) => {
+          const cur = Number(p.rewardStars[rw.id]) || 0;
+          const need = Math.max(0, rw.cost - cur);
+          if (need <= 0) return 0;
+          const add = Math.min(rem, need);
+          p.rewardStars[rw.id] = cur + add;
+          rem -= add;
+          lastAlloc = { rwId: rw.id, title: rw.title, amount: add, mode, at: Date.now() };
+          return add;
+        };
+
+        /* Ưu tiên 1: Quà bé đã chủ động chọn */
+        if (p.targetRewardId) {
+          const chosen = rewards.find(r => r.id === p.targetRewardId);
+          if (chosen) pourInto(chosen, 'chosen');
+        }
+
+        /* Ưu tiên 2: Nếu bé KHÔNG chọn quà (hoặc quà đang chọn đã đầy và còn dư sao) -> hệ thống chọn ngẫu nhiên 1 món chưa đủ sao */
+        let guard = 0;
+        while (rem > 0 && guard < 20) {
+          guard++;
+          const unfinished = rewards.filter(r => (Number(p.rewardStars[r.id]) || 0) < r.cost);
+          if (!unfinished.length) break;
+          const pick = unfinished[Math.floor(Math.random() * unfinished.length)];
+          pourInto(pick, 'random');
+        }
+
+        if (lastAlloc) p.lastStarAlloc = lastAlloc;
+        return lastAlloc;
+      },
+
+      setTargetReward(rwId) {
+        const p = this.current();
+        this.ensureRewardProgress(p);
+        if (!rwId) {
+          p.targetRewardId = null;
+          this.save();
+          return null;
+        }
+        const rewards = (this.data && Array.isArray(this.data.rewards)) ? this.data.rewards : [];
+        const target = rewards.find(r => r.id === rwId);
+        if (!target) return null;
+        p.targetRewardId = rwId;
+        /* Nếu bé đang có sao chưa dồn vào quà nào (sao dự trữ), dồn luôn vào món quà bé vừa chọn! */
+        const free = this.getFreeStars(p);
+        if (free > 0) this.allocateStarsToReward(p, free);
+        this.save();
+        return target;
+      },
+
       addStars(n, uniqueRewardId = null) {
         const p = this.current();
         p.rewardedIds = p.rewardedIds || [];
@@ -2359,6 +2449,7 @@
           p.rewardedIds.push(uniqueRewardId);
         }
         p.stars = Math.max(0, (p.stars || 0) + n);
+        if (n > 0) this.allocateStarsToReward(p, n);
         this.save();
         this.syncChrome();
         return true;
@@ -18251,6 +18342,7 @@ QUY TẮC TUYỆT ĐỐI:
         this.resetConfirm = false;
         const p = Store.current();
         p.done = []; p.review = []; p.stars = 5;
+        p.rewardStars = {}; p.targetRewardId = null; p.lastStarAlloc = null;
         p.math = null; p.en = null; p.hw = null; p.rewardedIds = [];
         Store.ensureMathProfile(p);
         Store.ensureEnProfile(p);
@@ -19517,17 +19609,23 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
           </div>`;
       },
 
+      rewardDeleteConfirmId: null,
+
       speakReward(rwId) {
         const p = Store.current();
+        Store.ensureRewardProgress(p);
         const rw = (Store.data.rewards || DEFAULT_REWARDS).find(x => x.id === rwId);
         if (!rw) return;
         AudioFX.tap();
         this.rewardSpeakingId = rwId;
         this.render();
-        const stars = p.stars || 0;
-        const msg = stars >= rw.cost
-          ? `Món quà: ${rw.title}. Cần ${rw.cost} ngôi sao. Con đã đủ sao rồi, bấm nút màu xanh bên dưới để đổi quà nhé!`
-          : `Món quà: ${rw.title}. Cần ${rw.cost} ngôi sao. Con đang có ${stars} sao, cố gắng kiếm thêm ${rw.cost - stars} ngôi sao nữa nhé!`;
+        const saved = Store.getRewardSavedStars(p, rw.id);
+        const free = Store.getFreeStars(p);
+        const effective = Math.min(rw.cost, saved + (p.targetRewardId === rw.id ? free : 0));
+        const isTarget = p.targetRewardId === rw.id;
+        const msg = (saved >= rw.cost || saved + free >= rw.cost)
+          ? `Món quà: ${rw.title}. Con đã tích được ${Math.max(saved, effective)} trên ${rw.cost} ngôi sao rồi! Bấm nút màu xanh bên dưới để đổi quà nhé!`
+          : `Món quà: ${rw.title}. Đã có ${saved} trên ${rw.cost} ngôi sao, cần thêm ${rw.cost - saved} sao nữa.${isTarget ? ' Đây đang là quà ưu tiên dồn sao của con!' : ' Con bấm nút Chọn dồn sao nếu muốn ưu tiên tích sao cho món quà này nhé!'}`;
         VoiceAI.speak(msg, null, 'guide');
         clearTimeout(this._rwSpeakTimer);
         this._rwSpeakTimer = setTimeout(() => {
@@ -19535,7 +19633,29 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         }, 2800);
       },
 
+      selectTargetReward(rwId) {
+        const p = Store.current();
+        Store.ensureRewardProgress(p);
+        AudioFX.tap();
+        if (!rwId || p.targetRewardId === rwId) {
+          Store.setTargetReward(null);
+          notifyToast('Đã bỏ chọn quà ưu tiên — sao kiếm được sẽ cộng ngẫu nhiên!');
+          VoiceAI.speak('Con đã bỏ chọn quà ưu tiên. Từ giờ sao kiếm được sẽ được cộng ngẫu nhiên vào các món quà nhé!', null, 'guide');
+          this.render();
+          return;
+        }
+        const target = Store.setTargetReward(rwId);
+        if (target) {
+          AudioFX.chimeSuccess();
+          const saved = Store.getRewardSavedStars(p, target.id);
+          notifyToast(`🎯 Đã chọn dồn sao vào: ${target.title} (${saved}/${target.cost} sao)!`);
+          VoiceAI.speak(`Tuyệt vời! Từ giờ sao con kiếm được sẽ ưu tiên dồn hết vào món quà "${target.title}". Hiện quà này có ${saved} trên ${target.cost} ngôi sao nhé!`, null, 'praise');
+        }
+        this.render();
+      },
+
       openRewardManagerModal(editId = null) {
+        this.rewardDeleteConfirmId = null;
         if (editId) {
           const rw = (Store.data.rewards || DEFAULT_REWARDS).find(x => x.id === editId);
           if (rw) {
@@ -19604,21 +19724,48 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         this.renderRewardManagerModal();
       },
 
-      deleteRewardFromModal(rwId) {
+      _removeRewardAndPreserveStars(rwId) {
         Store.data.rewards = (Store.data.rewards || DEFAULT_REWARDS).filter(x => x.id !== rwId);
+        (Store.data.profiles || []).forEach(prof => {
+          if (prof.targetRewardId === rwId) prof.targetRewardId = null;
+          if (prof.rewardStars && prof.rewardStars[rwId] != null) {
+            delete prof.rewardStars[rwId];
+          }
+          Store.ensureRewardProgress(prof);
+        });
         if (this.rewardDraft && this.rewardDraft.editId === rwId) {
           this.rewardDraft = { editId: null, title: '', cost: 15, icon: 'gift' };
         }
+        this.rewardDeleteConfirmId = null;
         Store.save();
+      },
+
+      deleteRewardFromModal(rwId) {
+        this._removeRewardAndPreserveStars(rwId);
         AudioFX.tap();
-        notifyToast('Đã xóa món quà khỏi Kho Quà!');
+        notifyToast('Đã xóa món quà (các sao đã tích được giữ nguyên cho bé)!');
         this.render();
         this.renderRewardManagerModal();
+      },
+
+      deleteRewardDirect(rwId) {
+        if (this.rewardDeleteConfirmId !== rwId) {
+          this.rewardDeleteConfirmId = rwId;
+          AudioFX.tap();
+          notifyToast('Bấm lại nút Xóa lần nữa để xác nhận xóa món quà này!');
+          this.render();
+          return;
+        }
+        this._removeRewardAndPreserveStars(rwId);
+        AudioFX.tap();
+        notifyToast('Đã xóa món quà khỏi Kho Quà (sao đã tích vẫn được bảo toàn)!');
+        this.render();
       },
 
       resetDefaultRewards() {
         Store.data.rewards = DEFAULT_REWARDS.map(x => ({ ...x }));
         this.rewardDraft = { editId: null, title: '', cost: 15, icon: 'gift' };
+        (Store.data.profiles || []).forEach(prof => Store.ensureRewardProgress(prof));
         Store.save();
         AudioFX.tap();
         notifyToast('Đã khôi phục 6 món quà mặc định!');
@@ -19739,46 +19886,116 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
 
       renderGiftShop() {
         const p = Store.current();
+        Store.ensureRewardProgress(p);
         const rewards = Store.data.rewards || DEFAULT_REWARDS;
+        const targetRw = p.targetRewardId ? rewards.find(r => r.id === p.targetRewardId) : null;
+        const freeStars = Store.getFreeStars(p);
+        const lastAlloc = p.lastStarAlloc;
+
         return `
           <section class="story-panel" style="background:linear-gradient(180deg,#FFF8E8 0%,#FFFDF9 100%);">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <span class="node-ribbon" style="background:#FFE6A3;color:#804D00;">Cửa hàng phần thưởng gia đình</span>
                 <h2 style="font-size:26px;font-weight:900;margin-top:4px;">Kho Quà Đổi Sao Của ${this.escGiftHtml(p.name)}</h2>
-                <div style="font-size:13.5px;font-weight:800;color:#145A96;margin-top:4px;">🔊 Chạm vào hình món quà bất kỳ để nghe Cô Linh đọc đó là quà gì nhé!</div>
+                <div style="font-size:13.5px;font-weight:800;color:#145A96;margin-top:4px;">🔊 Chạm vào hình món quà bất kỳ để nghe Cô Linh đọc • Chọn 1 món quà yêu thích để dồn hết sao vào quà đó nhé!</div>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button id="btn-parent-create-reward" class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:48px;" onclick="App.openRewardManagerModal(null)">
-                  👨‍👩‍👧 Phụ huynh tự tạo quà
+                  👨‍👩‍👧 Phụ huynh tự tạo / Sửa quà
                 </button>
                 <div class="clay-pill star-pill" style="cursor:default;">
                   <span>${ClayArt.starIcon(26)}</span>
-                  <span>Con đang có ${p.stars} sao</span>
+                  <span>Tổng ${p.stars} sao</span>
                 </div>
               </div>
             </div>
 
-            <div id="gift-shop-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;">
+            <!-- BANNER NGUYÊN TẮC DỒN SAO (ƯU TIÊN QUÀ BÉ CHỌN / CỘNG NGẪU NHIÊN) -->
+            <div id="gift-target-banner" class="p-3 mb-4 rounded-2xl flex flex-wrap items-center justify-between gap-3"
+              style="background:${targetRw ? 'linear-gradient(135deg,#ECFDF5,#DCFCE7)' : 'linear-gradient(135deg,#EFF6FF,#E0F2FE)'};border:2.5px solid ${targetRw ? '#4ADE80' : '#7DD3FC'};">
+              ${targetRw ? `
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span style="font-size:32px;line-height:1;">${this.resolveRewardIcon(targetRw).emoji}</span>
+                  <div>
+                    <div style="font-size:14.5px;font-weight:900;color:#14532D;">🎯 Đang ưu tiên dồn sao vào: <u>${this.escGiftHtml(targetRw.title)}</u> (${Store.getRewardSavedStars(p, targetRw.id)}/${targetRw.cost} sao)</div>
+                    <div style="font-size:12.5px;font-weight:700;color:#166534;">Mọi ngôi sao con kiếm được khi học sẽ tự động dồn hết vào món quà này cho tới khi đủ!</div>
+                  </div>
+                </div>
+                <button type="button" class="btn-clay btn-clay-sm" style="min-height:38px;font-size:12.5px;" onclick="App.selectTargetReward(null)">🎲 Bỏ chọn (cộng ngẫu nhiên)</button>
+              ` : `
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span style="font-size:30px;line-height:1;">🎲</span>
+                  <div>
+                    <div style="font-size:14.5px;font-weight:900;color:#1E3A8A;">Chưa chọn quà ưu tiên — Sao mới sẽ được hệ thống cộng ngẫu nhiên vào các món quà!</div>
+                    <div style="font-size:12.5px;font-weight:700;color:#1D4ED8;">
+                      Bấm nút <b>🎯 Chọn dồn sao</b> trên món quà con thích nhất để dồn toàn bộ sao vào đó!${freeStars > 0 ? ` (Đang có <b>${freeStars} sao</b> chờ dồn ngay khi con chọn quà!)` : ''}
+                    </div>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            ${lastAlloc ? `
+              <div style="font-size:12.5px;font-weight:800;color:#92400E;background:#FFFBEB;border:2px solid #FDE68A;border-radius:14px;padding:7px 12px;margin-bottom:14px;">
+                ⭐ Lần cộng sao gần nhất: <b>+${lastAlloc.amount} sao</b> đã dồn vào <b>"${this.escGiftHtml(lastAlloc.title)}"</b> (${lastAlloc.mode === 'chosen' ? '🎯 Theo quà bé chọn' : '🎲 Hệ thống cộng ngẫu nhiên'}).
+              </div>` : ''}
+
+            <div id="gift-shop-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;">
               ${rewards.map(rw => {
-                const enough = (p.stars || 0) >= rw.cost;
+                const saved = Store.getRewardSavedStars(p, rw.id);
+                const isTarget = p.targetRewardId === rw.id;
+                const canRedeem = saved >= rw.cost || (saved + freeStars) >= rw.cost;
+                const pct = Math.min(100, Math.round((saved / Math.max(1, rw.cost)) * 100));
+                const remain = Math.max(0, rw.cost - saved);
                 const speaking = this.rewardSpeakingId === rw.id;
+                const delConfirm = this.rewardDeleteConfirmId === rw.id;
                 return `
                   <div class="gift-reward-card" data-rw-id="${rw.id}" onclick="App.speakReward('${rw.id}')"
-                    style="position:relative;cursor:pointer;background:#FFFFFF;border:3.5px solid ${speaking ? '#1B8FE3' : '#F2DFBD'};border-radius:28px;padding:18px;box-shadow:${speaking ? '0 0 0 5px #BFDBFE, 0 6px 0 #1B8FE3' : '0 6px 0 #E3CEAA'};display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;gap:10px;transition:transform 0.14s, border-color 0.15s;">
+                    style="position:relative;cursor:pointer;background:#FFFFFF;border:3.5px solid ${speaking ? '#1B8FE3' : isTarget ? '#22C55E' : '#F2DFBD'};border-radius:28px;padding:18px;box-shadow:${speaking ? '0 0 0 5px #BFDBFE, 0 6px 0 #1B8FE3' : isTarget ? '0 0 0 4px #BBF7D0, 0 6px 0 #16A34A' : '0 6px 0 #E3CEAA'};display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;gap:10px;transition:transform 0.14s, border-color 0.15s;">
+                    <!-- GÓC TRÁI: NÚT SỬA & XÓA TRỰC TIẾP CHO MỌI MÓN QUÀ -->
+                    <div style="position:absolute;top:11px;left:11px;display:flex;gap:5px;">
+                      <button type="button" title="Sửa món quà này" aria-label="Sửa món quà" onclick="event.stopPropagation();App.openRewardManagerModal('${rw.id}')"
+                        style="min-width:34px;height:34px;border-radius:12px;background:#FFFBEB;color:#92400E;border:2px solid #FCD34D;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;cursor:pointer;padding:0 6px;">
+                        ✏️
+                      </button>
+                      <button type="button" title="Xóa món quà này" aria-label="Xóa món quà" onclick="event.stopPropagation();App.deleteRewardDirect('${rw.id}')"
+                        style="min-width:34px;height:34px;border-radius:12px;background:${delConfirm ? '#E11D48' : '#FFF1F2'};color:${delConfirm ? '#FFFFFF' : '#BE123C'};border:2px solid ${delConfirm ? '#9F1239' : '#FDA4AF'};display:inline-flex;align-items:center;justify-content:center;font-size:${delConfirm ? '11.5px' : '14px'};font-weight:900;cursor:pointer;padding:0 7px;">
+                        ${delConfirm ? 'Xóa?' : '🗑️'}
+                      </button>
+                    </div>
+                    <!-- GÓC PHẢI: NÚT LOA ĐỌC TÊN QUÀ -->
                     <button type="button" aria-label="Nghe đọc tên món quà" onclick="event.stopPropagation();App.speakReward('${rw.id}')"
-                      style="position:absolute;top:12px;right:12px;min-width:40px;height:40px;border-radius:50%;background:${speaking ? '#1B8FE3' : '#EFF6FF'};color:${speaking ? '#FFFFFF' : '#145A96'};border:2.5px solid ${speaking ? '#145A96' : '#93C5FD'};display:inline-flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;box-shadow:0 2px 0 #93C5FD;">
+                      style="position:absolute;top:11px;right:11px;min-width:38px;height:38px;border-radius:50%;background:${speaking ? '#1B8FE3' : '#EFF6FF'};color:${speaking ? '#FFFFFF' : '#145A96'};border:2.5px solid ${speaking ? '#145A96' : '#93C5FD'};display:inline-flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;box-shadow:0 2px 0 #93C5FD;">
                       🔊
                     </button>
-                    <div style="margin-top:4px;">${this.renderRewardIcon(rw, 92)}</div>
-                    <div style="font-size:18px;font-weight:900;line-height:1.3;color:#173B56;">${this.escGiftHtml(rw.title)}</div>
-                    <div class="flex items-center gap-1 font-black text-amber-700" style="font-size:18px;">
-                      ${ClayArt.starIcon(22)} <span>${rw.cost} sao</span>
+
+                    <div style="margin-top:20px;">${this.renderRewardIcon(rw, 88)}</div>
+                    <div style="font-size:17.5px;font-weight:900;line-height:1.3;color:#173B56;">${this.escGiftHtml(rw.title)}</div>
+
+                    <!-- THANH TIẾN ĐỘ SAO ĐÃ DỒN RIÊNG VÀO MÓN QUÀ NÀY -->
+                    <div style="width:100%;">
+                      <div class="flex items-center justify-between text-xs font-black mb-1" style="color:${saved >= rw.cost ? '#15803D' : '#92400E'};">
+                        <span>Đã dồn: <b>${saved}/${rw.cost}</b> sao</span>
+                        <span>${pct}%</span>
+                      </div>
+                      <div style="width:100%;height:12px;background:#F1F5F9;border-radius:999px;overflow:hidden;border:1.5px solid #E2E8F0;">
+                        <div style="width:${pct}%;height:100%;background:${saved >= rw.cost ? 'linear-gradient(90deg,#22C55E,#16A34A)' : isTarget ? 'linear-gradient(90deg,#F59E0B,#FBBF24)' : 'linear-gradient(90deg,#60A5FA,#38BDF8)'};border-radius:999px;transition:width 0.25s;"></div>
+                      </div>
                     </div>
-                    <button class="btn-clay btn-clay-sm ${enough ? 'btn-clay-green' : ''}" style="width:100%;${enough ? '' : 'opacity:0.65;'}"
-                      onclick="event.stopPropagation();App.redeemReward('${rw.id}')">
-                      ${enough ? 'Đổi món quà này' : 'Cần thêm ' + (rw.cost - (p.stars || 0)) + ' sao'}
-                    </button>
+
+                    <div class="w-full space-y-2 mt-1">
+                      <button type="button" class="btn-clay btn-clay-sm ${isTarget ? 'btn-clay-amber' : ''}"
+                        style="width:100%;min-height:40px;font-size:13px;"
+                        onclick="event.stopPropagation();App.selectTargetReward('${rw.id}')">
+                        ${isTarget ? '🎯 Đang ưu tiên dồn sao ✓' : '🎯 Chọn dồn sao vào quà này'}
+                      </button>
+                      <button type="button" class="btn-clay btn-clay-sm ${canRedeem ? 'btn-clay-green' : ''}"
+                        style="width:100%;${canRedeem ? '' : 'opacity:0.68;'}"
+                        onclick="event.stopPropagation();App.redeemReward('${rw.id}')">
+                        ${saved >= rw.cost ? '🎁 Đổi món quà này ngay!' : canRedeem ? `🎁 Đổi ngay (dùng ${freeStars} sao dự trữ)` : `Cần thêm ${remain} sao nữa`}
+                      </button>
+                    </div>
                   </div>
                 `;
               }).join('')}
@@ -19798,15 +20015,22 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
 
       redeemReward(rwId) {
         const p = Store.current();
+        Store.ensureRewardProgress(p);
         const rw = (Store.data.rewards || DEFAULT_REWARDS).find(x => x.id === rwId);
         if (!rw) return;
-        if ((p.stars || 0) < rw.cost) {
+        const saved = Store.getRewardSavedStars(p, rw.id);
+        const free = Store.getFreeStars(p);
+        if (saved + free < rw.cost) {
           AudioFX.gentleRetry();
-          VoiceAI.speak(`Con cần thêm ${rw.cost - (p.stars || 0)} ngôi sao nữa để đổi món quà "${rw.title}". Mình học thêm vài bài vui nhé!`, null, 'encourage');
+          const need = rw.cost - (saved + free);
+          VoiceAI.speak(`Món quà "${rw.title}" đang có ${saved} sao, con cần thêm ${need} ngôi sao nữa. Con bấm Chọn dồn sao để tích nhanh hơn nhé!`, null, 'encourage');
           return;
         }
         AudioFX.chimeSuccess();
-        p.stars -= rw.cost;
+        const useFromBank = Math.min(saved, rw.cost);
+        p.rewardStars[rw.id] = Math.max(0, saved - useFromBank);
+        p.stars = Math.max(0, (p.stars || 0) - rw.cost);
+        if (p.targetRewardId === rw.id) p.targetRewardId = null;
         p.redeemed = p.redeemed || [];
         const today = new Date().toLocaleDateString('vi-VN');
         p.redeemed.unshift({ title: rw.title, date: today });
