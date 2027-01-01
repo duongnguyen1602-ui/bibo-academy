@@ -1,0 +1,32 @@
+{
+  "name": "Bibo Academy — Học Tập 3D Cho Minh Hoàng",
+  "short_name": "Bibo Academy",
+  "description": "Ứng dụng học tập thông minh 3D cho bé Minh Hoàng: Vườn Tiếng Việt, Đảo Toán, Rừng Anh Ngữ, Góc Bài Tập Thông Minh, 20 Trò Chơi Trí Tuệ & Quà Tặng Cuộc Sống.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF8EC",
+  "theme_color": "#FFF8EC",
+  "icons": [
+    {
+      "src": "./icons/apple-touch-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
