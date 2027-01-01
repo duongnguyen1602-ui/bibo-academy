@@ -1321,6 +1321,22 @@
     .colinh-mini-chips {
       display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px;
       border-top: 1.5px dashed #EBDCC4; background: #FFFDF9;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .colinh-mini-chips::-webkit-scrollbar { display: none; }
+    .mic-live-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 11px; background: #FEF2F2; border-top: 2px solid #FECACA;
+      font-size: 12px; font-weight: 900; color: #B91C1C;
+    }
+    .mic-pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #EF4444;
+      display: inline-block; flex-shrink: 0;
+      animation: micPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.5; }
     }
     .colinh-mini-chip {
       flex-shrink: 0; font-size: 12px; font-weight: 900; padding: 5px 10px;
@@ -20810,6 +20826,13 @@ QUY TẮC TUYỆT ĐỐI:
       messages: [],
       thinking: false,
       listeningMic: false,
+      micShouldStayOn: false,
+      micFromMini: false,
+      micRestartTimer: null,
+      voiceCommittedText: '',
+      voiceSessionFinal: '',
+      voiceSessionInterim: '',
+      voiceDraft: '',
       recognition: null,
       floatingOpen: false,
       floatingShowKeyBox: false,
@@ -21294,9 +21317,19 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
       },
 
       async ask(customText = null, fromMini = false) {
+        /* Nếu mic đang bật khi bé bấm Gửi, dừng mic êm ái và lấy toàn bộ câu đã nói */
+        let voiceText = '';
+        if (this.listeningMic || this.micShouldStayOn) {
+          voiceText = this.stopVoiceInput(false, fromMini);
+        }
         const inputEl = document.getElementById(fromMini ? 'colinh-mini-input' : 'colinh-chat-input');
-        const text = (customText !== null ? customText : (inputEl ? inputEl.value : '')).trim();
+        const rawInput = inputEl ? inputEl.value : '';
+        const text = (customText !== null ? customText : (rawInput || voiceText || this.voiceDraft || '')).trim();
         if (!text || this.thinking) return;
+        this.voiceCommittedText = '';
+        this.voiceSessionFinal = '';
+        this.voiceSessionInterim = '';
+        this.voiceDraft = '';
         if (inputEl) inputEl.value = '';
         this.ensureHistory();
         this.messages.push({ role: 'user', text });
@@ -21345,41 +21378,162 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
         }, 40);
       },
 
+      getCombinedVoiceText() {
+        return [this.voiceCommittedText, this.voiceSessionFinal, this.voiceSessionInterim]
+          .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      },
+
+      syncVoiceInputDOM() {
+        const draft = this.getCombinedVoiceText();
+        this.voiceDraft = draft;
+        const mInp = document.getElementById('colinh-mini-input');
+        if (mInp) mInp.value = draft;
+        const sInp = document.getElementById('colinh-chat-input');
+        if (sInp) sInp.value = draft;
+        const liveTxt = document.getElementById('colinh-mic-live-text');
+        if (liveTxt) {
+          liveTxt.textContent = draft
+            ? `Đang nghe: "${draft.slice(-42)}"`
+            : 'Cô Linh đang lắng nghe... Con cứ nói từ từ nhé!';
+        }
+      },
+
       toggleVoiceInput(fromMini = false) {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
           notifyToast('Trình duyệt này chưa hỗ trợ nhập câu hỏi bằng giọng nói — con chọn nút gợi ý hoặc gõ nhé!');
           return;
         }
-        if (this.listeningMic && this.recognition) {
-          try { this.recognition.stop(); } catch (e) {}
-          this.listeningMic = false;
-          this.refreshChatUI(fromMini);
+        /* Nếu đang bật mic -> bé bấm lại nút ⏹️ nghĩa là "Con nói xong rồi!" -> dừng mic và gửi luôn */
+        if (this.listeningMic || this.micShouldStayOn) {
+          this.stopVoiceInput(true, fromMini);
           return;
         }
+        VoiceAI.stop();
+        const inputEl = document.getElementById(fromMini ? 'colinh-mini-input' : 'colinh-chat-input');
+        this.micFromMini = !!fromMini;
+        this.voiceCommittedText = (inputEl ? inputEl.value : '').trim();
+        this.voiceSessionFinal = '';
+        this.voiceSessionInterim = '';
+        this.voiceDraft = this.voiceCommittedText;
+        this.micShouldStayOn = true;
+        this.listeningMic = true;
+        VoiceAI.setMood('listen', false);
+        this.refreshChatUI(fromMini);
+        this.startVoiceSession();
+      },
+
+      startVoiceSession() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR || !this.micShouldStayOn) return;
+        clearTimeout(this.micRestartTimer);
+        this.micRestartTimer = null;
         try {
-          VoiceAI.stop();
           const rec = new SR();
           rec.lang = 'vi-VN';
-          rec.interimResults = false;
+          rec.continuous = true;       // Không tự ngắt khi bé ngừng giữa câu
+          rec.interimResults = true;   // Hiện chữ tức thời khi bé đang nói chậm
           rec.maxAlternatives = 1;
           this.recognition = rec;
-          this.listeningMic = true;
-          VoiceAI.setMood('listen', false);
-          this.refreshChatUI(fromMini);
+
           rec.onresult = (ev) => {
-            const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
-            this.listeningMic = false;
-            if (transcript) this.ask(transcript, fromMini);
-            else this.refreshChatUI(fromMini);
+            if (!this.micShouldStayOn) return;
+            let fin = '', inter = '';
+            for (let i = 0; i < ev.results.length; i++) {
+              const r = ev.results[i];
+              const chunk = (r[0] && r[0].transcript ? r[0].transcript : '').trim();
+              if (!chunk) continue;
+              if (r.isFinal) fin += (fin ? ' ' : '') + chunk;
+              else inter += (inter ? ' ' : '') + chunk;
+            }
+            this.voiceSessionFinal = fin;
+            this.voiceSessionInterim = inter;
+            this.syncVoiceInputDOM();
           };
-          rec.onerror = () => { this.listeningMic = false; this.refreshChatUI(fromMini); };
-          rec.onend = () => { this.listeningMic = false; this.refreshChatUI(fromMini); };
+
+          rec.onerror = (ev) => {
+            const err = (ev && ev.error) || '';
+            /* Lỗi thật sự về quyền mic / không có mic thì mới dừng hẳn */
+            if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
+              this.micShouldStayOn = false;
+              this.listeningMic = false;
+              notifyToast('Không truy cập được micro — ba mẹ kiểm tra quyền micro cho trình duyệt nhé!');
+              this.refreshChatUI(this.micFromMini);
+            }
+            /* Với 'no-speech' hoặc 'network'/'aborted' tạm thời khi bé ngừng nghĩ: giữ mic tiếp tục nghe ở onend! */
+          };
+
+          rec.onend = () => {
+            /* Gộp toàn bộ từ đã nghe ở phiên vừa rồi để không mất bất kỳ từ nào */
+            const piece = (this.voiceSessionFinal || this.voiceSessionInterim || '').trim();
+            if (piece) {
+              this.voiceCommittedText = [this.voiceCommittedText, piece].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+            }
+            this.voiceSessionFinal = '';
+            this.voiceSessionInterim = '';
+            this.syncVoiceInputDOM();
+
+            /* Nếu bé CHƯA bấm Dừng/Gửi -> tự động mở lại micro ngay để chờ bé nói tiếp hết câu! */
+            if (this.micShouldStayOn) {
+              this.micRestartTimer = setTimeout(() => {
+                if (this.micShouldStayOn) this.startVoiceSession();
+              }, 180);
+            } else {
+              this.listeningMic = false;
+            }
+          };
+
           rec.start();
         } catch (e) {
-          this.listeningMic = false;
-          this.refreshChatUI(fromMini);
+          if (this.micShouldStayOn) {
+            this.micRestartTimer = setTimeout(() => {
+              if (this.micShouldStayOn) this.startVoiceSession();
+            }, 350);
+          } else {
+            this.listeningMic = false;
+            this.refreshChatUI(this.micFromMini);
+          }
         }
+      },
+
+      stopVoiceInput(sendAfter = false, fromMini = null) {
+        const useMini = fromMini !== null ? fromMini : this.micFromMini;
+        this.micShouldStayOn = false;
+        this.listeningMic = false;
+        clearTimeout(this.micRestartTimer);
+        this.micRestartTimer = null;
+        const fullText = this.getCombinedVoiceText();
+        this.voiceCommittedText = fullText;
+        this.voiceSessionFinal = '';
+        this.voiceSessionInterim = '';
+        this.voiceDraft = fullText;
+        if (this.recognition) {
+          try { this.recognition.onend = null; this.recognition.stop(); } catch (e) {}
+          this.recognition = null;
+        }
+        if (sendAfter && fullText) {
+          this.ask(fullText, useMini);
+        } else {
+          this.refreshChatUI(useMini);
+          this.syncVoiceInputDOM();
+        }
+        return fullText;
+      },
+
+      cancelVoiceInput(fromMini = false) {
+        this.micShouldStayOn = false;
+        this.listeningMic = false;
+        clearTimeout(this.micRestartTimer);
+        this.micRestartTimer = null;
+        if (this.recognition) {
+          try { this.recognition.onend = null; this.recognition.abort(); } catch (e) {}
+          this.recognition = null;
+        }
+        this.voiceCommittedText = '';
+        this.voiceSessionFinal = '';
+        this.voiceSessionInterim = '';
+        this.voiceDraft = '';
+        this.refreshChatUI(fromMini);
       },
 
       escHtml(s) {
@@ -21437,6 +21591,7 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
             if (inp) inp.focus();
           }, 80);
         } else {
+          if (this.listeningMic || this.micShouldStayOn) this.stopVoiceInput(false, true);
           const panel = document.getElementById('colinh-mini-panel');
           if (panel) panel.style.display = 'none';
         }
@@ -21444,6 +21599,7 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
       },
 
       closeFloatingPanel() {
+        if (this.listeningMic || this.micShouldStayOn) this.stopVoiceInput(false, true);
         this.floatingOpen = false;
         this.floatingShowKeyBox = false;
         const panel = document.getElementById('colinh-mini-panel');
@@ -21562,25 +21718,42 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
             ${this.thinking ? `<div class="colinh-mini-msg ai" style="opacity:0.75;">✨ Cô Linh (Gemini 3.5) đang suy nghĩ trả lời con...</div>` : ''}
           </div>
 
-          <div class="colinh-mini-chips">
-            ${ctx.prompts.map(q => `
-              <button type="button" class="colinh-mini-chip" onclick="COLINH_AI.ask(${JSON.stringify(q).replace(/"/g, '&quot;')}, true)">
-                ${this.escHtml(q)}
+          ${this.listeningMic ? `
+            <div class="mic-live-bar">
+              <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+                <span class="mic-pulse-dot"></span>
+                <span id="colinh-mic-live-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${this.voiceDraft ? `Đang nghe: "${this.escHtml(this.voiceDraft.slice(-42))}"` : 'Cô Linh đang lắng nghe... Con cứ nói từ từ nhé!'}
+                </span>
+              </div>
+              <button type="button" onclick="COLINH_AI.cancelVoiceInput(true)"
+                style="border:1.5px solid #FCA5A5;background:#FFFFFF;color:#B91C1C;border-radius:8px;padding:2px 7px;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0;">
+                Hủy
               </button>
-            `).join('')}
-          </div>
+            </div>
+          ` : `
+            <div class="colinh-mini-chips">
+              ${ctx.prompts.map(q => `
+                <button type="button" class="colinh-mini-chip" onclick="COLINH_AI.ask(${JSON.stringify(q).replace(/"/g, '&quot;')}, true)">
+                  ${this.escHtml(q)}
+                </button>
+              `).join('')}
+            </div>
+          `}
 
           <div class="colinh-mini-foot">
             <button type="button" onclick="COLINH_AI.toggleVoiceInput(true)"
-              title="Nói câu hỏi bằng giọng nói"
-              style="width:38px;height:38px;border-radius:12px;border:2px solid ${this.listeningMic ? '#EF4444' : '#E2D4BC'};background:${this.listeningMic ? '#FEE2E2' : '#FFFBF2'};font-size:16px;cursor:pointer;flex-shrink:0;">
+              title="${this.listeningMic ? 'Bấm khi con đã nói xong để gửi' : 'Bấm để nói (Cô Linh chờ con nói hết câu)'}"
+              style="width:40px;height:40px;border-radius:12px;border:2.5px solid ${this.listeningMic ? '#EF4444' : '#E2D4BC'};background:${this.listeningMic ? '#FEE2E2' : '#FFFBF2'};font-size:17px;cursor:pointer;flex-shrink:0;">
               ${this.listeningMic ? '⏹️' : '🎤'}
             </button>
-            <input id="colinh-mini-input" type="text" placeholder="Hỏi Cô Linh ngay tại đây..."
+            <input id="colinh-mini-input" type="text" value="${this.escHtml(this.voiceDraft || '')}"
+              oninput="COLINH_AI.voiceDraft=this.value;"
+              placeholder="${this.listeningMic ? 'Con cứ nói từ từ, nói xong bấm Gửi nhé...' : 'Hỏi Cô Linh ngay tại đây...'}"
               onkeydown="if(event.key==='Enter')COLINH_AI.ask(null, true)"
-              style="flex:1;height:38px;border-radius:12px;border:2px solid #E2D4BC;padding:0 11px;font-size:13.5px;font-weight:800;color:#173B56;background:#FFFFFF;" />
+              style="flex:1;height:40px;border-radius:12px;border:2px solid ${this.listeningMic ? '#FCA5A5' : '#E2D4BC'};padding:0 11px;font-size:13.5px;font-weight:800;color:#173B56;background:#FFFFFF;" />
             <button type="button" class="btn-clay btn-clay-sm btn-clay-green" style="padding:7px 12px;font-size:13px;"
-              onclick="COLINH_AI.ask(null, true)">Gửi</button>
+              onclick="COLINH_AI.ask(null, true)">${this.listeningMic ? 'Xong & Gửi' : 'Gửi'}</button>
           </div>
         `;
       }
@@ -22942,14 +23115,24 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
               ${COLINH_AI.thinking ? `<div style="padding:10px 14px;background:#FFF5D6;border-radius:16px;font-weight:900;color:#8A5200;display:inline-block;">💭 Cô Linh đang suy nghĩ câu trả lời dễ hiểu cho ${COLINH_AI.escHtml(p.name)}...</div>` : ''}
             </div>
 
+            ${COLINH_AI.listeningMic ? `
+              <div class="mic-live-bar" style="border-radius:16px;margin-bottom:8px;border:2px solid #FECACA;">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <span class="mic-pulse-dot"></span>
+                  <span id="colinh-mic-live-text">Cô Linh đang lắng nghe... Con cứ nói từ từ, nói xong bấm "Gửi ➤" hoặc "⏹ Xong" nhé!</span>
+                </div>
+                <button type="button" class="btn-clay btn-clay-sm" style="padding:4px 10px;font-size:12px;" onclick="COLINH_AI.cancelVoiceInput(false)">Hủy</button>
+              </div>
+            ` : ''}
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <input id="colinh-chat-input" type="text"
-                placeholder="Hỏi cô bất cứ điều gì (VD: 4 + 5 bằng mấy, chữ X tiếng Anh, vì sao trời mưa)..."
+              <input id="colinh-chat-input" type="text" value="${COLINH_AI.escHtml(COLINH_AI.voiceDraft || '')}"
+                oninput="COLINH_AI.voiceDraft=this.value;"
+                placeholder="${COLINH_AI.listeningMic ? 'Con cứ nói từ từ, chữ sẽ hiện ở đây — nói xong bấm Gửi nhé...' : 'Hỏi cô bất cứ điều gì (VD: 4 + 5 bằng mấy, chữ X tiếng Anh, vì sao trời mưa)...'}"
                 onkeydown="if(event.key==='Enter'){event.preventDefault();COLINH_AI.ask();}"
-                style="flex:1;min-width:200px;height:50px;border-radius:16px;border:2.5px solid #D9C4A3;padding:0 14px;font-size:15px;font-weight:800;background:#FFFFFF;color:var(--ink-navy);" />
+                style="flex:1;min-width:200px;height:50px;border-radius:16px;border:2.5px solid ${COLINH_AI.listeningMic ? '#FCA5A5' : '#D9C4A3'};padding:0 14px;font-size:15px;font-weight:800;background:#FFFFFF;color:var(--ink-navy);" />
               <button class="btn-clay btn-clay-sm ${COLINH_AI.listeningMic ? 'btn-clay-pink' : 'btn-clay-blue'}"
-                style="min-height:50px;padding:0 14px;" onclick="COLINH_AI.toggleVoiceInput()">
-                ${COLINH_AI.listeningMic ? '⏹ Đang nghe...' : '🎤 Nói'}
+                style="min-height:50px;padding:0 14px;" onclick="COLINH_AI.toggleVoiceInput(false)">
+                ${COLINH_AI.listeningMic ? '⏹ Xong & Gửi' : '🎤 Nói'}
               </button>
               <button class="btn-clay btn-clay-sm btn-clay-green"
                 style="min-height:50px;padding:0 18px;" onclick="COLINH_AI.ask()">
