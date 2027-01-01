@@ -1247,7 +1247,7 @@
       pointer-events: auto; user-select: none;
     }
     .qtcs-shield-br {
-      position: absolute; right: 0; bottom: 0; width: 128px; height: 52px; z-index: 6;
+      position: absolute; right: 46px; bottom: 0; width: 84px; height: 48px; z-index: 6;
       background: transparent; pointer-events: auto;
     }
     .qtcs-quiz-card {
@@ -20011,13 +20011,16 @@ QUY TẮC TUYỆT ĐỐI:
         const host = document.getElementById('qtcs-yt-host');
         if (!host || !this.activeVideo || this.activeVideo.id !== v.id) return;
 
-        // Fallback direct nocookie inline iframe if YT API blocked/slow
+        const makeFallbackIframe = () =>
+          `<iframe src="https://www.youtube.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen title="${v.title}"></iframe>`;
+
+        // Fallback direct inline iframe if YT API blocked/slow
         clearTimeout(this.ytFallbackTimer);
         this.ytFallbackTimer = setTimeout(() => {
           if (!this.ytReady && this.activeVideo && this.activeVideo.id === v.id) {
             const h = document.getElementById('qtcs-yt-host');
             if (h && !h.querySelector('iframe')) {
-              h.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="${v.title}"></iframe>`;
+              h.innerHTML = makeFallbackIframe();
             }
           }
         }, 2200);
@@ -20028,7 +20031,7 @@ QUY TẮC TUYỆT ĐỐI:
           if (!h) return;
           try {
             const pVars = {
-              autoplay: 1,
+              autoplay: 0,
               rel: 0,
               modestbranding: 1,
               playsinline: 1,
@@ -20040,13 +20043,20 @@ QUY TẮC TUYỆT ĐỐI:
               pVars.origin = window.location.origin;
             }
             this.ytPlayer = new window.YT.Player('qtcs-yt-host', {
-              host: 'https://www.youtube-nocookie.com',
+              host: 'https://www.youtube.com',
               videoId: v.id,
               playerVars: pVars,
               events: {
-                onReady: () => {
+                onReady: (ev) => {
                   this.ytReady = true;
                   clearTimeout(this.ytFallbackTimer);
+                  try {
+                    const ifr = ev.target.getIframe();
+                    if (ifr) {
+                      ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                      ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+                    }
+                  } catch (_) {}
                 },
                 onStateChange: (ev) => {
                   this.ytPlaying = (ev.data === 1);
@@ -20059,14 +20069,12 @@ QUY TẮC TUYỆT ĐỐI:
                 },
                 onError: () => {
                   const h2 = document.getElementById('qtcs-yt-host');
-                  if (h2) {
-                    h2.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-                  }
+                  if (h2) h2.innerHTML = makeFallbackIframe();
                 }
               }
             });
           } catch (_) {
-            h.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            h.innerHTML = makeFallbackIframe();
           }
         });
       },
