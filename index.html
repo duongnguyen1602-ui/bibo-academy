@@ -2151,9 +2151,12 @@
         if (!this.data.voiceProfileId) this.data.voiceProfileId = 'nu-linh-hn';
         if (typeof this.data.preferredVoiceURI !== 'string') this.data.preferredVoiceURI = '';
         if (!this.data.hwAiConfig || typeof this.data.hwAiConfig !== 'object') {
-          this.data.hwAiConfig = { mode: 'offline_ocr', proxyUrl: '', geminiKey: '', model: 'gemini-2.5-flash', consentAccepted: false };
-        } else if (this.data.hwAiConfig.mode === 'none') {
-          this.data.hwAiConfig.mode = 'offline_ocr';
+          this.data.hwAiConfig = { mode: 'offline_ocr', proxyUrl: '', geminiKey: '', model: 'gemini-3.5-flash-lite', consentAccepted: false };
+        } else {
+          if (this.data.hwAiConfig.mode === 'none') this.data.hwAiConfig.mode = 'offline_ocr';
+          if (!this.data.hwAiConfig.model || /^gemini-(?:1\.5|2\.0|2\.5)/i.test(this.data.hwAiConfig.model)) {
+            this.data.hwAiConfig.model = 'gemini-3.5-flash-lite';
+          }
         }
         this.data.profiles.forEach(p => {
           this.ensureVnProfile(p);
@@ -14319,9 +14322,19 @@
     const HW_VISION = {
       busy: false, progressText: '', lastError: '', lastErrorKind: '', pendingConnection: false,
 
+      DEFAULT_MODEL: 'gemini-3.5-flash-lite',
+      FALLBACK_MODELS: ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'],
+
+      normalizeModel(m) {
+        const s = String(m || '').trim();
+        if (!s || /^gemini-(?:1\.5|2\.0|2\.5)/i.test(s)) return this.DEFAULT_MODEL;
+        return s;
+      },
+
       getConfig() {
-        const cfg = (Store.data && Store.data.hwAiConfig) || { mode: 'offline_ocr', proxyUrl: '', geminiKey: '', model: 'gemini-2.5-flash', consentAccepted: false };
+        const cfg = (Store.data && Store.data.hwAiConfig) || { mode: 'offline_ocr', proxyUrl: '', geminiKey: '', model: this.DEFAULT_MODEL, consentAccepted: false };
         if (cfg.mode === 'none') cfg.mode = 'offline_ocr';
+        cfg.model = this.normalizeModel(cfg.model);
         return cfg;
       },
 
@@ -14331,7 +14344,7 @@
           mode: next.mode || cur.mode || 'offline_ocr',
           proxyUrl: String(next.proxyUrl != null ? next.proxyUrl : cur.proxyUrl || '').trim(),
           geminiKey: String(next.geminiKey != null ? next.geminiKey : cur.geminiKey || '').trim(),
-          model: String(next.model || cur.model || 'gemini-2.5-flash').trim(),
+          model: this.normalizeModel(next.model != null ? next.model : cur.model),
           consentAccepted: next.consentAccepted != null ? !!next.consentAccepted : !!cur.consentAccepted
         };
         Store.save();
@@ -14410,7 +14423,7 @@ QUY TẮC TUYỆT ĐỐI:
         if (cfg.mode === 'proxy') {
           const resp = await fetch(cfg.proxyUrl, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pageNum: pageNumber, mimeType: m[1], imageBase64: m[2], prompt: promptText, model: cfg.model || 'gemini-2.5-flash' })
+            body: JSON.stringify({ pageNum: pageNumber, mimeType: m[1], imageBase64: m[2], prompt: promptText, model: this.normalizeModel(cfg.model) })
           });
           if (!resp.ok) throw new Error(`Máy chủ Proxy AI lỗi HTTP ${resp.status}.`);
           const json = await resp.json();
@@ -14419,25 +14432,92 @@ QUY TẮC TUYỆT ĐỐI:
           return parsed;
         }
 
-        const model = cfg.model || 'gemini-2.5-flash';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`;
-        const resp = await fetch(url, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: promptText }, { inline_data: { mime_type: m[1], data: m[2] } }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-          })
-        });
-        if (!resp.ok) {
-          let detail = '';
-          try { const ej = await resp.json(); detail = ej && ej.error && ej.error.message ? ` (${ej.error.message})` : ''; } catch (e) {}
-          throw new Error(`Gemini Vision API lỗi HTTP ${resp.status}${detail}. Hãy kiểm tra lại Gemini API Key!`);
+        const primaryModel = this.normalizeModel(cfg.model);
+        const candidates = Array.from(new Set([primaryModel, ...this.FALLBACK_MODELS]));
+        let rawText = '';
+        let lastErrMsg = '';
+        let usedModel = primaryModel;
+
+        const extractInteractionText = (d) => {
+          if (!d) return '';
+          if (typeof d.output_text === 'string' && d.output_text.trim()) return d.output_text;
+          if (Array.isArray(d.steps)) {
+            const parts = [];
+            d.steps.forEach(st => {
+              if (st && st.type === 'model_output' && Array.isArray(st.content)) {
+                st.content.forEach(c => { if (c && c.type === 'text' && c.text) parts.push(c.text); });
+              }
+            });
+            if (parts.length) return parts.join('\n');
+          }
+          if (Array.isArray(d.outputs)) {
+            const t = d.outputs.filter(o => o && o.type === 'text' && o.text).map(o => o.text).join('\n');
+            if (t) return t;
+          }
+          return '';
+        };
+
+        for (const modelName of candidates) {
+          usedModel = modelName;
+          /* Ưu tiên 1: Gemini Interactions API (v1 — chuẩn mới Google khuyến nghị!) */
+          try {
+            const iUrl = `https://generativelanguage.googleapis.com/v1/interactions?key=${encodeURIComponent(cfg.geminiKey)}`;
+            const iResp = await fetch(iUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                model: modelName,
+                store: false,
+                input: [
+                  { type: 'text', text: promptText },
+                  { type: 'image', data: m[2], mime_type: m[1] }
+                ]
+              })
+            });
+            if (iResp.ok) {
+              const iData = await iResp.json();
+              rawText = extractInteractionText(iData);
+              if (rawText) break;
+            } else {
+              let detail = '';
+              try { const ej = await iResp.json(); detail = ej && ej.error && ej.error.message ? ` (${ej.error.message})` : ''; } catch (e) {}
+              lastErrMsg = `Gemini API [${modelName}] HTTP ${iResp.status}${detail}`;
+              if (iResp.status === 401 || iResp.status === 403) {
+                throw new Error(`Gemini API Key không hợp lệ hoặc chưa được bật quyền (${iResp.status}${detail}). Hãy kiểm tra lại khóa tại Google AI Studio!`);
+              }
+            }
+          } catch (iErr) {
+            if (iErr && iErr.message && iErr.message.includes('không hợp lệ')) throw iErr;
+          }
+
+          /* Ưu tiên 2: generateContent v1beta (hỗ trợ responseMimeType: application/json) */
+          const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`;
+          const resp = await fetch(gUrl, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: promptText }, { inline_data: { mime_type: m[1], data: m[2] } }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+            })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+            if (rawText) break;
+          } else {
+            let detail = '';
+            try { const ej = await resp.json(); detail = ej && ej.error && ej.error.message ? ` (${ej.error.message})` : ''; } catch (e) {}
+            lastErrMsg = `Gemini Vision API [${modelName}] lỗi HTTP ${resp.status}${detail}`;
+            if (resp.status === 401 || resp.status === 403) {
+              throw new Error(`Gemini API Key không hợp lệ hoặc hết quyền (${resp.status}${detail}). Hãy kiểm tra lại khóa!`);
+            }
+            /* Nếu 404 (model ngừng hỗ trợ) hoặc 429/503 -> tự thử model kế tiếp! */
+            if (resp.status !== 404 && resp.status !== 429 && resp.status !== 503) break;
+          }
         }
-        const data = await resp.json();
-        const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-        if (!rawText) throw new Error('Gemini Vision không trả về JSON hợp lệ.');
+
+        if (!rawText) throw new Error(lastErrMsg || 'Gemini Vision không trả về JSON hợp lệ.');
         const parsed = HW_PARSER.parseAiJson(rawText, pageNumber);
-        parsed.engineUsed = 'cloud_gemini';
+        parsed.engineUsed = `cloud_gemini (${usedModel})`;
         return parsed;
       },
 
@@ -18167,20 +18247,23 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
             return data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content
               ? data.choices[0].message.content.trim() : null;
           } else if (cfg.provider === 'gemini') {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-            const resp = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                system_instruction: { parts: [{ text: sysPrompt }] },
-                contents: [{ role: 'user', parts: [{ text: userText }] }],
-                generationConfig: { temperature: 0.7, maxOutputTokens: 240 }
-              })
-            });
-            if (!resp.ok) return null;
-            const data = await resp.json();
-            return data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0]
-              ? data.candidates[0].content.parts[0].text.trim() : null;
+            for (const gModel of ['gemini-3.5-flash-lite', 'gemini-helium']) {
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/${gModel}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+              const resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  system_instruction: { parts: [{ text: sysPrompt }] },
+                  contents: [{ role: 'user', parts: [{ text: userText }] }],
+                  generationConfig: { temperature: 0.7, maxOutputTokens: 240 }
+                })
+              });
+              if (!resp.ok) continue;
+              const data = await resp.json();
+              const txt = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0]
+                ? data.candidates[0].content.parts[0].text.trim() : null;
+              if (txt) return txt;
+            }
           }
         } catch (err) {
           return null;
@@ -19595,7 +19678,7 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
                   style="height:46px;border-radius:14px;border:2px solid #9DC2F2;padding:0 12px;font-weight:800;background:#FFFFFF;color:var(--ink-navy);">
                   <option value="local" ${aiCfg.provider === 'local' ? 'selected' : ''}>Động cơ Cô Linh tích hợp sẵn (Miễn phí, offline)</option>
                   <option value="openai" ${aiCfg.provider === 'openai' ? 'selected' : ''}>OpenAI — ChatGPT (gpt-4o-mini)</option>
-                  <option value="gemini" ${aiCfg.provider === 'gemini' ? 'selected' : ''}>Google Gemini (gemini-2.5-flash)</option>
+                  <option value="gemini" ${aiCfg.provider === 'gemini' ? 'selected' : ''}>Google Gemini (gemini-3.5-flash-lite)</option>
                 </select>
                 <input id="colinh-ai-key" type="password" value="${COLINH_AI.escHtml(aiCfg.apiKey || '')}"
                   placeholder="Dán khóa API (nếu chọn OpenAI / Gemini)..."

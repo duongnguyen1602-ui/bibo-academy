@@ -39,7 +39,7 @@ export default {
 
     try {
       const body = await request.json();
-      const { pageNum = 1, mimeType, imageBase64, prompt, model = 'gemini-2.5-flash' } = body || {};
+      const { pageNum = 1, mimeType, imageBase64, prompt, model = 'gemini-3.5-flash-lite' } = body || {};
       if (!ALLOWED_MIMES.has(mimeType) || typeof imageBase64 !== 'string' || !imageBase64.length) {
         return new Response(JSON.stringify({ error: 'Invalid image payload or MIME type' }), { status: 400, headers: corsHeaders(origin) });
       }
@@ -47,33 +47,46 @@ export default {
         return new Response(JSON.stringify({ error: 'Image exceeds 10MB limit' }), { status: 413, headers: corsHeaders(origin) });
       }
 
-      const safeModel = /^[a-z0-9._-]+$/i.test(model) ? model : 'gemini-2.5-flash';
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+      const normModel = (!model || /^gemini-(?:1\.5|2\.0|2\.5)/i.test(model) || !/^[a-z0-9._-]+$/i.test(model))
+        ? 'gemini-3.5-flash-lite' : model;
+      const models = Array.from(new Set([normModel, 'gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.1-flash-lite']));
+      const promptStr = String(prompt || `Phân tích bài tập trang ${pageNum} trả về JSON cấu trúc.`);
 
-      const upstream = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            role: 'user',
-            parts: [
-              { text: String(prompt || `Phân tích bài tập trang ${pageNum} trả về JSON cấu trúc.`) },
-              { inline_data: { mime_type: mimeType, data: imageBase64 } }
-            ]
-          }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-        })
-      });
+      let rawText = '';
+      let lastErr = '';
+      for (const mName of models) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+        const upstream = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: promptStr },
+                { inline_data: { mime_type: mimeType, data: imageBase64 } }
+              ]
+            }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+          })
+        });
+        if (upstream.ok) {
+          const data = await upstream.json();
+          rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (rawText) break;
+        } else {
+          const errText = await upstream.text().catch(() => '');
+          lastErr = `HTTP ${upstream.status}: ${errText.slice(0, 180)}`;
+          if (upstream.status !== 404 && upstream.status !== 429 && upstream.status !== 503) break;
+        }
+      }
 
-      if (!upstream.ok) {
-        const errText = await upstream.text().catch(() => '');
-        return new Response(JSON.stringify({ error: `Upstream AI error (${upstream.status})`, detail: errText.slice(0, 200) }), {
+      if (!rawText) {
+        return new Response(JSON.stringify({ error: `Upstream AI error`, detail: lastErr }), {
           status: 502, headers: corsHeaders(origin)
         });
       }
 
-      const data = await upstream.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const parsed = JSON.parse(rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
       return new Response(JSON.stringify({ ok: true, pageNum, result: parsed }), {
         status: 200, headers: corsHeaders(origin)
