@@ -3575,8 +3575,726 @@
       }
     };
 
+    /* =========================================================================
+       6B. LUYỆN BẢNG CHỮ CÁI KHÔNG THỨ TỰ (KIỂM TRA TRÍ NHỚ 29 CHỮ CÁI)
+    ========================================================================= */
+    const VN_SHUFFLE_ALPHA = {
+      mode: 'listen_find', // listen_find | flashcard | match_case
+      caseMode: 'lower',   // lower | upper | mixed
+      deck: [],            // 29 shuffled VN_LETTERS objects
+      caseFlags: {},       // per-id upper/lower when mixed
+      targetId: null,
+      solvedIds: [],
+      missedIds: [],
+      feedback: '',
+      feedbackOk: null,
+      /* Flashcard state */
+      fcIdx: 0,
+      fcRevealed: false,
+      /* Match case state */
+      mcLeft: [],
+      mcRight: [],
+      mcPickL: null,
+      mcSolved: [],
+
+      shuffleArr(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      },
+
+      init(customIds = null) {
+        const pool = customIds && customIds.length
+          ? VN_LETTERS.filter(l => customIds.includes(l.id))
+          : VN_LETTERS;
+        this.deck = this.shuffleArr(pool);
+        this.caseFlags = {};
+        this.deck.forEach(l => { this.caseFlags[l.id] = Math.random() < 0.5 ? 'upper' : 'lower'; });
+        this.solvedIds = [];
+        this.missedIds = [];
+        this.feedback = '';
+        this.feedbackOk = null;
+        this.fcIdx = 0;
+        this.fcRevealed = false;
+        this.pickNextTarget(false);
+        this.initMatchRound();
+      },
+
+      ensureInit() {
+        if (!this.deck.length) this.init();
+      },
+
+      displayChar(lt) {
+        if (this.caseMode === 'upper') return lt.upper;
+        if (this.caseMode === 'mixed') return this.caseFlags[lt.id] === 'upper' ? lt.upper : lt.lower;
+        return lt.lower;
+      },
+
+      pickNextTarget(speakNow = true) {
+        const rem = this.deck.filter(l => !this.solvedIds.includes(l.id));
+        if (!rem.length) {
+          this.targetId = null;
+          return;
+        }
+        const pick = rem[Math.floor(Math.random() * rem.length)];
+        this.targetId = pick.id;
+        if (speakNow) {
+          VoiceAI.speak(`Con hãy tìm chữ ${pick.speak} trong bảng nhé!`, 0.88, 'teach');
+        }
+      },
+
+      speakCurrentTarget() {
+        const lt = this.deck.find(l => l.id === this.targetId);
+        if (!lt) return;
+        VoiceAI.speak(lt.speak, 0.82, 'teach');
+      },
+
+      tapLetter(id) {
+        if (!this.targetId || this.solvedIds.includes(id)) return;
+        const clicked = this.deck.find(l => l.id === id);
+        const target = this.deck.find(l => l.id === this.targetId);
+        if (!clicked || !target) return;
+
+        if (id === this.targetId) {
+          AudioFX.chimeSuccess();
+          this.solvedIds.push(id);
+          this.feedbackOk = true;
+          this.feedback = `🎉 Chính xác! Đó là chữ "${target.upper} / ${target.lower}" (ví dụ: ${target.examples[0].w})!`;
+          VN_APP.recordMastery(id, true);
+          if (this.solvedIds.length === this.deck.length) {
+            this.targetId = null;
+            Store.addStars(3, 'vn-shuf-all-' + new Date().toLocaleDateString('vi-VN'));
+            notifyToast('🌟 Tuyệt vời! Con nhớ trọn bộ 29 chữ cái không cần thứ tự (+3 sao)!');
+            VoiceAI.speak(`Hoan hô ${Store.current().name}! Con đã nhớ xuất sắc toàn bộ bảng chữ cái xáo trộn rồi!`, 0.94, 'praise');
+          } else {
+            this.pickNextTarget(false);
+            const nextLt = this.deck.find(l => l.id === this.targetId);
+            if (nextLt) setTimeout(() => { if (VN_APP.navMode === 'shuffle') VoiceAI.speak(`Giỏi quá! Tiếp theo, con tìm chữ ${nextLt.speak} nhé!`, 0.88, 'teach'); }, 350);
+          }
+        } else {
+          AudioFX.gentleRetry();
+          if (!this.missedIds.includes(target.id)) this.missedIds.push(target.id);
+          this.feedbackOk = false;
+          this.feedback = `💡 Chữ con vừa chạm là "${clicked.lower}". Con nghe lại rồi tìm chữ Cô Linh đọc nhé!`;
+          VoiceAI.speak(`Đó là chữ ${clicked.speak}. Con tìm lại chữ ${target.speak} nhé!`, 0.88, 'encourage');
+        }
+        App.render();
+      },
+
+      fcMark(remembered) {
+        const cur = this.deck[this.fcIdx];
+        if (!cur) return;
+        if (remembered) {
+          AudioFX.chimeSuccess();
+          if (!this.solvedIds.includes(cur.id)) this.solvedIds.push(cur.id);
+          VN_APP.recordMastery(cur.id, true);
+        } else {
+          AudioFX.tap();
+          if (!this.missedIds.includes(cur.id)) this.missedIds.push(cur.id);
+        }
+        this.fcRevealed = false;
+        this.fcIdx++;
+        if (this.fcIdx >= this.deck.length && this.solvedIds.length >= Math.min(10, this.deck.length)) {
+          Store.addStars(2, 'vn-shuf-fc-' + new Date().toLocaleDateString('vi-VN'));
+          notifyToast(`🎉 Hoàn thành kiểm tra thẻ ngẫu nhiên (${this.solvedIds.length}/${this.deck.length} chữ nhớ tốt)! +2 ⭐`);
+        }
+        App.render();
+      },
+
+      initMatchRound() {
+        const pick = this.shuffleArr(VN_LETTERS).slice(0, 6);
+        this.mcLeft = this.shuffleArr(pick);
+        this.mcRight = this.shuffleArr(pick);
+        this.mcPickL = null;
+        this.mcSolved = [];
+      },
+
+      tapMatchLeft(id) {
+        if (this.mcSolved.includes(id)) return;
+        AudioFX.tap();
+        this.mcPickL = id;
+        const lt = VN_LETTERS.find(x => x.id === id);
+        if (lt) VoiceAI.speak(lt.speak, 0.86, 'teach');
+        App.render();
+      },
+
+      tapMatchRight(id) {
+        if (!this.mcPickL || this.mcSolved.includes(id)) return;
+        if (id === this.mcPickL) {
+          AudioFX.chimeSuccess();
+          this.mcSolved.push(id);
+          this.mcPickL = null;
+          if (this.mcSolved.length === this.mcLeft.length) {
+            Store.addStars(1, 'vn-shuf-mc-' + Date.now());
+            notifyToast('🎉 Ghép chuẩn tất cả 6 cặp chữ Hoa – Thường! +1 ⭐');
+          }
+        } else {
+          AudioFX.gentleRetry();
+          this.mcPickL = null;
+          notifyToast('Chưa khớp cặp Hoa – Thường rồi, con thử lại nhé!');
+        }
+        App.render();
+      },
+
+      render() {
+        this.ensureInit();
+        const total = this.deck.length;
+        const doneCnt = this.solvedIds.length;
+        const pct = Math.round((doneCnt / Math.max(1, total)) * 100);
+
+        return `
+          <div style="max-width:860px;margin:0 auto;">
+            <div class="arcade-hud">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="arcade-stat-pill" style="background:#FFF0F5;border-color:#FBCFE8;color:#9D174D;">🔀 Bảng chữ cái KHÔNG thứ tự</span>
+                <span class="arcade-stat-pill" style="background:#DCFCE7;border-color:#86EFAC;color:#166534;">✅ Đã nhớ: ${doneCnt}/${total} (${pct}%)</span>
+                ${this.missedIds.length ? `<button class="btn-clay btn-clay-sm btn-clay-pink" onclick="VN_SHUFFLE_ALPHA.init(VN_SHUFFLE_ALPHA.missedIds.slice());App.render();">🔁 Ôn ${this.missedIds.length} chữ hay nhầm</button>` : ''}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="VN_SHUFFLE_ALPHA.init();App.render();">🔀 Xáo trộn lại 29 chữ</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap gap-2">
+                <button class="btn-clay btn-clay-sm ${this.mode === 'listen_find' ? 'btn-clay-green' : ''}" onclick="VN_SHUFFLE_ALPHA.mode='listen_find';VN_SHUFFLE_ALPHA.init();App.render();">🎧 Nghe & Tìm trong bảng xáo</button>
+                <button class="btn-clay btn-clay-sm ${this.mode === 'flashcard' ? 'btn-clay-green' : ''}" onclick="VN_SHUFFLE_ALPHA.mode='flashcard';VN_SHUFFLE_ALPHA.init();App.render();">👀 Thẻ lật ngẫu nhiên</button>
+                <button class="btn-clay btn-clay-sm ${this.mode === 'match_case' ? 'btn-clay-green' : ''}" onclick="VN_SHUFFLE_ALPHA.mode='match_case';VN_SHUFFLE_ALPHA.initMatchRound();App.render();">🧩 Ghép Hoa ↔ Thường</button>
+              </div>
+              ${this.mode !== 'match_case' ? `
+                <div class="flex flex-wrap gap-1.5">
+                  <button class="btn-clay btn-clay-sm ${this.caseMode === 'lower' ? 'btn-clay-blue' : ''}" style="font-size:12px;padding:5px 10px;" onclick="VN_SHUFFLE_ALPHA.caseMode='lower';App.render();">Chữ thường</button>
+                  <button class="btn-clay btn-clay-sm ${this.caseMode === 'upper' ? 'btn-clay-blue' : ''}" style="font-size:12px;padding:5px 10px;" onclick="VN_SHUFFLE_ALPHA.caseMode='upper';App.render();">Chữ hoa</button>
+                  <button class="btn-clay btn-clay-sm ${this.caseMode === 'mixed' ? 'btn-clay-blue' : ''}" style="font-size:12px;padding:5px 10px;" onclick="VN_SHUFFLE_ALPHA.caseMode='mixed';App.render();">Trộn Hoa + Thường</button>
+                </div>
+              ` : ''}
+            </div>
+
+            ${this.mode === 'listen_find' ? `
+              <div style="background:#FFFBF2;border:3px solid #FDE68A;border-radius:22px;padding:14px 16px;margin-bottom:14px;text-align:center;">
+                ${this.targetId ? `
+                  <div style="font-size:17px;font-weight:900;color:#173B56;margin-bottom:8px;">
+                    🎧 Nghe Cô Linh đọc rồi chạm đúng chữ cái nằm trong bảng đã xáo trộn bên dưới (không hiển thị chữ mẫu):
+                  </div>
+                  <div class="flex flex-wrap justify-center gap-3">
+                    <button class="btn-clay btn-clay-blue" onclick="VN_SHUFFLE_ALPHA.speakCurrentTarget()">🔊 Nghe Cô Linh đọc chữ cần tìm</button>
+                  </div>
+                ` : `
+                  <div style="font-size:20px;font-weight:900;color:#15803D;margin-bottom:8px;">
+                    🏆 Xuất sắc! Con đã tìm đúng hết ${total} chữ cái không theo thứ tự!
+                  </div>
+                  <button class="btn-clay btn-clay-green" onclick="VN_SHUFFLE_ALPHA.init();App.render();">🔀 Xáo trộn ván mới</button>
+                `}
+                ${this.feedback ? `<div style="margin-top:10px;font-weight:900;font-size:15px;color:${this.feedbackOk ? '#15803D' : '#B45309'};">${this.feedback}</div>` : ''}
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;">
+                ${this.deck.map(lt => {
+                  const done = this.solvedIds.includes(lt.id);
+                  return `
+                    <button type="button" onclick="VN_SHUFFLE_ALPHA.tapLetter('${lt.id}')"
+                      style="height:76px;border-radius:20px;border:3px solid ${done ? '#22C55E' : '#F3D4E0'};
+                      background:${done ? '#DCFCE7' : '#FFFFFF'};color:${done ? '#15803D' : '#173B56'};
+                      font-size:32px;font-weight:900;cursor:${done ? 'default' : 'pointer'};
+                      box-shadow:0 5px 0 ${done ? '#16A34A' : '#E7C1D0'};transition:transform 0.1s;position:relative;">
+                      ${this.displayChar(lt)}
+                      ${done ? `<span style="position:absolute;top:4px;right:6px;font-size:13px;">✅</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : this.mode === 'flashcard' ? (() => {
+              const cur = this.deck[this.fcIdx];
+              if (!cur) {
+                return `
+                  <div style="text-align:center;padding:28px;background:#F0FDF4;border:3px solid #86EFAC;border-radius:24px;">
+                    <div style="font-size:24px;font-weight:900;color:#15803D;margin-bottom:8px;">🎉 Hoàn thành kiểm tra ${total} chữ cái ngẫu nhiên!</div>
+                    <p style="font-size:16px;font-weight:800;color:#173B56;margin-bottom:14px;">
+                      Bé nhớ tốt: <b>${this.solvedIds.length}</b> chữ · Cần ôn thêm: <b>${this.missedIds.length}</b> chữ
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                      ${this.missedIds.length ? `<button class="btn-clay btn-clay-pink" onclick="VN_SHUFFLE_ALPHA.init(VN_SHUFFLE_ALPHA.missedIds.slice());App.render();">🔁 Ôn riêng ${this.missedIds.length} chữ chưa nhớ</button>` : ''}
+                      <button class="btn-clay btn-clay-green" onclick="VN_SHUFFLE_ALPHA.init();App.render();">🔀 Xáo trộn kiểm tra lại</button>
+                    </div>
+                  </div>`;
+              }
+              return `
+                <div style="max-width:480px;margin:0 auto;text-align:center;background:#FFFFFF;border:3.5px solid #FBCFE8;border-radius:28px;padding:24px;">
+                  <div style="font-size:14px;font-weight:900;color:#9D174D;margin-bottom:8px;">Thẻ ngẫu nhiên ${this.fcIdx + 1} / ${total} — Đố con đây là chữ gì?</div>
+                  <div style="font-size:108px;font-weight:900;line-height:1.1;color:#E11D48;background:#FFF1F2;border-radius:24px;padding:18px;margin-bottom:14px;border:3px dashed #FDA4AF;">
+                    ${this.displayChar(cur)}
+                  </div>
+                  ${this.fcRevealed ? `
+                    <div style="font-size:17px;font-weight:900;color:#173B56;margin-bottom:12px;">
+                      Đáp án: Chữ <b>${cur.upper} / ${cur.lower}</b> (${cur.speak}) — ví dụ: <b>${cur.examples[0].w}</b>
+                    </div>
+                  ` : ''}
+                  <div class="flex flex-wrap justify-center gap-2 mb-3">
+                    <button class="btn-clay btn-clay-blue" onclick="VN_SHUFFLE_ALPHA.fcRevealed=true;VoiceAI.speak('Chữ ${cur.speak}, ví dụ ${cur.examples[0].w}',0.86,'teach');App.render();">🔊 Nghe Cô Linh đọc kiểm chứng</button>
+                  </div>
+                  <div class="flex flex-wrap justify-center gap-3">
+                    <button class="btn-clay btn-clay-green" onclick="VN_SHUFFLE_ALPHA.fcMark(true)">✅ Con đọc đúng rồi!</button>
+                    <button class="btn-clay btn-clay-amber" onclick="VN_SHUFFLE_ALPHA.fcMark(false)">🔁 Chưa nhớ — Ôn lại sau</button>
+                  </div>
+                </div>`;
+            })() : `
+              <div style="max-width:580px;margin:0 auto;text-align:center;">
+                <p style="font-size:16px;font-weight:900;margin-bottom:12px;">Chạm 1 chữ <b>HOA</b> bên trái rồi chạm chữ <b>thường</b> tương ứng bên phải:</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+                  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+                    ${this.mcLeft.map(lt => {
+                      const done = this.mcSolved.includes(lt.id), sel = this.mcPickL === lt.id;
+                      return `<button class="btn-clay ${done ? 'btn-clay-green' : sel ? 'btn-clay-amber' : ''}" style="height:68px;font-size:30px;${done ? 'opacity:0.45;' : ''}" onclick="VN_SHUFFLE_ALPHA.tapMatchLeft('${lt.id}')">${lt.upper}</button>`;
+                    }).join('')}
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+                    ${this.mcRight.map(lt => {
+                      const done = this.mcSolved.includes(lt.id);
+                      return `<button class="btn-clay ${done ? 'btn-clay-green' : 'btn-clay-blue'}" style="height:68px;font-size:30px;${done ? 'opacity:0.45;' : ''}" onclick="VN_SHUFFLE_ALPHA.tapMatchRight('${lt.id}')">${lt.lower}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+                <div class="mt-4"><button class="btn-clay btn-clay-amber" onclick="VN_SHUFFLE_ALPHA.initMatchRound();App.render();">🔀 Đổi bộ 6 cặp chữ mới</button></div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+    };
+
+    /* =========================================================================
+       6C. KHO 540 BÀI LUYỆN TẬP TIẾNG VIỆT ĐA DẠNG (VN_BANK_500 — 10 CHỦ ĐỀ)
+    ========================================================================= */
+    const VN_BANK_500 = {
+      bank: null,
+      catFilter: 'all',
+      statusFilter: 'all', // all | todo | done
+      idx: 0,
+      picked: -1,
+      solved: false,
+      feedback: '',
+      showHint: false,
+      currentOpts: [],
+
+      CATS: [
+        { id: 'all',          label: 'Tất cả (540)' },
+        { id: 'alpha_shuf',   label: '🔀 29 chữ xáo trộn' },
+        { id: 'confuse',      label: '👀 Phân biệt dễ nhầm' },
+        { id: 'clusters',     label: '🔗 Âm ghép' },
+        { id: 'tones',        label: '🎵 6 Thanh điệu' },
+        { id: 'blend',        label: '🚂 Ghép âm thành tiếng' },
+        { id: 'rhymes',       label: '📖 Vần mở rộng' },
+        { id: 'fill_letter',  label: '✏️ Điền chữ còn thiếu' },
+        { id: 'fill_tone',    label: '🌸 Chọn từ đúng dấu' },
+        { id: 'word_order',   label: '🧩 Sắp xếp câu ngắn' },
+        { id: 'reading_comp', label: '🌟 Đọc hiểu chọn hình' }
+      ],
+
+      ensureBank() {
+        if (this.bank) return this.bank;
+        const items = [];
+        let seq = 1;
+        const push = (cat, q, speak, ans, distractors, visual, hint, blind = false) => {
+          const opts = Array.from(new Set([ans, ...distractors.filter(d => d && d !== ans)])).slice(0, 4);
+          items.push({ id: 'vn500-' + String(seq++).padStart(3, '0'), cat, q, speak, ans, opts, visual: visual || '', hint, blind });
+        };
+
+        /* 1. Nhận diện 29 chữ cái thường + 29 chữ cái hoa không thứ tự (58 bài) */
+        const allLowers = VN_LETTERS.map(l => l.lower);
+        const allUppers = VN_LETTERS.map(l => l.upper);
+        VN_LETTERS.forEach((lt, i) => {
+          const dL = [...(lt.confuse || []), allLowers[(i + 5) % 29], allLowers[(i + 11) % 29], allLowers[(i + 17) % 29]].filter(x => x && x !== lt.lower);
+          push('alpha_shuf', '🎧 Nghe Cô Linh đọc và chọn đúng CHỮ THƯỜNG tương ứng:', `Con hãy chọn chữ ${lt.speak}`, lt.lower, dL, '🎧', `Chữ này xuất hiện trong tiếng "${lt.examples[0].w}" nhé!`, true);
+          const dU = dL.map(ch => ch.toUpperCase());
+          push('alpha_shuf', '🎧 Nghe Cô Linh đọc và chọn đúng CHỮ HOA tương ứng:', `Con hãy chọn chữ hoa ${lt.speak}`, lt.upper, dU, '🎧', `Đây là chữ viết hoa của chữ trong tiếng "${lt.examples[0].w}"!`, true);
+        });
+
+        /* 2. Phân biệt chữ cái dễ nhầm (60 bài) */
+        const confPairs = [
+          ['a','ă','â','o'], ['ă','a','â','e'], ['â','a','ă','ô'], ['e','ê','c','a'], ['ê','e','â','ô'],
+          ['o','ô','ơ','a'], ['ô','o','ơ','â'], ['ơ','o','ô','u'], ['u','ư','n','v'], ['ư','u','n','ơ'],
+          ['b','d','đ','p'], ['d','b','đ','q'], ['đ','d','b','t'], ['p','q','b','d'], ['q','p','g','d'],
+          ['m','n','u','r'], ['n','m','u','h'], ['c','k','e','g'], ['k','c','h','t'], ['s','x','c','r']
+        ];
+        const confWords = {
+          a: ['cá 🐟','lá 🍃','ba 👨'], ă: ['khăn 🧣','răng 🦷','trăng 🌙'], â: ['cân ⚖️','mây ☁️','chân 🦶'],
+          e: ['bé 👶','xe 🚗','me 🌿'], ê: ['bê 🐄','dế 🦗','lê 🍐'], o: ['bò 🐄','cò 🦢','thỏ 🐰'],
+          ô: ['bố 👨','cô 👩','ô ☂️'], ơ: ['bơ 🥑','cờ 🚩','nơ 🎀'], u: ['cú 🦉','mũ 🎩','tủ 🚪'],
+          ư: ['sư tử 🦁','thư ✉️','cưa 🪚'], b: ['bóng ⚽','bò 🐄','bánh 🎂'], d: ['dê 🐐','dưa 🍉','dép 🩴'],
+          đ: ['đèn 💡','đàn 🎸','đũa 🥢'], p: ['pin 🔋','phở 🍜','piano 🎹'], q: ['quả 🍎','quạt 🌀','quà 🎁'],
+          m: ['mèo 🐱','mẹ 👩','mưa 🌧️'], n: ['nơ 🎀','nấm 🍄','nai 🦌'], c: ['cá 🐟','cam 🍊','cúc 🌼'],
+          k: ['kéo ✂️','kiến 🐜','kẹo 🍬'], s: ['sóc 🐿️','sao ⭐','sen 🪷']
+        };
+        confPairs.forEach(([t, d1, d2, d3]) => {
+          (confWords[t] || ['cá 🐟','lá 🍃','ba 👨']).forEach((w, wi) => {
+            push('confuse', `Tiếng "${w}" có chứa chữ cái nào dưới đây?`, `Con nghe tiếng ${w.replace(/[^\p{L}\s]/gu,'')}, tiếng này có chứa chữ nào?`, t, [d1, d2, d3], w, `Con nhìn kỹ dấu mũ/nét gạch của chữ "${t}" so với "${d1}, ${d2}" nhé!`);
+          });
+        });
+
+        /* 3. 11 Âm ghép tiếng Việt (55 bài) */
+        const clusterBank = [
+          ['ch','chó 🐶','chim 🐦','chuối 🍌','chăn 🛏️','chuông 🔔'],
+          ['gh','ghế 🪑','ghẹ 🦀','ghi chép 📝','ghém 🥬','ghềnh 🪨'],
+          ['gi','giỏ 🧺','giày 👟','gió 💨','giấy 📄','giường 🛏️'],
+          ['kh','khỉ 🐒','khăn 🧣','khế ⭐','khoai 🍠','khóa 🔑'],
+          ['ng','ngựa 🐴','ngôi sao ⭐','ngô 🌽','ngỗng 🪿','ngủ 😴'],
+          ['ngh','nghệ 🫚','nghé 🐃','nghe 👂','nghĩ 💭','nghìn 💯'],
+          ['nh','nhà 🏠','nho 🍇','nhím 🦔','nhãn 🍈','nhảy 🤸'],
+          ['ph','phở 🍜','pháo hoa 🎆','phấn 🖍️','phim 🎬','phố 🏙️'],
+          ['qu','quả 🍎','quà 🎁','quạt 🌀','quần 👖','quýt 🍊'],
+          ['th','thỏ 🐰','thuyền ⛵','thước 📏','thư ✉️','thìa 🥄'],
+          ['tr','trăng 🌙','trứng 🥚','trâu 🐃','trống 🥁','trà 🍵']
+        ];
+        const allCl = clusterBank.map(x => x[0]);
+        clusterBank.forEach(([cl, ...words], ci) => {
+          words.forEach(w => {
+            const clean = w.replace(/[^\p{L}\s]/gu, '').trim();
+            const d = [allCl[(ci + 1) % 11], allCl[(ci + 4) % 11], allCl[(ci + 7) % 11]];
+            push('clusters', `Từ "${w}" bắt đầu bằng âm ghép nào?`, `Từ ${clean} bắt đầu bằng âm ghép nào con nhỉ?`, cl, d, w, `Con đọc chậm tiếng đầu của "${clean}" để nhận ra âm ghép hai chữ cái nhé!`);
+          });
+        });
+
+        /* 4. 6 Thanh điệu chuẩn (60 bài) */
+        const toneRows = [
+          ['ba','bà','bá','bả','bã','bạ'],
+          ['ca','cà','cá','cả','cã','cạ'],
+          ['ma','mà','má','mả','mã','mạ'],
+          ['la','là','lá','lả','lã','lạ'],
+          ['co','cò','có','cỏ','cõ','cọ'],
+          ['bo','bò','bó','bỏ','bõ','bọ'],
+          ['me','mè','mé','mẻ','mẽ','mẹ'],
+          ['be','bè','bé','bẻ','bẽ','bẹ'],
+          ['to','tò','tó','tỏ','tõ','tọ'],
+          ['do','dò','dó','dỏ','dõ','dọ']
+        ];
+        const toneNames = ['Thanh ngang (không dấu)', 'Thanh huyền (\\)', 'Thanh sắc (/)', 'Thanh hỏi (?)', 'Thanh ngã (~)', 'Thanh nặng (.)'];
+        toneRows.forEach(row => {
+          row.forEach((word, ti) => {
+            const ds = toneNames.filter((_, i) => i !== ti).slice(0, 3);
+            push('tones', `🎧 Nghe Cô Linh đọc và chọn đúng THANH ĐIỆU của tiếng vừa nghe:`, `Tiếng ${word}. Con nghe xem tiếng ${word} mang thanh gì nhé!`, toneNames[ti], ds, '🎵', `Con lắng nghe giọng đi lên (sắc), đi xuống (huyền) hay trầm ngắn (nặng)!`, true);
+          });
+        });
+
+        /* 5. Ghép âm đầu + nguyên âm thành tiếng (55 bài) */
+        const blendData = [
+          ['b','a','ba'],['b','à','bà'],['b','é','bé'],['b','ố','bố'],['b','ò','bò'],
+          ['c','á','cá'],['c','ô','cô'],['c','ỏ','cỏ'],['c','ú','cú'],['c','ờ','cờ'],
+          ['m','ẹ','mẹ'],['m','á','má'],['m','ũ','mũ'],['m','ơ','mơ'],['m','ì','mì'],
+          ['l','á','lá'],['l','ê','lê'],['l','ọ','lọ'],['l','ú','lú'],['l','y','ly'],
+          ['d','ê','dê'],['d','a','da'],['d','ư','dư'],['đ','ỏ','đỏ'],['đ','á','đá'],
+          ['g','à','gà'],['g','ỗ','gỗ'],['h','ồ','hồ'],['h','ổ','hổ'],['h','è','hè'],
+          ['n','ơ','nơ'],['n','ụ','nụ'],['n','a','na'],['r','ổ','rổ'],['r','ù','rù'],
+          ['s','ẻ','sẻ'],['s','ư','sư'],['t','ổ','tổ'],['t','ô','tô'],['t','à','tà'],
+          ['v','ở','vở'],['v','ẽ','vẽ'],['v','é','vé'],['x','e','xe'],['x','ô','xô'],
+          ['ch','ó','chó'],['th','ỏ','thỏ'],['nh','à','nhà'],['nh','o','nho'],['kh','ỉ','khỉ'],
+          ['ph','ở','phở'],['tr','à','trà'],['gh','ế','ghế'],['qu','à','quà'],['ng','ô','ngô']
+        ];
+        blendData.forEach(([c, v, res], i) => {
+          const d = [blendData[(i + 7) % blendData.length][2], blendData[(i + 15) % blendData.length][2], blendData[(i + 23) % blendData.length][2]];
+          push('blend', `Ghép âm "${c}" với "${v}" ta được tiếng nào?`, `Ghép ${c} với ${v} được tiếng gì con nhỉ?`, res, d, `${c} + ${v} = ?`, `Con đọc liền nhanh "${c}" rồi nối sang "${v}" nhé!`);
+        });
+
+        /* 6. Luyện vần mở rộng (60 bài) */
+        const rhymeList = [
+          ['ai','gà mái 🐔','bài học 📖','hoa mai 🌼'],['ao','ngôi sao ⭐','quả táo 🍎','con cáo 🦊'],
+          ['au','rau xanh 🥬','màu đỏ 🔴','cây cau 🌴'],['ay','máy bay ✈️','đôi giày 👟','bàn tay ✋'],
+          ['an','cái bàn 🪑','bạn thân 👫','đàn gà 🐤'],['ăn','cái khăn 🧣','vầng trăng 🌙','ăn cơm 🍚'],
+          ['ân','cái cân ⚖️','bàn chân 🦶','sân trường 🏫'],['at','bài hát 🎵','quả gấc 🍈','hạt mầm 🌱'],
+          ['am','quả cam 🍊','màu xám ⬜','làm bài ✏️'],['ăm','con tằm 🐛','ngắm hoa 🌸','số năm 5️⃣'],
+          ['on','con mèo 🐱','ngon quá 😋','hòn bi 🔵'],['ôn','bốn mùa 🌸','chồn nâu 🦝','khôn ngoan 💡'],
+          ['ơn','quả sơn 🍑','lớn lên 📏','cảm ơn 💛'],['un','chú cún 🐶','bún bò 🍜','mùn cưa 🪵'],
+          ['ên','cây nến 🕯️','con nhện 🕷️','tên bé 📛'],['iên','tiên nữ 🧚','đèn điện 💡','biển xanh 🌊'],
+          ['uôn','chuồn chuồn 🪰','cuộn len 🧶','vườn hoa 🌷'],['anh','bánh chưng 🟩','cành cây 🌿','màu xanh 💚'],
+          ['inh','xinh đẹp ✨','kính mắt 👓','bình hoa 🏺'],['ong','con ong 🐝','quả bóng ⚽','cầu vồng 🌈']
+        ];
+        const allRh = rhymeList.map(x => x[0]);
+        rhymeList.forEach(([rh, ...words], ri) => {
+          words.forEach(w => {
+            const clean = w.replace(/[^\p{L}\s]/gu, '').trim();
+            const ds = [allRh[(ri + 2) % allRh.length], allRh[(ri + 6) % allRh.length], allRh[(ri + 11) % allRh.length]];
+            push('rhymes', `Từ "${w}" có chứa vần nào sau đây?`, `Con nghe từ ${clean}, từ này có chứa vần gì?`, rh, ds, w, `Con tách phần cuối của tiếng trong "${clean}" để tìm vần nhé!`);
+          });
+        });
+
+        /* 7. Điền chữ cái / âm đầu còn thiếu có hình minh họa (60 bài) */
+        const fillData = [
+          ['🐟','_á','c',['b','m','l']],['🍃','_á','l',['c','n','t']],['🐱','_èo','m',['n','b','v']],
+          ['🐶','_ó','ch',['tr','nh','kh']],['🐰','_ỏ','th',['ph','nh','gh']],['🐔','_à','g',['c','d','b']],
+          ['🦆','_ịt','v',['b','m','r']],['🐴','_ựa','ng',['nh','gh','kh']],['🐒','_ỉ','kh',['ch','th','tr']],
+          ['🐘','_oi','v',['b','m','t']],['🐢','_ùa','r',['l','d','n']],['🐝','_ng','o',['ô','ơ','a']],
+          ['🦋','_ướm','b',['d','đ','p']],['🐍','_ắn','r',['s','x','l']],['🐸','_ếch','ế',['e','ê','â']].slice(0,0),
+          ['🍎','_áo','t',['đ','d','b']],['🍊','_am','c',['k','g','t']],['🍌','_uối','ch',['tr','nh','th']],
+          ['🍇','_o','nh',['ng','kh','gh']],['🍉','_ưa','d',['đ','b','v']],['🍐','_ê','l',['n','m','r']],
+          ['🍋','_anh','ch',['tr','th','kh']],['🍓','_âu','d',['đ','g','b']],['🌽','_ô','ng',['nh','gh','kh']],
+          ['🥕','cà _ốt','r',['l','d','n']],['🍄','_ấm','n',['m','l','r']],['🌸','_oa','h',['k','g','c']],
+          ['🌻','hướng _ương','d',['đ','v','b']],['🌳','_ây','c',['k','g','t']],['☀️','mặt _ời','tr',['ch','th','kh']],
+          ['🌙','_ăng','tr',['ch','th','nh']],['⭐','ngôi _ao','s',['x','c','t']],['☁️','_ây','m',['n','v','b']],
+          ['🌧️','_ưa','m',['n','l','r']],['🌈','cầu _ồng','v',['b','d','r']],['🏠','_à','nh',['ng','kh','ch']],
+          ['🪑','_ế','gh',['g','ng','kh']],['🛏️','_ường','gi',['d','r','v']],['📚','_ách','s',['x','c','t']],
+          ['✏️','_út','b',['d','đ','p']],['✂️','_éo','k',['c','g','h']],['🎒','_ặp','c',['k','g','t']],
+          ['📏','_ước','th',['ch','tr','ph']],['⚽','_óng','b',['d','đ','p']],['🚗','_e','x',['s','c','t']],
+          ['🚲','xe _ạp','đ',['d','b','t']],['⛵','_uyền','th',['ch','tr','kh']],['✈️','máy _ay','b',['d','đ','p']],
+          ['🚀','_ên lửa','t',['đ','d','c']],['🎁','_à','qu',['c','k','g']],['🎈','_óng bay','b',['p','d','đ']],
+          ['🎂','_ánh','b',['d','đ','p']],['🍜','_ở','ph',['th','ch','nh']],['🥛','_ữa','s',['x','c','d']],
+          ['🎩','_ũ','m',['n','v','b']],['👟','_ày','gi',['d','r','v']],['☂️','cái _','ô',['o','ơ','a']],
+          ['🔑','_óa','kh',['ch','th','gh']],['💡','_èn','đ',['d','b','t']],['⏰','đồng _ồ','h',['k','g','c']],
+          ['🥁','_ống','tr',['ch','th','kh']]
+        ].filter(x => x.length === 4);
+        fillData.slice(0, 60).forEach(([emo, mask, ans, ds]) => {
+          push('fill_letter', `Nhìn hình ${emo} và điền chữ còn thiếu: "${mask}"`, `Nhìn hình và chọn chữ điền vào chỗ trống nhé!`, ans, ds, `${emo}  ${mask}`, `Con gọi tên đồ vật trong hình ${emo} rồi nghe âm đầu của nó nhé!`);
+        });
+
+        /* 8. Chọn từ viết đúng chính tả & đúng dấu thanh (50 bài) */
+        const spellPairs = [
+          ['🍎','quả táo',['quả tào','quả tảo','quả tạo']], ['🐟','con cá',['con cà','con cả','con cạ']],
+          ['🐱','con mèo',['con méo','con mẻo','con mẹo']], ['🐶','con chó',['con chò','con chỏ','con chọ']],
+          ['🐰','con thỏ',['con thò','con thó','con thọ']], ['🐔','con gà',['con gá','con gả','con gạ']],
+          ['🦆','con vịt',['con vít','con vìt','con vỉt']], ['🐝','con ong',['con óng','con òng','con ọng']],
+          ['🐢','con rùa',['con rúa','con rủa','con rụa']], ['🐴','con ngựa',['con ngứa','con ngừa','con ngửa']],
+          ['🌸','bông hoa',['bông hóa','bông hòa','bông họa']], ['🍃','chiếc lá',['chiếc là','chiếc lả','chiếc lạ']],
+          ['🌳','cái cây',['cái cấy','cái cầy','cái cậy']], ['🌙','mặt trăng',['mặt trắng','mặt trằng','mặt trẳng']],
+          ['⭐','ngôi sao',['ngôi sáo','ngôi sào','ngôi sạo']], ['☁️','đám mây',['đám mấy','đám mầy','đám mẩy']],
+          ['🏠','ngôi nhà',['ngôi nhá','ngôi nhả','ngôi nhạ']], ['🪑','cái ghế',['cái ghề','cái ghể','cái ghệ']],
+          ['📚','quyển sách',['quyển sàch','quyển sảch','quyển sạch']], ['✏️','bút chì',['bút chí','bút chỉ','bút chị']],
+          ['✂️','cái kéo',['cái kèo','cái kẻo','cái kẹo']], ['🎒','cặp sách',['cắp sách','cạp sách','cập sách']],
+          ['⚽','quả bóng',['quả bòng','quả bỏng','quả bọng']], ['🚗','ô tô',['ô tồ','ô tố','ô tổ']],
+          ['🚲','xe đạp',['xe đáp','xe đàp','xe đảp']], ['⛵','con thuyền',['con thuyến','con thuyển','con thuyện']],
+          ['🎁','hộp quà',['hộp quá','hộp quả','hộp quạ']], ['🎂','bánh kem',['bánh kém','bánh kèm','bánh kẽm']],
+          ['🍜','bát phở',['bát phớ','bát phờ','bát phợ']], ['🥛','ly sữa',['ly sửa','ly sứa','ly sừa']],
+          ['🍊','quả cam',['quả cám','quả càm','quả cảm']], ['🍌','quả chuối',['quả chuồi','quả chuổi','quả chuội']],
+          ['🍇','chùm nho',['chùm nhó','chùm nhò','chùm nhỏ']], ['🍉','dưa hấu',['dưa hầu','dưa hẩu','dưa hậu']],
+          ['🌽','bắp ngô',['bắp ngố','bắp ngồ','bắp ngổ']], ['🍄','cây nấm',['cây nằm','cây nẩm','cây nậm']],
+          ['🎩','cái mũ',['cái mú','cái mù','cái mủ']], ['👟','đôi giày',['đôi giấy','đôi gầy','đôi giải']],
+          ['💡','bóng đèn',['bóng đén','bóng đẻn','bóng đẹn']], ['🥁','cái trống',['cái trồng','cái trổng','cái trọng']],
+          ['🔑','chìa khóa',['chìa khòa','chìa khỏa','chìa khọa']], ['⏰','đồng hồ',['đồng hố','đồng hổ','đồng hộ']],
+          ['👶','em bé',['em bè','em bẻ','em bẹ']], ['👩','mẹ hiền',['mẹ hiển','mẹ hiến','mẹ hiện']],
+          ['👨','bố vui',['bố vùi','bố vúi','bố vụi']], ['🏫','trường học',['trường hóc','trường hòc','trường hỏc']],
+          ['🌊','biển xanh',['biến xanh','biền xanh','biện xanh']], ['🌧️','cơn mưa',['cơn mứa','cơn mừa','cơn mửa']],
+          ['🦋','con bướm',['con bườm','con bưởm','con bượm']], ['🐘','con voi',['con vói','con vòi','con vỏi']]
+        ];
+        spellPairs.forEach(([emo, ans, ds]) => {
+          push('fill_tone', `Chọn từ viết ĐÚNG CHÍNH TẢ cho hình ${emo}:`, `Con hãy nhìn hình và chọn từ viết đúng dấu thanh nhé!`, ans, ds, emo, `Con đọc nhẩm từng đáp án xem tiếng nào đọc đúng tên của ${emo}!`);
+        });
+
+        /* 9. Sắp xếp tiếng thành câu ngắn có nghĩa (42 bài) */
+        const sentList = [
+          ['Bé yêu mẹ', 'mẹ / yêu / Bé', ['Yêu mẹ bé', 'Mẹ bé yêu', 'Bé mẹ yêu']],
+          ['Mèo bắt chuột', 'chuột / bắt / Mèo', ['Chuột mèo bắt', 'Bắt chuột mèo', 'Mèo chuột bắt']],
+          ['Chim hót trên cành', 'cành / trên / hót / Chim', ['Cành hót trên chim', 'Hót chim trên cành', 'Trên chim hót cành']],
+          ['Cá bơi dưới hồ', 'hồ / dưới / bơi / Cá', ['Hồ bơi dưới cá', 'Dưới cá bơi hồ', 'Bơi hồ dưới cá']],
+          ['Bé đi học ngoan', 'ngoan / học / đi / Bé', ['Ngoan đi học bé', 'Học bé đi ngoan', 'Đi ngoan học bé']],
+          ['Bố đọc truyện hay', 'hay / truyện / đọc / Bố', ['Truyện bố hay đọc', 'Đọc hay bố truyện', 'Hay bố đọc truyện']],
+          ['Hoa nở rực rỡ', 'rỡ / rực / nở / Hoa', ['Rực hoa nở rỡ', 'Nở hoa rỡ rực', 'Rỡ nở hoa rực']],
+          ['Trời nắng ấm áp', 'áp / ấm / nắng / Trời', ['Áp trời nắng ấm', 'Nắng ấm áp trời', 'Ấm trời áp nắng']],
+          ['Con ong tìm mật', 'mật / tìm / ong / Con', ['Mật tìm con ong', 'Tìm ong con mật', 'Ong mật tìm con']],
+          ['Bé rửa tay sạch', 'sạch / tay / rửa / Bé', ['Tay rửa bé sạch', 'Sạch bé rửa tay', 'Rửa sạch tay bé']],
+          ['Thỏ ăn cà rốt', 'cà rốt / ăn / Thỏ', ['Cà rốt ăn thỏ', 'Ăn thỏ cà rốt', 'Thỏ cà rốt ăn']],
+          ['Gà trống gáy vang', 'vang / gáy / trống / Gà', ['Vang gáy gà trống', 'Trống vang gáy gà', 'Gáy gà trống vang']],
+          ['Bé đánh răng sáng', 'sáng / răng / đánh / Bé', ['Răng đánh bé sáng', 'Sáng đánh bé răng', 'Đánh bé răng sáng']],
+          ['Bà kể chuyện cổ', 'cổ / chuyện / kể / Bà', ['Chuyện bà cổ kể', 'Kể cổ bà chuyện', 'Cổ kể bà chuyện']]
+        ];
+        // Generate 42 unique sentence-order questions (3 variants per theme)
+        sentList.forEach(([ans, scr, ds], si) => {
+          push('word_order', `Sắp xếp các tiếng sau thành câu đúng nghĩa: [ ${scr} ]`, `Con hãy ghép các tiếng thành câu có nghĩa nhé!`, ans, ds, '🧩', 'Ai làm gì? Con đặt chủ ngữ (Bé, Mèo, Chim, Cá...) lên đầu câu nhé!');
+          const w = ans.split(' ');
+          push('word_order', `Trong câu "${ans}", tiếng ĐẦU TIÊN là tiếng nào?`, `Trong câu ${ans}, tiếng đứng đầu câu là gì?`, w[0], [w[w.length - 1], w[1] || 'và', 'rất'], '1️⃣', 'Tiếng đầu tiên nằm ở bên trái ngoài cùng của câu!');
+          push('word_order', `Trong câu "${ans}", tiếng CUỐI CÙNG là tiếng nào?`, `Trong câu ${ans}, tiếng đứng cuối câu là gì?`, w[w.length - 1], [w[0], w[1] || 'và', 'nhé'], '🏁', 'Tiếng cuối cùng nằm ở bên phải ngoài cùng của câu!');
+        });
+
+        /* 10. Đọc hiểu câu ngắn chọn hình phù hợp (40 bài) */
+        const readList = [
+          ['Bé ăn quả táo đỏ rất ngọt.', '🍎 Quả táo đỏ', ['🍌 Quả chuối vàng', '🐟 Con cá cam', '🚗 Xe ô tô']],
+          ['Chú mèo mướp thích bắt chuột.', '🐱 Chú mèo mướp', ['🐶 Chú cún con', '🐢 Chú rùa xanh', '🐘 Chú voi to']],
+          ['Trời mưa to, bé che chiếc ô xanh.', '☂️ Chiếc ô che mưa', ['☀️ Ông mặt trời', '⚽ Quả bóng đá', '🎂 Bánh sinh nhật']],
+          ['Sáng sớm, ông mặt trời tỏa nắng ấm.', '☀️ Ông mặt trời', ['🌙 Vầng trăng khuyết', '🌧️ Đám mây mưa', '❄️ Bông tuyết']],
+          ['Buổi tối, vầng trăng sáng trên bầu trời.', '🌙 Vầng trăng sáng', ['☀️ Mặt trời trưa', '🌈 Cầu vồng', '🌻 Hoa hướng dương']],
+          ['Bé dùng bút chì để tập viết chữ.', '✏️ Bút chì tập viết', ['🥄 Cái thìa ăn cơm', '👟 Đôi giày thể thao', '🎩 Chiếc mũ']],
+          ['Chú thỏ trắng thích ăn củ cà rốt.', '🐰 Chú thỏ trắng', ['🐸 Chú ếch xanh', '🐦 Chú chim sâu', '🐟 Chú cá vàng']],
+          ['Bé đeo cặp sách đi tới trường học.', '🎒 Cặp sách đến trường', ['🛏️ Chiếc giường ngủ', '🍜 Bát phở nóng', '🎈 Bóng bay']],
+          ['Con ong chăm chỉ bay đi tìm mật hoa.', '🐝 Con ong chăm chỉ', ['🐍 Con rắn dài', '🦀 Con cua biển', '🐢 Con rùa chậm']],
+          ['Chiếc thuyền buồm lướt sóng trên biển.', '⛵ Thuyền buồm trên biển', ['🚲 Xe đạp trên đường', '✈️ Máy bay trên mây', '🚂 Tàu hỏa']],
+          ['Bông hoa hướng dương luôn hướng về nắng.', '🌻 Hoa hướng dương', ['🍄 Cây nấm nhỏ', '🌳 Cây cổ thụ', '🌵 Cây xương rồng']],
+          ['Bé rửa tay bằng xà phòng trước khi ăn.', '🧼 Rửa tay sạch sẽ', ['⚽ Đá bóng ngoài sân', '📺 Xem ti vi', '😴 Đi ngủ']],
+          ['Chú cún con vẫy đuôi mừng bé về nhà.', '🐶 Chú cún vui vẻ', ['🐱 Chú mèo ngủ', '🦆 Chú vịt bơi', '🐴 Chú ngựa chạy']],
+          ['Quả dưa hấu bên ngoài xanh, bên trong đỏ.', '🍉 Quả dưa hấu', ['🍋 Quả chanh vàng', '🍇 Chùm nho tím', '🍐 Quả lê']],
+          ['Máy bay bay cao qua những đám mây trắng.', '✈️ Máy bay trên trời', ['⛵ Thuyền trên sông', '🚗 Ô tô trên phố', '🚲 Xe đạp']],
+          ['Bánh sinh nhật có những cây nến lung linh.', '🎂 Bánh sinh nhật', ['🍜 Bát bún', '🌽 Bắp ngô luộc', '🍎 Quả táo']],
+          ['Bé dùng thước kẻ để kẻ đường thẳng.', '📏 Thước kẻ thẳng', ['✂️ Cái kéo cắt giấy', '🔑 Chìa khóa cửa', '🎸 Cây đàn']],
+          ['Cầu vồng hiện ra sau cơn mưa với 7 sắc màu.', '🌈 Cầu vồng 7 sắc', ['🌙 Trăng sao đêm', '🔥 Ngọn lửa đỏ', '🪨 Tảng đá']],
+          ['Chú vịt vàng bơi tung tăng dưới ao.', '🦆 Chú vịt bơi', ['🐒 Chú khỉ leo cây', '🦁 Chú sư tử', '🐘 Chú voi']],
+          ['Mẹ tặng bé một hộp quà thắt nơ xinh.', '🎁 Hộp quà xinh', ['🪑 Cái ghế gỗ', '💡 Bóng đèn điện', '🧱 Viên gạch']]
+        ];
+        readList.forEach(([sent, ans, ds]) => {
+          push('reading_comp', `Đọc câu sau và chọn hình đúng nhất: "${sent}"`, sent, ans, ds, '📖', 'Con chú ý tên đồ vật hoặc con vật chính được nhắc đến trong câu nhé!');
+          const words = sent.replace(/[.,]/g, '').split(' ');
+          const targetWord = words[words.length - 2] + ' ' + words[words.length - 1];
+          push('reading_comp', `Nghe câu: "${sent}" — Ý nào ĐÚNG với câu vừa nghe?`, sent, ans, ds, '🎧', 'Con nghe lại câu một lần nữa để chọn đáp án chính xác nhé!', false);
+        });
+
+        this.bank = items; // 540+ unique exercises!
+        return this.bank;
+      },
+
+      getDoneList() {
+        const p = Store.current();
+        if (!Array.isArray(p.vn500Done)) p.vn500Done = [];
+        return p.vn500Done;
+      },
+
+      getFiltered() {
+        const bank = this.ensureBank();
+        const done = this.getDoneList();
+        return bank.filter(it => {
+          if (this.catFilter !== 'all' && it.cat !== this.catFilter) return false;
+          if (this.statusFilter === 'todo' && done.includes(it.id)) return false;
+          if (this.statusFilter === 'done' && !done.includes(it.id)) return false;
+          return true;
+        });
+      },
+
+      prepareItem(list) {
+        if (!list.length) return null;
+        if (this.idx >= list.length) this.idx = 0;
+        if (this.idx < 0) this.idx = list.length - 1;
+        const item = list[this.idx];
+        if (!this.currentOpts.length || this._lastPrepId !== item.id) {
+          this._lastPrepId = item.id;
+          this.picked = -1;
+          this.solved = false;
+          this.feedback = '';
+          this.showHint = false;
+          const opts = item.opts.slice();
+          for (let i = opts.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [opts[i], opts[j]] = [opts[j], opts[i]];
+          }
+          this.currentOpts = opts;
+        }
+        return item;
+      },
+
+      answer(optIdx) {
+        const list = this.getFiltered();
+        const item = this.prepareItem(list);
+        if (!item || this.solved) return;
+        const val = this.currentOpts[optIdx];
+        this.picked = optIdx;
+        if (val === item.ans) {
+          this.solved = true;
+          AudioFX.chimeSuccess();
+          const done = this.getDoneList();
+          const isNew = !done.includes(item.id);
+          if (isNew) {
+            done.push(item.id);
+            Store.save();
+            if (done.length % 2 === 0) {
+              Store.addStars(1, 'vn500-mile-' + done.length);
+              notifyToast(`🌟 Xuất sắc! Con đã hoàn thành ${done.length} bài Tiếng Việt (+1 ⭐)!`);
+            }
+          }
+          this.feedback = `🎉 Chính xác! Đáp án đúng là "${item.ans}"!`;
+          VoiceAI.speak(`Giỏi quá! Chính xác rồi!`, 0.94, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.feedback = `💡 Chưa đúng rồi con ơi! ${item.hint}`;
+          VoiceAI.speak('Chưa đúng rồi, con thử suy nghĩ lại nhé!', 0.9, 'encourage');
+        }
+        App.render();
+      },
+
+      goStep(delta) {
+        const list = this.getFiltered();
+        if (!list.length) return;
+        this.idx = (this.idx + delta + list.length) % list.length;
+        this._lastPrepId = null;
+        AudioFX.tap();
+        App.render();
+      },
+
+      randomItem() {
+        const list = this.getFiltered();
+        if (!list.length) return;
+        this.idx = Math.floor(Math.random() * list.length);
+        this._lastPrepId = null;
+        AudioFX.tap();
+        App.render();
+      },
+
+      render() {
+        const bank = this.ensureBank();
+        const done = this.getDoneList();
+        const list = this.getFiltered();
+        const item = this.prepareItem(list);
+        return `
+          <div style="max-width:860px;margin:0 auto;">
+            <div class="arcade-hud">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="arcade-stat-pill" style="background:#FFF0F5;border-color:#FBCFE8;color:#9D174D;">📚 Kho ${bank.length} Bài Luyện Tiếng Việt</span>
+                <span class="arcade-stat-pill" style="background:#DCFCE7;border-color:#86EFAC;color:#166534;">✅ Đã hoàn thành: ${done.length}/${bank.length}</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button class="btn-clay btn-clay-sm ${this.statusFilter === 'all' ? 'btn-clay-blue' : ''}" onclick="VN_BANK_500.statusFilter='all';VN_BANK_500.idx=0;VN_BANK_500._lastPrepId=null;App.render();">Tất cả</button>
+                <button class="btn-clay btn-clay-sm ${this.statusFilter === 'todo' ? 'btn-clay-blue' : ''}" onclick="VN_BANK_500.statusFilter='todo';VN_BANK_500.idx=0;VN_BANK_500._lastPrepId=null;App.render();">Chưa làm</button>
+                <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="VN_BANK_500.randomItem()">🎲 Bài ngẫu nhiên</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              ${this.CATS.map(c => {
+                const cnt = c.id === 'all' ? bank.length : bank.filter(x => x.cat === c.id).length;
+                return `<button class="btn-clay btn-clay-sm ${this.catFilter === c.id ? 'btn-clay-pink' : ''}" style="font-size:12px;padding:5px 10px;"
+                  onclick="VN_BANK_500.catFilter='${c.id}';VN_BANK_500.idx=0;VN_BANK_500._lastPrepId=null;App.render();">
+                  ${c.id === 'all' ? `Tất cả (${cnt})` : `${c.label} (${cnt})`}
+                </button>`;
+              }).join('')}
+            </div>
+
+            ${!item ? `
+              <div style="text-align:center;padding:30px;background:#F0FDF4;border-radius:24px;border:3px solid #86EFAC;font-weight:900;">
+                🎉 Tuyệt vời! Con đã làm xong hết tất cả các bài trong mục này rồi!
+              </div>
+            ` : `
+              <div style="background:#FFFFFF;border:3.5px solid #FBCFE8;border-radius:26px;padding:20px;box-shadow:0 8px 0 #F3D4E0;">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="node-ribbon" style="background:#FCE7F3;color:#9D174D;">Bài ${this.idx + 1} / ${list.length} · Mã ${item.id.toUpperCase()}</span>
+                  <div class="flex gap-2">
+                    <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="VoiceAI.speak(${JSON.stringify(item.speak).replace(/"/g, '&quot;')}, 0.88, 'teach')">🔊 Nghe Cô Linh đọc</button>
+                    <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="VN_BANK_500.showHint=!VN_BANK_500.showHint;App.render();">💡 Gợi ý</button>
+                  </div>
+                </div>
+
+                <div style="text-align:center;margin:10px 0 16px;">
+                  ${item.visual ? `<div style="font-size:44px;font-weight:900;margin-bottom:8px;color:#173B56;">${item.visual}</div>` : ''}
+                  <div style="font-size:20px;font-weight:900;color:#173B56;line-height:1.4;">${item.q}</div>
+                </div>
+
+                ${this.showHint ? `<div style="background:#FFFBEB;border:2px solid #FDE68A;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:800;color:#92400E;">💡 Gợi ý Cô Linh: ${item.hint}</div>` : ''}
+                ${this.feedback ? `<div style="background:${this.solved ? '#ECFDF5' : '#FEF2F2'};border:2px solid ${this.solved ? '#86EFAC' : '#FECACA'};border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:900;color:${this.solved ? '#15803D' : '#B91C1C'};">${this.feedback}</div>` : ''}
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;">
+                  ${this.currentOpts.map((opt, oi) => {
+                    const isRight = opt === item.ans;
+                    const cls = this.picked === oi ? (isRight ? 'btn-clay-green' : 'btn-clay-pink') : (this.solved && isRight ? 'btn-clay-green' : '');
+                    return `<button class="btn-clay ${cls}" style="min-height:66px;font-size:${opt.length <= 3 ? 28 : 17}px;" onclick="VN_BANK_500.answer(${oi})">${opt}</button>`;
+                  }).join('')}
+                </div>
+
+                <div class="flex flex-wrap justify-between items-center gap-3 mt-5">
+                  <button class="btn-clay btn-clay-sm" onclick="VN_BANK_500.goStep(-1)">← Bài trước</button>
+                  <button class="btn-clay btn-clay-green" onclick="VN_BANK_500.goStep(1)">Bài tiếp theo →</button>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+    };
+
     const VN_APP = {
-      navMode: 'guided', // guided | explore
+      navMode: 'guided', // guided | explore | shuffle | bank500
       zone: 'hub', // hub | letters | sounds | tones | rhymes | reading | stories | audio | writing
       selectedLetterId: 'lt-a',
       letterCase: 'lower', // lower | upper
@@ -3601,6 +4319,8 @@
         this.lessonSession = null;
         document.body.classList.remove('writing-focus-mode');
         document.body.classList.remove('bedtime-mode');
+        if (m === 'shuffle') VN_SHUFFLE_ALPHA.ensureInit();
+        if (m === 'bank500') VN_BANK_500.ensureBank();
       },
 
       getSkillStatus(id) {
@@ -3679,23 +4399,30 @@
                 <button class="btn-clay btn-clay-sm" onclick="document.body.classList.remove('writing-focus-mode','bedtime-mode');App.go('home')">← Trang chủ</button>
                 <h2 style="font-size:25px;font-weight:900;margin:0;">Vườn Tiếng Việt</h2>
               </div>
-              <div class="vn-mode-switch">
+              <div class="vn-mode-switch" style="flex-wrap:wrap;">
                 <button class="vn-mode-btn ${this.navMode === 'guided' ? 'active' : ''}" onclick="VN_APP.setNavMode('guided');App.render();">Học cùng Cô Linh</button>
                 <button class="vn-mode-btn ${this.navMode === 'explore' ? 'active' : ''}" onclick="VN_APP.navMode='explore';VN_APP.zone='hub';document.body.classList.remove('writing-focus-mode','bedtime-mode');App.render();">Tự khám phá</button>
+                <button class="vn-mode-btn ${this.navMode === 'shuffle' ? 'active' : ''}" onclick="VN_APP.setNavMode('shuffle');App.render();">🔀 Chữ cái xáo trộn</button>
+                <button class="vn-mode-btn ${this.navMode === 'bank500' ? 'active' : ''}" onclick="VN_APP.setNavMode('bank500');App.render();">📚 Kho 500+ bài tập</button>
               </div>
             </div>
-            ${this.navMode === 'guided' ? this.renderGuidedHome(p) : this.renderExploreContent()}
+            ${this.navMode === 'guided' ? this.renderGuidedHome(p)
+              : this.navMode === 'shuffle' ? VN_SHUFFLE_ALPHA.render()
+              : this.navMode === 'bank500' ? VN_BANK_500.render()
+              : this.renderExploreContent()}
           </section>
         `;
       },
 
       renderGuidedHome(p) {
         const nextLt = VN_LETTERS.find(l => this.getSkillStatus(l.id) === 'unstarted') || VN_LETTERS[0];
+        const totalVn500 = VN_BANK_500.ensureBank().length;
+        const doneVn500 = VN_BANK_500.getDoneList().length;
         return `
           <div class="lesson-layout">
             <div class="colinh-stage-box">
               <div id="colinh-live-avatar" style="width:170px;height:164px;">${ClayArt.coLinh('wave', false)}</div>
-              <div id="colinh-live-speech" class="speech-cloud">Chào ${p.name}! Hôm nay mình khám phá chữ "${nextLt.upper} / ${nextLt.lower}" và đọc truyện cùng cô nhé!</div>
+              <div id="colinh-live-speech" class="speech-cloud">Chào ${p.name}! Hôm nay mình khám phá chữ "${nextLt.upper} / ${nextLt.lower}", luyện bảng chữ cái xáo trộn hoặc làm Kho ${totalVn500} bài tập nhé!</div>
               <button class="btn-clay btn-clay-green" style="width:100%;font-size:20px;" onclick="VN_APP.openZone('letters');VN_APP.selectLetter('${nextLt.id}');">▶ Học cùng cô</button>
             </div>
             <div class="interactive-arena" style="min-height:auto;gap:14px;">
@@ -3706,17 +4433,19 @@
                     <div style="font-size:40px;font-weight:900;color:#F0567B;">${nextLt.upper} ${nextLt.lower}</div>
                     <div style="font-weight:900;">1. Khám phá & tập viết chữ ${nextLt.upper}</div>
                   </div>
+                  <div class="map-node-card" style="background:linear-gradient(135deg,#FFF0F6,#FFFDF9);border-color:#F9A8D4;" onclick="VN_APP.setNavMode('shuffle');App.render();">
+                    <div style="font-size:38px;">🔀</div>
+                    <div style="font-weight:900;">2. Luyện 29 chữ cái KHÔNG thứ tự</div>
+                    <div style="font-size:12px;font-weight:700;color:var(--ink-soft);">Kiểm tra trí nhớ thực sự của bé</div>
+                  </div>
+                  <div class="map-node-card" style="background:linear-gradient(135deg,#EFF6FF,#FFFDF9);border-color:#93C5FD;" onclick="VN_APP.setNavMode('bank500');App.render();">
+                    <div style="font-size:38px;">📚</div>
+                    <div style="font-weight:900;">3. Kho ${totalVn500} bài luyện tập Tiếng Việt</div>
+                    <div style="font-size:12px;font-weight:700;color:#1D4ED8;">Đã hoàn thành: ${doneVn500}/${totalVn500} bài</div>
+                  </div>
                   <div class="map-node-card" onclick="VN_APP.openZone('rhymes')">
-                    <div>${ClayArt.propSVG('table', 64)}</div>
-                    <div style="font-weight:900;">2. Chuyến tàu học vần AN • ĂN • ÂN</div>
-                  </div>
-                  <div class="map-node-card" onclick="VN_APP.openZone('stories')">
-                    <div>${ClayArt.propSVG('book', 64)}</div>
-                    <div style="font-weight:900;">3. Đọc truyện Bé Na Giúp Mẹ Gấp Khăn</div>
-                  </div>
-                  <div class="map-node-card" onclick="VN_APP.openZone('tones')">
-                    <div>${ClayArt.propSVG('music' === 'music' ? 'sun' : 'sun', 64)}</div>
-                    <div style="font-weight:900;">4. Chơi trên Đồi 6 thanh điệu</div>
+                    <div>${ClayArt.propSVG('table', 58)}</div>
+                    <div style="font-weight:900;">4. Chuyến tàu học vần AN • ĂN • ÂN</div>
                   </div>
                 </div>
               </div>
@@ -3737,7 +4466,24 @@
             { k: 'audio',   title: '7. Nhà sách nói', sub: 'Nghe truyện, thơ & chế độ trước ngủ' },
             { k: 'writing', title: '8. Vườn tập viết', sub: '6 nét cơ bản & 29 chữ chuẩn ô ly' }
           ];
+          const totalVn500 = VN_BANK_500.ensureBank().length;
           return `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+              <div class="vn-world-land" style="background:linear-gradient(135deg,#FFF0F6,#FFFDF9);border-color:#F9A8D4;padding:14px 16px;display:flex;align-items:center;gap:14px;" onclick="VN_APP.setNavMode('shuffle');App.render();">
+                <div style="font-size:44px;flex-shrink:0;">🔀</div>
+                <div>
+                  <div style="font-size:18px;font-weight:900;color:#9D174D;">Luyện Bảng Chữ Cái Không Thứ Tự</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--ink-soft);">29 chữ cái xáo trộn ngẫu nhiên • Nghe & tìm chữ • Thẻ lật kiểm tra trí nhớ bé</div>
+                </div>
+              </div>
+              <div class="vn-world-land" style="background:linear-gradient(135deg,#EFF6FF,#FFFDF9);border-color:#93C5FD;padding:14px 16px;display:flex;align-items:center;gap:14px;" onclick="VN_APP.setNavMode('bank500');App.render();">
+                <div style="font-size:44px;flex-shrink:0;">📚</div>
+                <div>
+                  <div style="font-size:18px;font-weight:900;color:#1E40AF;">Kho ${totalVn500} Bài Luyện Tập Tiếng Việt</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--ink-soft);">10 dạng bài: chữ dễ nhầm, âm ghép, 6 thanh, vần, điền chữ, sắp xếp câu & đọc hiểu</div>
+                </div>
+              </div>
+            </div>
             <div class="vn-world-map-grid">
               ${lands.map(l => `
                 <div class="vn-world-land" onclick="VN_APP.openZone('${l.k}')">
@@ -3790,6 +4536,9 @@
                       <span class="alpha-dot" style="background:${done ? '#32B368' : (sel ? '#FFF' : '#E2D3BC')};"></span>
                     </div>`;
                 }).join('')}
+              </div>
+              <div class="mt-3">
+                <button class="btn-clay btn-clay-amber w-full" style="font-size:14px;" onclick="VN_APP.setNavMode('shuffle');App.render();">🔀 Xáo trộn 29 chữ để kiểm tra trí nhớ bé</button>
               </div>
             </div>
 
@@ -6325,11 +7074,808 @@
       }
     };
     /* =========================================================================
+       MATH_BANK_500 — KHO 550+ BÀI LUYỆN TẬP TOÁN HỌC CPA THÔNG MINH
+       10 chủ đề đa dạng: Đếm đồ vật & khung 10/20, Liền trước/liền sau, Dãy số,
+       So sánh > < =, Lớn nhất/Bé nhất, Tách gộp, Cộng CPA, Trừ CPA,
+       Tìm số còn thiếu, Hình học & Tư duy đời sống.
+    ========================================================================= */
+    const MATH_BANK_500 = {
+      CATS: [
+        { id: 'all', label: 'Tất cả' },
+        { id: 'count_obj', label: '🍎 Đếm & Khung ô' },
+        { id: 'before_after', label: '🚂 Liền trước/sau' },
+        { id: 'seq_missing', label: '🔢 Dãy số thiếu' },
+        { id: 'compare_num', label: '⚖️ So sánh > < =' },
+        { id: 'max_min', label: '🏆 Lớn / Bé nhất' },
+        { id: 'split_bond', label: '🧩 Tách gộp số' },
+        { id: 'add_cpa', label: '➕ Phép cộng CPA' },
+        { id: 'sub_cpa', label: '➖ Phép trừ CPA' },
+        { id: 'find_unknown', label: '❓ Tìm số ẩn' },
+        { id: 'logic_life', label: '🧠 Hình, Giờ & Đố' }
+      ],
+      _bank: null,
+      catFilter: 'all',
+      scopeFilter: 'all', // all | s10 | s20 | todo
+      idx: 0,
+      picked: null,
+      solved: false,
+      feedback: '',
+      showHint: false,
+      currentOpts: [],
+      countedSet: [],
+      _lastPrepId: null,
+
+      _numOpts(ans, maxVal, seed) {
+        const set = new Set([ans]);
+        const deltas = [1, -1, 2, -2, 3, -3, 4, -4, 5];
+        for (let k = 0; set.size < 4 && k < 20; k++) {
+          const d = deltas[(seed + k * 3) % deltas.length];
+          const cand = ans + d;
+          if (cand >= 0 && cand <= maxVal) set.add(cand);
+        }
+        let f = 0;
+        while (set.size < 4) { if (!set.has(f)) set.add(f); f++; }
+        return Array.from(set).map(String);
+      },
+
+      _clockSVG(hour) {
+        const angle = (hour % 12) * 30;
+        const rad = (angle - 90) * Math.PI / 180;
+        const hx = (60 + 26 * Math.cos(rad)).toFixed(1);
+        const hy = (60 + 26 * Math.sin(rad)).toFixed(1);
+        let nums = '';
+        for (let h = 1; h <= 12; h++) {
+          const a = (h * 30 - 90) * Math.PI / 180;
+          const nx = (60 + 42 * Math.cos(a)).toFixed(1);
+          const ny = (64 + 42 * Math.sin(a)).toFixed(1);
+          nums += `<text x="${nx}" y="${ny}" text-anchor="middle" font-size="11" font-weight="900" fill="#173B56">${h}</text>`;
+        }
+        return `<svg width="120" height="120" viewBox="0 0 120 120" style="display:inline-block;filter:drop-shadow(0 4px 8px rgba(23,59,86,0.12));">
+          <circle cx="60" cy="60" r="55" fill="#FFFDF8" stroke="#38BDF8" stroke-width="5"/>
+          ${nums}
+          <line x1="60" y1="60" x2="60" y2="20" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round"/>
+          <line x1="60" y1="60" x2="${hx}" y2="${hy}" stroke="#F43F5E" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="4.5" fill="#173B56"/>
+        </svg>`;
+      },
+
+      _tenFrameHTML(count, emoji, interactive) {
+        const frames = count > 10 ? 2 : 1;
+        let html = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">';
+        let globalIdx = 0;
+        for (let f = 0; f < frames; f++) {
+          html += '<div style="display:grid;grid-template-columns:repeat(5,44px);gap:5px;padding:8px;background:#F0F9FF;border:2.5px solid #7DD3FC;border-radius:16px;">';
+          for (let c = 0; c < 10; c++) {
+            const hasObj = globalIdx < count;
+            const oi = globalIdx;
+            if (hasObj && interactive) {
+              const cPos = this.countedSet.indexOf(oi);
+              const counted = cPos >= 0;
+              html += `<button type="button" onclick="MATH_BANK_500.tapCount(${oi})" style="position:relative;width:44px;height:44px;border-radius:11px;border:2px solid ${counted ? '#22C55E' : '#BAE6FD'};background:${counted ? '#DCFCE7' : '#FFFFFF'};font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s;">
+                ${emoji}${counted ? `<span style="position:absolute;top:-6px;right:-6px;background:#16A34A;color:#fff;font-size:10px;font-weight:900;width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;">${cPos + 1}</span>` : ''}
+              </button>`;
+            } else {
+              html += `<div style="width:44px;height:44px;border-radius:11px;border:2px dashed #CBD5E1;background:${hasObj ? '#FFFFFF' : 'rgba(255,255,255,0.5)'};font-size:24px;display:flex;align-items:center;justify-content:center;">${hasObj ? emoji : ''}</div>`;
+            }
+            globalIdx++;
+          }
+          html += '</div>';
+        }
+        html += '</div>';
+        return html;
+      },
+
+      _emojiGroupHTML(count, emoji, offset, strikeCount) {
+        if (count === 0) return `<div style="padding:10px 18px;border:2.5px dashed #CBD5E1;border-radius:16px;color:#64748B;font-size:14px;font-weight:800;background:#F8FAFC;">(Giỏ trống — 0 đồ vật)</div>`;
+        let html = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:440px;margin:0 auto;">';
+        for (let i = 0; i < count; i++) {
+          const isStruck = strikeCount && i >= (count - strikeCount);
+          const idxKey = (offset || 0) + i;
+          const cPos = this.countedSet.indexOf(idxKey);
+          const counted = cPos >= 0;
+          html += `<button type="button" onclick="MATH_BANK_500.tapCount(${idxKey})" style="position:relative;width:44px;height:44px;border-radius:13px;border:2px solid ${isStruck ? '#FCA5A5' : (counted ? '#22C55E' : '#E2E8F0')};background:${isStruck ? '#FEF2F2' : (counted ? '#DCFCE7' : '#FFFFFF')};font-size:24px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:${isStruck ? '0.45' : '1'};">
+            ${emoji}
+            ${isStruck ? '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#DC2626;font-size:28px;font-weight:900;">✕</span>' : ''}
+            ${(!isStruck && counted) ? `<span style="position:absolute;top:-6px;right:-6px;background:#16A34A;color:#fff;font-size:10px;font-weight:900;width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;">${cPos + 1}</span>` : ''}
+          </button>`;
+        }
+        html += '</div>';
+        return html;
+      },
+
+      ensureBank() {
+        if (this._bank) return this._bank;
+        const items = [];
+        let seq = 1;
+        const push = (cat, scope, q, speak, renderSpec, ans, opts, hint) => {
+          const cleanOpts = Array.from(new Set(opts.map(String)));
+          if (!cleanOpts.includes(String(ans))) cleanOpts[0] = String(ans);
+          items.push({
+            id: 'math500-' + String(seq++).padStart(3, '0'),
+            cat, scope, q, speak, renderSpec,
+            ans: String(ans), opts: cleanOpts, hint
+          });
+        };
+
+        const props = [
+          { e: '🍎', n: 'quả táo' }, { e: '🐟', n: 'chú cá' }, { e: '🌸', n: 'bông hoa' },
+          { e: '🦆', n: 'chú vịt' }, { e: '⭐', n: 'ngôi sao' }, { e: '⚽', n: 'quả bóng' },
+          { e: '🦋', n: 'chú bướm' }, { e: '🍓', n: 'quả dâu' }, { e: '🚗', n: 'chiếc xe' },
+          { e: '🍬', n: 'viên kẹo' }
+        ];
+
+        // 1. count_obj (55 bài: 21 khung ô 0–20 + 34 nhóm đồ vật đếm chạm 1–20)
+        for (let n = 0; n <= 20; n++) {
+          const pr = props[n % props.length];
+          push('count_obj', n <= 10 ? 10 : 20,
+            `Đếm số ${pr.n} trong khung ô (chạm từng hình để đếm không trùng):`,
+            `Con hãy chạm đếm xem trong khung có tất cả bao nhiêu ${pr.n} nhé!`,
+            { type: 'tenframe', count: n, emoji: pr.e },
+            n, this._numOpts(n, n <= 10 ? 10 : 20, n + 1),
+            n === 0 ? 'Khung trống không có đồ vật nào nghĩa là số 0 đó con!' : (n > 10 ? 'Khung thứ nhất đầy đủ 10 rồi, con đếm thêm ở khung thứ hai nhé!' : 'Chạm lần lượt từng hình từ trái sang phải để đếm thật chuẩn!')
+          );
+        }
+        const countExtra = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,3,4,5,6,7,8,9,10,12,14,15,16,18,19];
+        countExtra.forEach((n, i) => {
+          const pr = props[(i + 3) % props.length];
+          push('count_obj', n <= 10 ? 10 : 20,
+            `Có tất cả bao nhiêu ${pr.n}? Chạm vào từng hình để đếm nhé!`,
+            `Con đếm cẩn thận xem có bao nhiêu ${pr.n} nào!`,
+            { type: 'group', count: n, emoji: pr.e },
+            n, this._numOpts(n, n <= 10 ? 10 : 20, i + 7),
+            'Mỗi lần chạm một hình sẽ hiện số đếm lên để con không bị đếm trùng đâu!'
+          );
+        });
+
+        // 2. before_after (55 bài: 20 liền sau + 20 liền trước + 15 số ở giữa)
+        for (let n = 0; n <= 19; n++) {
+          push('before_after', n + 1 <= 10 ? 10 : 20,
+            `Số liền SAU của số ${n} là số mấy?`,
+            `Số đứng ngay sau số ${n} là số mấy con nhỉ?`,
+            { type: 'boxes', cells: [String(n), '?'] },
+            n + 1, this._numOpts(n + 1, n + 1 <= 10 ? 10 : 20, n + 2),
+            `Đếm thêm 1 từ số ${n}: ${n} rồi đến số mấy nào?`
+          );
+        }
+        for (let n = 1; n <= 20; n++) {
+          push('before_after', n <= 10 ? 10 : 20,
+            `Số liền TRƯỚC của số ${n} là số mấy?`,
+            `Số đứng ngay trước số ${n} là số mấy nhỉ?`,
+            { type: 'boxes', cells: ['?', String(n)] },
+            n - 1, this._numOpts(n - 1, n <= 10 ? 10 : 20, n + 5),
+            `Đếm lùi lại 1 bước từ số ${n} để tìm số liền trước nhé!`
+          );
+        }
+        for (let a = 0; a <= 14; a++) {
+          push('before_after', a + 2 <= 10 ? 10 : 20,
+            `Số nằm ở GIỮA số ${a} và số ${a + 2} là số mấy?`,
+            `Số nào đứng ngay giữa số ${a} và số ${a + 2} con ơi?`,
+            { type: 'boxes', cells: [String(a), '?', String(a + 2)] },
+            a + 1, this._numOpts(a + 1, a + 2 <= 10 ? 10 : 20, a + 9),
+            `Con đếm tiếp từ ${a} lên đến ${a + 2} sẽ thấy ngay số ở giữa!`
+          );
+        }
+
+        // 3. seq_missing (55 bài: 25 dãy tăng +1, 18 dãy giảm -1, 12 dãy cách đều +2)
+        for (let i = 0; i < 25; i++) {
+          const start = i % 16; // 0..15 => max 19
+          const missPos = (i % 5);
+          const cells = [];
+          for (let k = 0; k < 5; k++) cells.push(k === missPos ? '?' : String(start + k));
+          const ans = start + missPos;
+          push('seq_missing', start + 4 <= 10 ? 10 : 20,
+            'Điền số còn thiếu vào dãy số TĂNG dần:',
+            'Con nhìn dãy số đang tăng dần từng bước một, rồi tìm số còn thiếu nhé!',
+            { type: 'boxes', cells },
+            ans, this._numOpts(ans, start + 4 <= 10 ? 10 : 20, i + 3),
+            'Đây là dãy tăng dần thêm 1 ở mỗi ô từ trái sang phải.'
+          );
+        }
+        for (let i = 0; i < 18; i++) {
+          const start = 4 + (i % 17); // 4..20
+          const missPos = (i + 1) % 5;
+          const cells = [];
+          for (let k = 0; k < 5; k++) cells.push(k === missPos ? '?' : String(start - k));
+          const ans = start - missPos;
+          push('seq_missing', start <= 10 ? 10 : 20,
+            'Điền số còn thiếu vào dãy số GIẢM dần:',
+            'Chú ý nhé! Dãy số này đang đếm lùi giảm dần đó con!',
+            { type: 'boxes', cells },
+            ans, this._numOpts(ans, start <= 10 ? 10 : 20, i + 11),
+            'Dãy giảm dần nên mỗi ô sang phải bớt đi 1 đơn vị.'
+          );
+        }
+        for (let i = 0; i < 12; i++) {
+          const start = i % 11; // 0..10 => max 18
+          const missPos = (i + 2) % 5;
+          const cells = [];
+          for (let k = 0; k < 5; k++) cells.push(k === missPos ? '?' : String(start + k * 2));
+          const ans = start + missPos * 2;
+          push('seq_missing', start + 8 <= 10 ? 10 : 20,
+            'Tìm số còn thiếu trong dãy nhảy cách 2 đơn vị:',
+            'Dãy số này nhảy cóc thêm 2 ở mỗi ô, con tìm số ở dấu hỏi chấm nhé!',
+            { type: 'boxes', cells },
+            ans, this._numOpts(ans, 20, i + 4),
+            'Con đếm nhảy cách 2: mỗi ô tiếp theo cộng thêm 2!'
+          );
+        }
+
+        // 4. compare_num (55 bài: 25 so sánh trong 10 có hình CPA + 20 so sánh 11–20 + 10 so sánh bằng/số 0)
+        const cmpPairs10 = [
+          [2,7],[8,3],[4,9],[6,1],[5,8],[9,2],[3,6],[7,4],[1,5],[10,6],
+          [3,8],[9,5],[2,4],[7,10],[6,2],[4,8],[8,5],[1,9],[5,3],[10,4],
+          [2,9],[7,3],[6,9],[8,1],[4,7]
+        ];
+        cmpPairs10.forEach(([a, b], i) => {
+          const pr = props[i % props.length];
+          const ans = a > b ? '>' : (a < b ? '<' : '=');
+          push('compare_num', 10,
+            `So sánh hai nhóm ${pr.n}: Chọn dấu >, < hoặc =`,
+            `Con so sánh số ${a} và số ${b}, chọn dấu lớn hơn, bé hơn hay bằng nhau nhé!`,
+            { type: 'compare', a, b, emoji: pr.e, showVisual: true },
+            ans, ['>', '<', '='],
+            'Miệng cá sấu (đầu mở rộng) luôn há về phía số LỚN HƠN con nhé!'
+          );
+        });
+        const cmpPairs20 = [
+          [12,15],[18,11],[14,19],[20,13],[11,16],[17,12],[13,18],[19,14],[15,10],[16,20],
+          [10,14],[17,19],[13,11],[20,18],[12,17],[16,13],[11,19],[18,15],[14,12],[19,20]
+        ];
+        cmpPairs20.forEach(([a, b], i) => {
+          const ans = a > b ? '>' : (a < b ? '<' : '=');
+          push('compare_num', 20,
+            `So sánh hai số: ${a} [ ? ] ${b}`,
+            `Số ${a} và số ${b}, điền dấu nào vào giữa thì đúng nhỉ?`,
+            { type: 'compare', a, b, emoji: '⭐', showVisual: false },
+            ans, ['>', '<', '='],
+            'Số nào đứng sau trên dãy số 0 đến 20 thì số đó LỚN HƠN!'
+          );
+        });
+        const cmpSpecial = [[0,4],[6,0],[5,5],[8,8],[0,0],[10,10],[13,13],[17,17],[0,9],[12,0]];
+        cmpSpecial.forEach(([a, b], i) => {
+          const pr = props[(i + 2) % props.length];
+          const ans = a > b ? '>' : (a < b ? '<' : '=');
+          push('compare_num', Math.max(a, b) <= 10 ? 10 : 20,
+            `Điền dấu so sánh đúng: ${a} [ ? ] ${b}`,
+            `Con so sánh số ${a} với số ${b} nhé!`,
+            { type: 'compare', a, b, emoji: pr.e, showVisual: Math.max(a, b) <= 10 },
+            ans, ['>', '<', '='],
+            a === b ? 'Hai bên có số lượng y hệt nhau nên dùng dấu bằng (=)!' : 'Số 0 là không có gì nên bé hơn mọi số khác 0!'
+          );
+        });
+
+        // 5. max_min (55 bài: 28 tìm số LỚN NHẤT + 27 tìm số BÉ NHẤT)
+        for (let i = 0; i < 28; i++) {
+          const maxCap = i < 16 ? 10 : 20;
+          const base = (i * 3) % (maxCap - 3);
+          const nums = Array.from(new Set([
+            base,
+            (base + 2) % (maxCap + 1),
+            (base + 5) % (maxCap + 1),
+            (base + 7) % (maxCap + 1)
+          ]));
+          let x = 1;
+          while (nums.length < 4) { if (!nums.includes(x)) nums.push(x); x++; }
+          const ans = Math.max(...nums);
+          push('max_min', maxCap,
+            'Khoanh tròn vào số LỚN NHẤT trong các số sau:',
+            'Trong bốn số này, số nào là số LỚN NHẤT con ơi?',
+            { type: 'badge', title: '🏆 TÌM SỐ LỚN NHẤT', color: '#FEF3C7', border: '#F59E0B', text: '#92400E' },
+            ans, nums.map(String),
+            'Số lớn nhất là số biểu thị nhiều đồ vật nhất!'
+          );
+        }
+        for (let i = 0; i < 27; i++) {
+          const maxCap = i < 15 ? 10 : 20;
+          const base = (i * 4 + 1) % (maxCap - 3);
+          const nums = Array.from(new Set([
+            base,
+            (base + 3) % (maxCap + 1),
+            (base + 6) % (maxCap + 1),
+            (base + 8) % (maxCap + 1)
+          ]));
+          let x = 0;
+          while (nums.length < 4) { if (!nums.includes(x)) nums.push(x); x++; }
+          const ans = Math.min(...nums);
+          push('max_min', maxCap,
+            'Khoanh tròn vào số BÉ NHẤT trong các số sau:',
+            'Trong bốn số này, số nào là số BÉ NHẤT con nhỉ?',
+            { type: 'badge', title: '🐣 TÌM SỐ BÉ NHẤT', color: '#DBEAFE', border: '#38BDF8', text: '#0369A1' },
+            ans, nums.map(String),
+            'Số bé nhất là số đứng gần số 0 nhất trên dãy số!'
+          );
+        }
+
+        // 6. split_bond (55 bài: 35 tìm 1 phần còn thiếu + 20 gộp 2 phần thành tổng)
+        const bondPartPairs = [
+          [4,1],[4,2],[5,2],[5,3],[5,1],[6,2],[6,3],[6,4],[6,1],[7,2],
+          [7,3],[7,4],[7,5],[8,2],[8,3],[8,4],[8,5],[8,6],[9,2],[9,3],
+          [9,4],[9,5],[9,6],[10,2],[10,3],[10,4],[10,5],[10,6],[10,7],[12,10],
+          [14,10],[15,10],[16,6],[18,10],[20,10]
+        ];
+        bondPartPairs.forEach(([tot, part1], i) => {
+          const part2 = tot - part1;
+          push('split_bond', tot <= 10 ? 10 : 20,
+            `Sơ đồ tách số: Tách ${tot} thành ${part1} và mấy?`,
+            `Gộp ${part1} với mấy thì được ${tot} con nhỉ?`,
+            { type: 'bond', total: String(tot), left: String(part1), right: '?' },
+            part2, this._numOpts(part2, tot <= 10 ? 10 : 20, i + 2),
+            `Con đếm thêm từ ${part1} cho tới ${tot} xem cần thêm mấy nữa nhé!`
+          );
+        });
+        const bondWholePairs = [
+          [1,2],[2,3],[3,3],[4,2],[3,4],[5,2],[4,4],[5,3],[6,3],[5,4],
+          [6,4],[7,3],[5,5],[8,2],[10,2],[10,5],[10,7],[10,9],[8,5],[9,4]
+        ];
+        bondWholePairs.forEach(([l, r], i) => {
+          const tot = l + r;
+          push('split_bond', tot <= 10 ? 10 : 20,
+            `Sơ đồ gộp số: Gộp ${l} và ${r} được mấy?`,
+            `Gộp ${l} với ${r} lại thì được tất cả là mấy?`,
+            { type: 'bond', total: '?', left: String(l), right: String(r) },
+            tot, this._numOpts(tot, tot <= 10 ? 10 : 20, i + 6),
+            `Đếm nối tiếp từ ${l} thêm ${r} bước nữa sẽ ra tổng ở vòng tròn trên cùng!`
+          );
+        });
+
+        // 7. add_cpa (60 bài: 35 cộng trong phạm vi 10 + 25 cộng trong phạm vi 11–20)
+        const add10 = [
+          [1,1],[1,2],[2,1],[2,2],[2,3],[3,2],[1,4],[4,1],[3,3],[2,4],
+          [4,2],[5,1],[1,5],[3,4],[4,3],[5,2],[2,5],[6,1],[4,4],[5,3],
+          [3,5],[6,2],[2,6],[7,1],[5,4],[4,5],[6,3],[3,6],[7,2],[8,1],
+          [5,5],[6,4],[7,3],[8,2],[9,1]
+        ];
+        add10.forEach(([a, b], i) => {
+          const pr = props[i % props.length];
+          const sum = a + b;
+          push('add_cpa', 10,
+            `Phép cộng trực quan: ${a} + ${b} = ?`,
+            `Có ${a} ${pr.n}, thêm ${b} ${pr.n} nữa. Hỏi có tất cả bao nhiêu ${pr.n}?`,
+            { type: 'add', a, b, emoji: pr.e },
+            sum, this._numOpts(sum, 10, i + 3),
+            `Con chạm đếm tất cả các ${pr.n} ở cả hai nhóm để tìm tổng nhé!`
+          );
+        });
+        const add20 = [
+          [10,1],[10,2],[10,3],[10,4],[10,5],[10,6],[10,7],[10,8],[10,9],[10,10],
+          [9,2],[8,3],[7,4],[6,5],[9,3],[8,4],[7,5],[9,4],[8,5],[7,6],
+          [9,5],[8,6],[9,6],[8,7],[9,8]
+        ];
+        add20.forEach(([a, b], i) => {
+          const pr = props[(i + 4) % props.length];
+          const sum = a + b;
+          push('add_cpa', 20,
+            `Tính phép cộng mở rộng: ${a} + ${b} = ?`,
+            `${a} cộng thêm ${b} bằng mấy con ơi?`,
+            { type: 'add', a, b, emoji: pr.e },
+            sum, this._numOpts(sum, 20, i + 5),
+            a === 10 ? `10 thêm ${b} là mười ${b === 10 ? '→ hai mươi' : b}!` : `Giữ ${a} trong đầu rồi đếm thêm ${b} ngón tay nhé!`
+          );
+        });
+
+        // 8. sub_cpa (60 bài: 35 trừ trong phạm vi 10 + 25 trừ trong phạm vi 11–20)
+        const sub10 = [
+          [2,1],[3,1],[3,2],[4,1],[4,2],[4,3],[5,1],[5,2],[5,3],[5,4],
+          [6,1],[6,2],[6,3],[6,4],[6,5],[7,1],[7,2],[7,3],[7,4],[7,5],
+          [8,1],[8,2],[8,3],[8,4],[8,5],[8,6],[9,2],[9,3],[9,4],[9,5],
+          [10,2],[10,3],[10,4],[10,5],[10,6]
+        ];
+        sub10.forEach(([a, b], i) => {
+          const pr = props[(i + 1) % props.length];
+          const diff = a - b;
+          push('sub_cpa', 10,
+            `Phép trừ trực quan: ${a} − ${b} = ?`,
+            `Ban đầu có ${a} ${pr.n}, bớt đi ${b} ${pr.n}. Còn lại mấy ${pr.n}?`,
+            { type: 'sub', a, b, emoji: pr.e },
+            diff, this._numOpts(diff, 10, i + 4),
+            `Con chạm đếm những ${pr.n} CHƯA bị gạch chéo để biết số còn lại nhé!`
+          );
+        });
+        const sub20 = [
+          [11,1],[12,2],[13,3],[14,4],[15,5],[16,6],[17,7],[18,8],[19,9],[20,10],
+          [12,1],[13,2],[14,2],[15,3],[16,4],[17,3],[18,5],[19,4],[15,2],[16,3],
+          [11,3],[12,4],[13,5],[14,6],[15,7]
+        ];
+        sub20.forEach(([a, b], i) => {
+          const pr = props[(i + 5) % props.length];
+          const diff = a - b;
+          push('sub_cpa', 20,
+            `Tính phép trừ mở rộng: ${a} − ${b} = ?`,
+            `${a} trừ đi ${b} còn lại bao nhiêu?`,
+            { type: 'sub', a, b, emoji: pr.e },
+            diff, this._numOpts(diff, 20, i + 6),
+            `Đếm lùi ${b} bước từ số ${a}, hoặc đếm các hình còn lại chưa gạch nhé!`
+          );
+        });
+
+        // 9. find_unknown (50 bài: 20 a + ? = c, 10 ? + b = c, 15 a - ? = c, 5 ? - b = c)
+        const unkAddR = [
+          [2,5],[3,6],[4,7],[1,6],[5,8],[3,8],[4,9],[6,10],[5,10],[2,9],
+          [3,10],[7,10],[4,8],[2,7],[1,5],[10,13],[10,15],[10,18],[8,12],[9,14]
+        ];
+        unkAddR.forEach(([a, c], i) => {
+          const ans = c - a;
+          push('find_unknown', c <= 10 ? 10 : 20,
+            `Tìm số thích hợp điền vào ô trống: ${a} + [ ? ] = ${c}`,
+            `${a} cộng thêm mấy thì bằng ${c} con nhỉ?`,
+            { type: 'eq', expr: `${a} + [ ? ] = ${c}` },
+            ans, this._numOpts(ans, c <= 10 ? 10 : 20, i + 2),
+            `Đếm tiếp từ ${a} lên đến ${c} xem cần bao nhiêu bước nhé!`
+          );
+        });
+        const unkAddL = [[3,7],[2,6],[4,9],[5,9],[3,10],[4,10],[6,9],[2,8],[5,12],[4,14]];
+        unkAddL.forEach(([b, c], i) => {
+          const ans = c - b;
+          push('find_unknown', c <= 10 ? 10 : 20,
+            `Tìm số ở ô trống: [ ? ] + ${b} = ${c}`,
+            `Mấy cộng với ${b} thì bằng ${c} con ơi?`,
+            { type: 'eq', expr: `[ ? ] + ${b} = ${c}` },
+            ans, this._numOpts(ans, c <= 10 ? 10 : 20, i + 5),
+            `Lấy tổng ${c} bớt đi ${b} là ra số cần tìm!`
+          );
+        });
+        const unkSubR = [
+          [5,2],[6,3],[7,4],[8,5],[9,6],[10,7],[8,3],[9,4],[10,5],[7,2],
+          [6,1],[10,2],[14,10],[16,10],[15,12]
+        ];
+        unkSubR.forEach(([a, c], i) => {
+          const ans = a - c;
+          push('find_unknown', a <= 10 ? 10 : 20,
+            `Tìm số bị bớt đi: ${a} − [ ? ] = ${c}`,
+            `${a} bớt đi mấy thì còn lại ${c} nhỉ?`,
+            { type: 'eq', expr: `${a} − [ ? ] = ${c}` },
+            ans, this._numOpts(ans, a <= 10 ? 10 : 20, i + 3),
+            `Đếm lùi từ ${a} về ${c} xem đã lùi mấy bước!`
+          );
+        });
+        const unkSubL = [[2,3],[3,4],[2,6],[4,5],[5,10]];
+        unkSubL.forEach(([b, c], i) => {
+          const ans = b + c;
+          push('find_unknown', ans <= 10 ? 10 : 20,
+            `Tìm số ban đầu: [ ? ] − ${b} = ${c}`,
+            `Số nào trừ đi ${b} thì còn lại ${c} con ơi?`,
+            { type: 'eq', expr: `[ ? ] − ${b} = ${c}` },
+            ans, this._numOpts(ans, ans <= 10 ? 10 : 20, i + 7),
+            `Gộp số còn lại ${c} với số đã bớt ${b} lại là ra số ban đầu!`
+          );
+        });
+
+        // 10. logic_life (50 bài: 15 lời văn + 10 hình học + 10 quy luật + 8 đồng hồ + 7 đo lường/đời sống)
+        const wordProblems = [
+          ['🍎🍎🍎 + 🍎🍎', 'Bé có 3 quả táo, mẹ cho thêm 2 quả táo. Hỏi bé có tất cả mấy quả táo?', 5, 10, 'Gộp 3 quả và 2 quả lại rồi đếm nhé!'],
+          ['🐤🐤🐤🐤🐤 → 🐤🐤 đi chơi', 'Trên sân có 5 chú gà con, 2 chú chạy đi tìm sâu. Còn lại mấy chú gà?', 3, 10, '5 chú gà bớt đi 2 chú còn lại mấy chú?'],
+          ['🎈🎈🎈🎈 + 🎈🎈🎈', 'Bibo có 4 quả bóng bay, bạn tặng thêm 3 quả. Bibo có tất cả mấy quả?', 7, 10, 'Đếm tiếp từ 4 thêm 3 quả nữa!'],
+          ['🐟🐟🐟🐟🐟🐟 → 🐟 đi', 'Trong hồ có 6 chú cá, vớt ra 1 chú cá. Trong hồ còn mấy chú cá?', 5, 10, '6 bớt đi 1 bằng mấy nào?'],
+          ['🌸🌸🌸🌸🌸 + 🌸🌸🌸🌸', 'Lan hái 5 bông hoa, Mai hái 4 bông hoa. Cả hai bạn hái được mấy bông?', 9, 10, 'Gộp 5 bông và 4 bông lại!'],
+          ['🍪🍪🍪🍪🍪🍪🍪🍪 → 🍪🍪🍪', 'Đĩa có 8 chiếc bánh quy, bé ăn 3 chiếc. Trên đĩa còn lại mấy chiếc?', 5, 10, '8 chiếc bớt 3 chiếc còn mấy?'],
+          ['🚗🚗🚗🚗🚗🚗 + 🚗🚗🚗🚗', 'Bãi xe có 6 ô tô, thêm 4 ô tô vào đỗ. Có tất cả mấy ô tô?', 10, 10, '6 cộng 4 vừa tròn 10 đó con!'],
+          ['🍓🍓🍓🍓🍓🍓🍓 → 🍓🍓🍓🍓', 'Rổ có 7 quả dâu tây, chia cho em 4 quả. Rổ còn lại mấy quả?', 3, 10, '7 trừ 4 còn mấy quả dâu?'],
+          ['🦋🦋 + 🦋🦋🦋🦋🦋🦋', 'Có 2 chú bướm trên hoa, 6 chú bướm bay tới. Có tất cả mấy chú bướm?', 8, 10, '2 cộng 6 bằng mấy?'],
+          ['✏️✏️✏️✏️✏️✏️✏️✏️✏️ → ✏️✏️', 'Hộp có 9 chiếc bút chì, bé lấy ra 2 chiếc. Trong hộp còn mấy chiếc?', 7, 10, '9 bớt đi 2 còn mấy chiếc?'],
+          ['🍬(10 viên) + 🍬🍬🍬', 'Một gói có 10 viên kẹo và thêm 3 viên ở ngoài. Có tất cả mấy viên kẹo?', 13, 20, '10 thêm 3 là mười ba!'],
+          ['📚(10 quyển) + 📚📚📚📚📚', 'Kệ trên có 10 quyển truyện, kệ dưới có 5 quyển. Tổng cộng có mấy quyển?', 15, 20, '10 cộng 5 bằng 15!'],
+          ['🍊(14 quả) → 🍊🍊🍊🍊', 'Giỏ có 14 quả cam, mẹ biếu bà 4 quả. Trong giỏ còn mấy quả cam?', 10, 20, '14 bớt đúng 4 quả lẻ còn tròn 10 quả!'],
+          ['⚽(12 quả) → ⚽⚽', 'Sân trường có 12 quả bóng, cất vào kho 2 quả. Còn lại mấy quả?', 10, 20, '12 trừ 2 còn 10!'],
+          ['🐣🐣🐣 + 🐣🐣🐣 + 🐣🐣', 'Có 3 chú vịt vàng, 3 chú vịt trắng và 2 chú vịt nâu. Có tất cả mấy chú vịt?', 8, 10, 'Gộp 3 + 3 = 6, rồi thêm 2 nữa!']
+        ];
+        wordProblems.forEach(([vis, q, ans, sc, h], i) => {
+          push('logic_life', sc, q, q, { type: 'textvis', text: vis }, ans, this._numOpts(ans, sc, i + 2), h);
+        });
+
+        const shapeQs = [
+          ['⭕', 'Hình nào tròn xoe, lăn được và không có góc nhọn?', 'Hình tròn', ['Hình tròn','Hình vuông','Hình tam giác','Hình chữ nhật'], 'Hình tròn giống mặt trời và bánh xe!'],
+          ['🟦', 'Hình nào có 4 cạnh BẰNG NHAU và 4 góc vuông?', 'Hình vuông', ['Hình vuông','Hình tròn','Hình tam giác','Hình bầu dục'], 'Hình vuông có 4 cạnh đều bằng nhau!'],
+          ['🔺', 'Hình nào có đúng 3 cạnh và 3 góc nhọn?', 'Hình tam giác', ['Hình tam giác','Hình vuông','Hình tròn','Hình chữ nhật'], 'Tam có nghĩa là ba — 3 cạnh là hình tam giác!'],
+          ['▬', 'Hình nào có 2 cạnh dài bằng nhau và 2 cạnh ngắn bằng nhau?', 'Hình chữ nhật', ['Hình chữ nhật','Hình tròn','Hình tam giác','Hình thoi'], 'Quyển vở và cánh cửa có dạng hình chữ nhật!'],
+          ['⚽', 'Quả bóng đá có dạng khối hình 3D nào?', 'Khối cầu', ['Khối cầu','Khối lập phương','Khối trụ','Khối nón'], 'Khối cầu tròn đều mọi hướng nên lăn đi rất dễ!'],
+          ['🎲', 'Viên xúc xắc có 6 mặt hình vuông là khối gì?', 'Khối lập phương', ['Khối lập phương','Khối cầu','Khối trụ','Hình tròn'], 'Viên xúc xắc và khối rubik là khối lập phương!'],
+          ['🥫', 'Lon sữa và chiếc cốc tròn có dạng khối gì?', 'Khối trụ', ['Khối trụ','Khối cầu','Khối lập phương','Hình tam giác'], 'Khối trụ có 2 đáy hình tròn phẳng và thân cong!'],
+          ['🍦', 'Chiếc mũ sinh nhật và ốc quế kem có dạng khối gì?', 'Khối nón', ['Khối nón','Khối cầu','Khối vuông','Khối trụ'], 'Khối nón có đỉnh nhọn và đáy hình tròn!'],
+          ['⭐', 'Hình ngôi sao quen thuộc trên lá cờ có mấy cánh nhọn?', '5 cánh', ['5 cánh','3 cánh','4 cánh','6 cánh'], 'Con đếm từng cánh nhọn của ngôi sao vàng nhé!'],
+          ['🔶', 'Hình có 4 cạnh bằng nhau đặt nghiêng giống cánh diều là hình gì?', 'Hình thoi', ['Hình thoi','Hình tròn','Hình tam giác','Khối cầu'], 'Hình thoi giống hình viên kim cương hoặc cánh diều!']
+        ];
+        shapeQs.forEach(([vis, q, ans, opts, h]) => {
+          push('logic_life', 10, q, q, { type: 'textvis', text: vis }, ans, opts, h);
+        });
+
+        const patQs = [
+          ['🍎 ⭐ 🍎 ⭐ 🍎 ❓', 'Hình nào đứng tiếp theo trong dãy quy luật AB?', '⭐', ['⭐','🍎','🌸','🐟'], 'Quy luật lặp lại: Táo - Sao - Táo - Sao!'],
+          ['🔴 🔵 🔵 🔴 🔵 ❓', 'Tìm hình tiếp theo theo quy luật ABB:', '🔵', ['🔵','🔴','🟢','🟡'], 'Mỗi cụm gồm 1 Đỏ rồi đến 2 Xanh!'],
+          ['🐶 🐱 🐰 🐶 🐱 ❓', 'Chú vật nào xuất hiện tiếp theo (quy luật ABC)?', '🐰', ['🐰','🐶','🐱','🐻'], 'Lặp lại theo thứ tự: Chó - Mèo - Thỏ!'],
+          ['🌸 🌸 🍃 🌸 🌸 ❓', 'Hoàn thành dãy quy luật AAB:', '🍃', ['🍃','🌸','🍎','⭐'], 'Cứ 2 bông hoa lại đến 1 chiếc lá!'],
+          ['🔺 🟦 ⭕ 🔺 🟦 ❓', 'Hình nào điền vào dấu hỏi chấm?', '⭕', ['⭕','🔺','🟦','⭐'], 'Thứ tự: Tam giác - Vuông - Tròn!'],
+          ['🚗 🚌 🚗 🚌 🚗 ❓', 'Chiếc xe nào chạy tiếp theo?', '🚌', ['🚌','🚗','🚲','✈️'], 'Xen kẽ Xe con rồi đến Xe buýt!'],
+          ['🌙 ☀️ ☀️ 🌙 ☀️ ❓', 'Điền biểu tượng tiếp theo cho đúng quy luật:', '☀️', ['☀️','🌙','⭐','☁️'], '1 Mặt trăng rồi đến 2 Mặt trời!'],
+          ['🍓 🍌 🍇 🍓 🍌 ❓', 'Loại quả nào đứng tiếp theo?', '🍇', ['🍇','🍓','🍌','🍉'], 'Lặp lại bộ ba: Dâu - Chuối - Nho!'],
+          ['1️⃣ 2️⃣ 1️⃣ 2️⃣ 1️⃣ ❓', 'Số nào tiếp theo trong dãy lặp lại?', '2️⃣', ['2️⃣','1️⃣','3️⃣','4️⃣'], 'Xen kẽ số 1 rồi đến số 2!'],
+          ['🟢 🟢 🟡 🟢 🟢 ❓', 'Màu nào điền tiếp theo cho đúng?', '🟡', ['🟡','🟢','🔴','🔵'], 'Cứ 2 chấm xanh lá lại đến 1 chấm vàng!']
+        ];
+        patQs.forEach(([vis, q, ans, opts, h]) => {
+          push('logic_life', 10, q, q, { type: 'textvis', text: vis }, ans, opts, h);
+        });
+
+        const clockHours = [1, 2, 3, 4, 6, 7, 8, 9];
+        clockHours.forEach((hr, i) => {
+          const opts = [hr, (hr % 12) + 1, ((hr + 2) % 12) + 1, ((hr + 5) % 12) + 1].map(h => h + ' giờ');
+          push('logic_life', 10,
+            'Đồng hồ đang chỉ mấy giờ đúng?',
+            'Con nhìn kim ngắn màu đỏ chỉ số mấy và kim dài chỉ số 12 nhé! Đồng hồ chỉ mấy giờ?',
+            { type: 'clock', hour: hr },
+            hr + ' giờ', opts,
+            'Khi kim dài xanh chỉ số 12, kim ngắn đỏ chỉ số nào thì là bấy nhiêu giờ đúng!'
+          );
+        });
+
+        const lifeQs = [
+          ['🐘 vs 🐭', 'Con vật nào NẶNG HƠN?', 'Con voi', ['Con voi','Con chuột','Bằng nhau','Không biết'], 'Con voi to lớn nên nặng hơn con chuột rất nhiều!'],
+          ['🦒 vs 🐰', 'Con vật nào CAO HƠN?', 'Hươu cao cổ', ['Hươu cao cổ','Con thỏ','Bằng nhau','Con kiến'], 'Hươu cao cổ có chiếc cổ vươn rất cao!'],
+          ['📏 Bút đỏ: 8 ô · Bút xanh: 5 ô', 'Chiếc bút nào DÀI HƠN?', 'Bút đỏ', ['Bút đỏ','Bút xanh','Dài bằng nhau','Bút vàng'], '8 ô nhiều hơn 5 ô nên bút đỏ dài hơn!'],
+          ['🪶 vs 🪨', 'Vật nào NHẸ HƠN khi đặt lên cân?', 'Chiếc lông vũ', ['Chiếc lông vũ','Hòn đá','Nặng bằng nhau','Quả dưa hấu'], 'Lông vũ bay được trong gió vì rất nhẹ!'],
+          ['☀️ Buổi sáng → 🌞 Buổi trưa → ❓', 'Sau buổi trưa là buổi nào trong ngày?', 'Buổi chiều', ['Buổi chiều','Buổi sáng','Nửa đêm','Hôm qua'], 'Thứ tự trong ngày: Sáng → Trưa → Chiều → Tối!'],
+          ['🐱 ngồi TRÊN bàn · 🐶 nằm DƯỚI bàn', 'Bạn chó nằm ở vị trí nào so với cái bàn?', 'Ở dưới bàn', ['Ở dưới bàn','Ở trên bàn','Trong tủ','Trên mái nhà'], 'Đọc kỹ câu gợi ý: Bạn chó nằm dưới bàn!'],
+          ['✋ Tay phải cầm bút · 🤚 Tay trái giữ vở', 'Mỗi bàn tay của bé có mấy ngón tay?', '5 ngón', ['5 ngón','4 ngón','6 ngón','10 ngón'], 'Con xòe 1 bàn tay ra đếm thử xem nhé: 1, 2, 3, 4, 5!']
+        ];
+        lifeQs.forEach(([vis, q, ans, opts, h]) => {
+          push('logic_life', 10, q, q, { type: 'textvis', text: vis }, ans, opts, h);
+        });
+
+        this._bank = items;
+        return items;
+      },
+
+      getDoneList() {
+        const p = Store.current();
+        if (!Array.isArray(p.math500Done)) p.math500Done = [];
+        return p.math500Done;
+      },
+
+      getFiltered() {
+        const bank = this.ensureBank();
+        const done = new Set(this.getDoneList());
+        return bank.filter(x => {
+          if (this.catFilter !== 'all' && x.cat !== this.catFilter) return false;
+          if (this.scopeFilter === 's10' && x.scope !== 10) return false;
+          if (this.scopeFilter === 's20' && x.scope !== 20) return false;
+          if (this.scopeFilter === 'todo' && done.has(x.id)) return false;
+          return true;
+        });
+      },
+
+      prepareItem(list) {
+        if (!list.length) return null;
+        if (this.idx >= list.length) this.idx = 0;
+        const item = list[this.idx];
+        if (this._lastPrepId !== item.id) {
+          this._lastPrepId = item.id;
+          this.picked = null;
+          this.solved = false;
+          this.feedback = '';
+          this.showHint = false;
+          this.countedSet = [];
+          const opts = item.opts.slice();
+          if (item.cat !== 'compare_num') {
+            for (let i = opts.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [opts[i], opts[j]] = [opts[j], opts[i]];
+            }
+          }
+          this.currentOpts = opts;
+        }
+        return item;
+      },
+
+      tapCount(objIdx) {
+        if (this.countedSet.includes(objIdx)) return;
+        this.countedSet.push(objIdx);
+        AudioFX.tap();
+        const n = this.countedSet.length;
+        VoiceAI.speak(String(n), 1.0, 'teach');
+        App.render();
+      },
+
+      renderVisual(item) {
+        const s = item.renderSpec;
+        if (!s) return '';
+        if (s.type === 'tenframe') {
+          return this._tenFrameHTML(s.count, s.emoji, true) +
+            (this.countedSet.length ? `<div style="margin-top:8px;font-size:14px;font-weight:900;color:#15803D;">Đang đếm: ${this.countedSet.length}</div>` : '');
+        }
+        if (s.type === 'group') {
+          return this._emojiGroupHTML(s.count, s.emoji, 0, 0) +
+            (this.countedSet.length ? `<div style="margin-top:8px;font-size:14px;font-weight:900;color:#15803D;">Đang đếm: ${this.countedSet.length}</div>` : '');
+        }
+        if (s.type === 'boxes') {
+          return `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 0;">
+            ${s.cells.map(c => {
+              const isQ = c === '?';
+              return `<div style="min-width:58px;height:58px;border-radius:16px;border:3px solid ${isQ ? '#0EA5E9' : '#CBD5E1'};background:${isQ ? '#E0F2FE' : '#F8FAFC'};font-size:28px;font-weight:900;color:${isQ ? '#0284C7' : '#173B56'};display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 ${isQ ? '#7DD3FC' : '#E2E8F0'};">${c}</div>`;
+            }).join('')}
+          </div>`;
+        }
+        if (s.type === 'compare') {
+          return `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:6px 0;">
+            <div style="min-width:130px;padding:12px;border-radius:20px;background:#F0F9FF;border:2.5px solid #7DD3FC;">
+              <div style="font-size:34px;font-weight:900;color:#0369A1;">${s.a}</div>
+              ${s.showVisual ? `<div style="font-size:20px;margin-top:4px;line-height:1.3;">${s.a === 0 ? '<span style="font-size:12px;color:#64748B;">(trống)</span>' : s.emoji.repeat(s.a)}</div>` : ''}
+            </div>
+            <div style="width:54px;height:54px;border-radius:16px;border:3px dashed #F59E0B;background:#FFFBEB;font-size:28px;font-weight:900;color:#B45309;display:flex;align-items:center;justify-content:center;">?</div>
+            <div style="min-width:130px;padding:12px;border-radius:20px;background:#FFF1F2;border:2.5px solid #FDA4AF;">
+              <div style="font-size:34px;font-weight:900;color:#BE123C;">${s.b}</div>
+              ${s.showVisual ? `<div style="font-size:20px;margin-top:4px;line-height:1.3;">${s.b === 0 ? '<span style="font-size:12px;color:#64748B;">(trống)</span>' : s.emoji.repeat(s.b)}</div>` : ''}
+            </div>
+          </div>`;
+        }
+        if (s.type === 'bond') {
+          return `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0;">
+            <div style="width:68px;height:68px;border-radius:99px;border:4px solid ${s.total === '?' ? '#F59E0B' : '#0EA5E9'};background:${s.total === '?' ? '#FEF3C7' : '#E0F2FE'};font-size:30px;font-weight:900;color:#173B56;display:flex;align-items:center;justify-content:center;">${s.total}</div>
+            <div style="font-size:20px;font-weight:900;color:#94A3B8;line-height:1;">↙ &nbsp;&nbsp;&nbsp;&nbsp; ↘</div>
+            <div style="display:flex;gap:34px;">
+              <div style="width:62px;height:62px;border-radius:99px;border:3.5px solid #34D399;background:#ECFDF5;font-size:26px;font-weight:900;color:#047857;display:flex;align-items:center;justify-content:center;">${s.left}</div>
+              <div style="width:62px;height:62px;border-radius:99px;border:3.5px solid ${s.right === '?' ? '#F59E0B' : '#FB7185'};background:${s.right === '?' ? '#FEF3C7' : '#FFF1F2'};font-size:26px;font-weight:900;color:${s.right === '?' ? '#B45309' : '#BE123C'};display:flex;align-items:center;justify-content:center;">${s.right}</div>
+            </div>
+          </div>`;
+        }
+        if (s.type === 'add') {
+          return `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;">
+            <div style="padding:10px 14px;border-radius:18px;background:#F0F9FF;border:2px solid #7DD3FC;">
+              <div style="font-size:13px;font-weight:900;color:#0369A1;margin-bottom:4px;">Nhóm ${s.a}</div>
+              ${this._emojiGroupHTML(s.a, s.emoji, 0, 0)}
+            </div>
+            <div style="font-size:32px;font-weight:900;color:#16A34A;">+</div>
+            <div style="padding:10px 14px;border-radius:18px;background:#F0FDF4;border:2px solid #86EFAC;">
+              <div style="font-size:13px;font-weight:900;color:#15803D;margin-bottom:4px;">Thêm ${s.b}</div>
+              ${this._emojiGroupHTML(s.b, s.emoji, 100, 0)}
+            </div>
+          </div>
+          ${this.countedSet.length ? `<div style="margin-top:8px;font-size:14px;font-weight:900;color:#15803D;">Đang đếm tổng: ${this.countedSet.length}</div>` : ''}`;
+        }
+        if (s.type === 'sub') {
+          return `<div style="padding:12px;border-radius:18px;background:#FFF7ED;border:2px solid #FDBA74;">
+            <div style="font-size:13px;font-weight:900;color:#9A3412;margin-bottom:6px;">Ban đầu ${s.a} · Bớt đi ${s.b} (có dấu ✕ đỏ)</div>
+            ${this._emojiGroupHTML(s.a, s.emoji, 0, s.b)}
+          </div>
+          ${this.countedSet.length ? `<div style="margin-top:8px;font-size:14px;font-weight:900;color:#15803D;">Đếm số còn lại: ${this.countedSet.length}</div>` : ''}`;
+        }
+        if (s.type === 'eq') {
+          return `<div style="display:inline-block;padding:14px 28px;border-radius:20px;background:#EEF2FF;border:3px solid #A5B4FC;font-size:34px;font-weight:900;color:#312E81;letter-spacing:1px;">${s.expr}</div>`;
+        }
+        if (s.type === 'clock') {
+          return `<div style="margin:4px 0;">${this._clockSVG(s.hour)}</div>`;
+        }
+        if (s.type === 'badge') {
+          return `<div style="display:inline-block;padding:8px 18px;border-radius:99px;background:${s.color};border:2.5px solid ${s.border};color:${s.text};font-size:16px;font-weight:900;">${s.title}</div>`;
+        }
+        if (s.type === 'textvis') {
+          return `<div style="display:inline-block;padding:12px 22px;border-radius:20px;background:#F8FAFC;border:2.5px solid #CBD5E1;font-size:30px;font-weight:900;color:#173B56;">${s.text}</div>`;
+        }
+        return '';
+      },
+
+      answer(optIdx) {
+        const list = this.getFiltered();
+        const item = this.prepareItem(list);
+        if (!item || this.solved) return;
+        const val = this.currentOpts[optIdx];
+        this.picked = optIdx;
+        if (val === item.ans) {
+          this.solved = true;
+          AudioFX.chimeSuccess();
+          const done = this.getDoneList();
+          const isNew = !done.includes(item.id);
+          if (isNew) {
+            done.push(item.id);
+            Store.save();
+            if (done.length % 2 === 0) {
+              Store.addStars(1, 'math500-mile-' + done.length);
+              notifyToast(`🌟 Tuyệt vời! Con đã hoàn thành ${done.length} bài Đảo Toán (+1 ⭐)!`);
+            }
+          }
+          this.feedback = `🎉 Chính xác! Đáp án đúng là ${item.ans}!`;
+          MATH_SPEECH.speak(`Giỏi quá! Đáp án đúng là ${item.ans}!`);
+        } else {
+          AudioFX.gentleRetry();
+          this.feedback = `💡 Chưa đúng rồi con ơi! ${item.hint}`;
+          MATH_SPEECH.speak('Chưa đúng rồi, con đếm hoặc suy nghĩ lại một chút nhé!');
+        }
+        App.render();
+      },
+
+      goStep(delta) {
+        const list = this.getFiltered();
+        if (!list.length) return;
+        this.idx = (this.idx + delta + list.length) % list.length;
+        this._lastPrepId = null;
+        AudioFX.tap();
+        App.render();
+      },
+
+      randomItem() {
+        const list = this.getFiltered();
+        if (!list.length) return;
+        this.idx = Math.floor(Math.random() * list.length);
+        this._lastPrepId = null;
+        AudioFX.tap();
+        App.render();
+      },
+
+      render() {
+        const bank = this.ensureBank();
+        const done = this.getDoneList();
+        const list = this.getFiltered();
+        const item = this.prepareItem(list);
+        return `
+          <div style="max-width:880px;margin:0 auto;">
+            <div class="arcade-hud">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="arcade-stat-pill" style="background:#E0F2FE;border-color:#7DD3FC;color:#0369A1;">📚 Kho ${bank.length} Bài Luyện Toán CPA</span>
+                <span class="arcade-stat-pill" style="background:#DCFCE7;border-color:#86EFAC;color:#166534;">✅ Đã hoàn thành: ${done.length}/${bank.length}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button class="btn-clay btn-clay-sm ${this.scopeFilter === 'all' ? 'btn-clay-blue' : ''}" onclick="MATH_BANK_500.scopeFilter='all';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">Tất cả</button>
+                <button class="btn-clay btn-clay-sm ${this.scopeFilter === 's10' ? 'btn-clay-blue' : ''}" onclick="MATH_BANK_500.scopeFilter='s10';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">Phạm vi 10</button>
+                <button class="btn-clay btn-clay-sm ${this.scopeFilter === 's20' ? 'btn-clay-blue' : ''}" onclick="MATH_BANK_500.scopeFilter='s20';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">Phạm vi 20</button>
+                <button class="btn-clay btn-clay-sm ${this.scopeFilter === 'todo' ? 'btn-clay-blue' : ''}" onclick="MATH_BANK_500.scopeFilter='todo';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">Chưa làm</button>
+                <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_BANK_500.randomItem()">🎲 Bài ngẫu nhiên</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              ${this.CATS.map(c => {
+                const cnt = c.id === 'all' ? bank.length : bank.filter(x => x.cat === c.id).length;
+                return `<button class="btn-clay btn-clay-sm ${this.catFilter === c.id ? 'btn-clay-blue' : ''}" style="font-size:12px;padding:5px 10px;"
+                  onclick="MATH_BANK_500.catFilter='${c.id}';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">
+                  ${c.id === 'all' ? `Tất cả (${cnt})` : `${c.label} (${cnt})`}
+                </button>`;
+              }).join('')}
+            </div>
+
+            ${!item ? `
+              <div style="text-align:center;padding:30px;background:#F0FDF4;border-radius:24px;border:3px solid #86EFAC;font-weight:900;">
+                🎉 Tuyệt vời! Con đã hoàn thành hết tất cả bài toán trong bộ lọc này!
+              </div>
+            ` : `
+              <div style="background:#FFFFFF;border:3.5px solid #BAE6FD;border-radius:26px;padding:20px;box-shadow:0 8px 0 #CFEAF8;">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="node-ribbon" style="background:#E0F2FE;color:#0369A1;">Bài ${this.idx + 1} / ${list.length} · Mã ${item.id.toUpperCase()} · Phạm vi ${item.scope}</span>
+                  <div class="flex gap-2">
+                    <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="MATH_SPEECH.speak(${JSON.stringify(item.speak).replace(/"/g, '&quot;')})">🔊 Nghe Cô Linh đọc</button>
+                    <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_BANK_500.showHint=!MATH_BANK_500.showHint;App.render();">💡 Gợi ý CPA</button>
+                  </div>
+                </div>
+
+                <div style="text-align:center;margin:10px 0 16px;">
+                  <div style="font-size:20px;font-weight:900;color:#173B56;line-height:1.4;margin-bottom:12px;">${item.q}</div>
+                  ${this.renderVisual(item)}
+                </div>
+
+                ${this.showHint ? `<div style="background:#FFFBEB;border:2px solid #FDE68A;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:800;color:#92400E;">💡 Gợi ý Cô Linh: ${item.hint}</div>` : ''}
+                ${this.feedback ? `<div style="background:${this.solved ? '#ECFDF5' : '#FEF2F2'};border:2px solid ${this.solved ? '#86EFAC' : '#FECACA'};border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:900;color:${this.solved ? '#15803D' : '#B91C1C'};">${this.feedback}</div>` : ''}
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;">
+                  ${this.currentOpts.map((opt, oi) => {
+                    const isRight = opt === item.ans;
+                    const cls = this.picked === oi ? (isRight ? 'btn-clay-green' : 'btn-clay-pink') : (this.solved && isRight ? 'btn-clay-green' : '');
+                    return `<button class="btn-clay ${cls}" style="min-height:66px;font-size:${opt.length <= 3 ? 30 : 18}px;" onclick="MATH_BANK_500.answer(${oi})">${opt}</button>`;
+                  }).join('')}
+                </div>
+
+                <div class="flex flex-wrap justify-between items-center gap-3 mt-5">
+                  <button class="btn-clay btn-clay-sm" onclick="MATH_BANK_500.goStep(-1)">← Bài trước</button>
+                  <button class="btn-clay btn-clay-green" onclick="MATH_BANK_500.goStep(1)">Bài tiếp theo →</button>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+    };
+
+    /* =========================================================================
        MATH_APP — GIAO DIỆN 10 KHU VỰC ĐẢO TOÁN THÔNG MINH V6.4
        Phần 1/2: Shell 3 vùng nhất quán + Hub + Khu 1 đến Khu 5
     ========================================================================= */
     const MATH_APP = {
-      mode: 'explore', // explore | guided
+      mode: 'explore', // explore | guided | bank500
       zone: 'hub',
 
       /* 1. Vương quốc số */
@@ -6473,6 +8019,12 @@
           else MATH_GUIDED.startForZone(this.zone);
           return;
         }
+        if (newMode === 'bank500') {
+          MATH_BANK_500.ensureBank();
+          MATH_SPEECH.setCaption('Kho 550 bài luyện tập Toán CPA theo 10 chủ đề! Con chọn chủ đề yêu thích hoặc bấm Bài ngẫu nhiên nhé!');
+          App.render();
+          return;
+        }
         if (this.zone === 'numbers') {
           App.render();
           setTimeout(() => MATH_WRITING.mount(String(this.numSelected), 'math-num-write', this.numWriteMode), 50);
@@ -6488,18 +8040,20 @@
         const rec = MATH_ADAPTIVE.recommendNext(p);
         const zInfo = this.zone === 'hub' ? null : MATH_CURRICULUM.getZone(this.zone);
         const labels = MATH_CURRICULUM.STATUS_LABELS;
+        const m500Done = Array.isArray(p.math500Done) ? p.math500Done.length : 0;
 
         return `
           <section class="story-panel math-shell" style="background:linear-gradient(180deg,#EAF8FF 0%,#FFFDF9 100%);">
             <!-- VÙNG 1: ĐIỀU HƯỚNG NHẤT QUÁN -->
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div class="flex items-center gap-2 flex-wrap">
-                <button class="btn-clay btn-clay-sm" style="min-height:48px;" onclick="${this.zone === 'hub' ? "MATH_SPEECH.stop();MATH_STORE.pauseSession();App.go('home')" : "MATH_APP.openZone('hub')"}">${this.zone === 'hub' ? '← Trang chủ' : '← 10 Khu Đảo Toán'}</button>
-                <h2 style="font-size:23px;font-weight:900;margin:0;">${this.zone === 'hub' ? 'Đảo Toán Thông Minh' : zInfo.title}</h2>
+                <button class="btn-clay btn-clay-sm" style="min-height:48px;" onclick="${this.mode === 'bank500' ? "MATH_APP.switchMode('explore')" : (this.zone === 'hub' ? "MATH_SPEECH.stop();MATH_STORE.pauseSession();App.go('home')" : "MATH_APP.openZone('hub')")}">${this.mode === 'bank500' ? '← 10 Khu Đảo Toán' : (this.zone === 'hub' ? '← Trang chủ' : '← 10 Khu Đảo Toán')}</button>
+                <h2 style="font-size:23px;font-weight:900;margin:0;">${this.mode === 'bank500' ? 'Kho 550+ Bài Luyện Toán CPA' : (this.zone === 'hub' ? 'Đảo Toán Thông Minh' : zInfo.title)}</h2>
               </div>
               <div class="vn-mode-switch">
                 <button class="vn-mode-btn ${this.mode === 'explore' ? 'active' : ''}" onclick="MATH_APP.switchMode('explore')">Khám phá tự do</button>
                 <button class="vn-mode-btn ${this.mode === 'guided' ? 'active' : ''}" onclick="MATH_APP.switchMode('guided')">Học cùng Cô Linh</button>
+                <button class="vn-mode-btn ${this.mode === 'bank500' ? 'active' : ''}" onclick="MATH_APP.switchMode('bank500')">📚 Kho 550+ bài tập</button>
               </div>
             </div>
 
@@ -6514,7 +8068,7 @@
             </div>
 
             <!-- VÙNG 2: VÙNG HỌC CHÍNH -->
-            ${this.mode === 'guided' ? MATH_GUIDED.render() : this.zone === 'hub' ? `
+            ${this.mode === 'bank500' ? MATH_BANK_500.render() : this.mode === 'guided' ? MATH_GUIDED.render() : this.zone === 'hub' ? `
               <!-- 3 LOẠI TIẾN ĐỘ TÁCH BIỆT RÕ RÀNG (PHẦN 21.1) -->
               <div class="math-progress-bar-row">
                 <div class="math-prog-card">
@@ -6531,14 +8085,24 @@
                 </div>
               </div>
 
-              <!-- ĐỀ XUẤT HỌC THÍCH ỨNG CÙNG CÔ LINH -->
-              <div style="background:linear-gradient(135deg,#E6FAEE 0%,#FFFDF8 100%);border:3px solid #8CE0B0;border-radius:24px;padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-                <div>
-                  <span class="node-ribbon" style="background:#CFF7DE;color:#146C38;">Gợi ý phù hợp cho ${p.name}</span>
-                  <div style="font-size:18px;font-weight:900;margin-top:4px;">${rec.skill.name}</div>
-                  <div style="font-size:13px;font-weight:700;color:var(--ink-soft);">${rec.zone.title} • ${rec.reason}</div>
+              <!-- ĐỀ XUẤT HỌC THÍCH ỨNG + KHO 550+ BÀI LUYỆN -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-4">
+                <div style="background:linear-gradient(135deg,#E6FAEE 0%,#FFFDF8 100%);border:3px solid #8CE0B0;border-radius:24px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                  <div>
+                    <span class="node-ribbon" style="background:#CFF7DE;color:#146C38;">Gợi ý phù hợp cho ${p.name}</span>
+                    <div style="font-size:17px;font-weight:900;margin-top:4px;">${rec.skill.name}</div>
+                    <div style="font-size:13px;font-weight:700;color:var(--ink-soft);">${rec.zone.title} • ${rec.reason}</div>
+                  </div>
+                  <button class="btn-clay btn-clay-green" onclick="MATH_GUIDED.startForSkill('${rec.skill.id}')">▶ Học cùng Cô Linh</button>
                 </div>
-                <button class="btn-clay btn-clay-green" onclick="MATH_GUIDED.startForSkill('${rec.skill.id}')">▶ Học cùng Cô Linh ngay</button>
+                <div style="background:linear-gradient(135deg,#E0F2FE 0%,#FFFDF8 100%);border:3px solid #7DD3FC;border-radius:24px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                  <div>
+                    <span class="node-ribbon" style="background:#BAE6FD;color:#0369A1;">Mới • 10 chủ đề CPA</span>
+                    <div style="font-size:17px;font-weight:900;margin-top:4px;">📚 Kho 550+ Bài Luyện Tập Toán</div>
+                    <div style="font-size:13px;font-weight:700;color:var(--ink-soft);">Đếm, Dãy số, So sánh, Tách gộp, Cộng/Trừ, Hình, Giờ (${m500Done}/550)</div>
+                  </div>
+                  <button class="btn-clay btn-clay-blue" onclick="MATH_APP.switchMode('bank500')">🚀 Luyện ngay</button>
+                </div>
               </div>
 
               <!-- 10 KHU VỰC KIẾN THỨC VỚI BIỂU TƯỢNG ĐÚNG CHỦ ĐỀ -->
