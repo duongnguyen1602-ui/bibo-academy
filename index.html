@@ -3840,17 +3840,17 @@
     ];
 
     const VN_CLUSTERS = [
-      { id: 'cl-ch', sym: 'ch', parts: 'c + h', rule: 'Ghép chữ c và chữ h đọc là chờ.', word: 'chì', prop: 'pencil' },
-      { id: 'cl-gh', sym: 'gh', parts: 'g + h', rule: 'gh chỉ đứng trước e, ê, i (ghế, ghi).', word: 'ghế', prop: 'chair' },
-      { id: 'cl-gi', sym: 'gi', parts: 'g + i', rule: 'Ghép chữ g và chữ i đọc là gi.', word: 'gió', prop: 'cloud' },
-      { id: 'cl-kh', sym: 'kh', parts: 'k + h', rule: 'Ghép chữ k và chữ h đọc là khờ.', word: 'khăn', prop: 'towel' },
-      { id: 'cl-ng', sym: 'ng', parts: 'n + g', rule: 'ng đứng trước a, o, ô, ơ, u, ư (ngựa).', word: 'ngựa', prop: 'horse' },
-      { id: 'cl-ngh', sym: 'ngh', parts: 'n + g + h', rule: 'ngh chỉ đứng trước e, ê, i (nghe, nghệ).', word: 'nghe', prop: 'baby' },
-      { id: 'cl-nh', sym: 'nh', parts: 'n + h', rule: 'Ghép chữ n và chữ h đọc là nhờ.', word: 'nhà', prop: 'table' },
-      { id: 'cl-ph', sym: 'ph', parts: 'p + h', rule: 'Ghép chữ p và chữ h đọc là phờ.', word: 'phao', prop: 'swim' },
-      { id: 'cl-qu', sym: 'qu', parts: 'q + u', rule: 'Chữ q luôn đi cùng chữ u thành qu (quà, quả).', word: 'quà', prop: 'gift' },
-      { id: 'cl-th', sym: 'th', parts: 't + h', rule: 'Ghép chữ t và chữ h đọc là thờ.', word: 'thỏ', prop: 'cat' },
-      { id: 'cl-tr', sym: 'tr', parts: 't + r', rule: 'Ghép chữ t và chữ r đọc là trờ.', word: 'trăng', prop: 'moon' }
+      { id: 'cl-ch',  sym: 'ch',  parts: 'c + h',     soundLabel: 'chờ',         speak: 'chờ', rule: 'Ghép chữ c và chữ h đọc là chờ.',                          explainSpeak: 'Âm chờ. Ghép chữ cờ và chữ hờ đọc là chờ. Ví dụ: chì.',                                                    word: 'chì',   emoji: '✏️', prop: 'pencil' },
+      { id: 'cl-gh',  sym: 'gh',  parts: 'g + h',     soundLabel: 'gờ (gờ kép)', speak: 'gờ',  rule: 'gh (gờ kép) chỉ đứng trước e, ê, i (ghế, ghi).',           explainSpeak: 'Âm gờ kép, đọc là gờ. Gờ kép chỉ đứng trước chữ e, chữ ê, chữ i. Ví dụ: ghế, ghi.',                       word: 'ghế',   emoji: '🪑', prop: 'chair' },
+      { id: 'cl-gi',  sym: 'gi',  parts: 'g + i',     soundLabel: 'gi (di)',     speak: 'di',  rule: 'Ghép chữ g và chữ i đọc là gi (phát âm như di).',          explainSpeak: 'Âm di. Ghép chữ gờ và chữ i đọc là di. Ví dụ: gió.',                                                      word: 'gió',   emoji: '💨', prop: 'cloud' },
+      { id: 'cl-kh',  sym: 'kh',  parts: 'k + h',     soundLabel: 'khờ',         speak: 'khờ', rule: 'Ghép chữ k và chữ h đọc là khờ.',                          explainSpeak: 'Âm khờ. Ghép chữ ca và chữ hờ đọc là khờ. Ví dụ: khăn.',                                                  word: 'khăn',  emoji: '🧣', prop: 'towel' },
+      { id: 'cl-ng',  sym: 'ng',  parts: 'n + g',     soundLabel: 'ngờ (đơn)',   speak: 'ngờ', rule: 'ng (ngờ đơn) đứng trước a, o, ô, ơ, u, ư (ngựa).',         explainSpeak: 'Âm ngờ đơn, đọc là ngờ. Ghép chữ nờ và chữ gờ, đứng trước chữ a, o, ô, ơ, u, ư. Ví dụ: ngựa.',           word: 'ngựa',  emoji: '🐴', prop: 'horse' },
+      { id: 'cl-ngh', sym: 'ngh', parts: 'n + g + h', soundLabel: 'ngờ (kép)',   speak: 'ngờ', rule: 'ngh (ngờ kép) chỉ đứng trước e, ê, i (nghe, nghệ).',       explainSpeak: 'Âm ngờ kép, đọc là ngờ. Ghép chữ nờ, gờ và hờ, chỉ đứng trước chữ e, ê, i. Ví dụ: nghe, nghệ.',          word: 'nghe',  emoji: '👂', prop: 'baby' },
+      { id: 'cl-nh',  sym: 'nh',  parts: 'n + h',     soundLabel: 'nhờ',         speak: 'nhờ', rule: 'Ghép chữ n và chữ h đọc là nhờ.',                          explainSpeak: 'Âm nhờ. Ghép chữ nờ và chữ hờ đọc là nhờ. Ví dụ: nhà.',                                                   word: 'nhà',   emoji: '🏠', prop: 'table' },
+      { id: 'cl-ph',  sym: 'ph',  parts: 'p + h',     soundLabel: 'phờ',         speak: 'phờ', rule: 'Ghép chữ p và chữ h đọc là phờ.',                          explainSpeak: 'Âm phờ. Ghép chữ pờ và chữ hờ đọc là phờ. Ví dụ: phao.',                                                  word: 'phao',  emoji: '🛟', prop: 'swim' },
+      { id: 'cl-qu',  sym: 'qu',  parts: 'q + u',     soundLabel: 'quờ',         speak: 'quờ', rule: 'Chữ q luôn đi cùng chữ u thành qu, đọc là quờ (quà, quả).', explainSpeak: 'Âm quờ. Chữ cu luôn đi cùng chữ u, đọc là quờ. Ví dụ: quà, quả.',                                         word: 'quà',   emoji: '🎁', prop: 'gift' },
+      { id: 'cl-th',  sym: 'th',  parts: 't + h',     soundLabel: 'thờ',         speak: 'thờ', rule: 'Ghép chữ t và chữ h đọc là thờ.',                          explainSpeak: 'Âm thờ. Ghép chữ tờ và chữ hờ đọc là thờ. Ví dụ: thỏ.',                                                   word: 'thỏ',   emoji: '🐰', prop: 'cat' },
+      { id: 'cl-tr',  sym: 'tr',  parts: 't + r',     soundLabel: 'trờ',         speak: 'trờ', rule: 'Ghép chữ t và chữ r đọc là trờ.',                          explainSpeak: 'Âm trờ. Ghép chữ tờ và chữ rờ đọc là trờ. Ví dụ: trăng.',                                                 word: 'trăng', emoji: '🌙', prop: 'moon' }
     ];
 
     const VN_TONES = [
@@ -4983,20 +4983,22 @@
               <div style="font-weight:900;margin-bottom:8px;">Chọn tổ hợp chữ ghi âm (11 âm ghép):</div>
               <div class="vn-alpha-grid">
                 ${VN_CLUSTERS.map(c => `
-                  <div class="vn-alpha-tile ${c.id === cl.id ? 'selected' : ''}" onclick="VN_APP.selectedClusterId='${c.id}';AudioFX.tap();VoiceAI.speak('${c.word}',0.85,'teach');App.render();">
+                  <div class="vn-alpha-tile ${c.id === cl.id ? 'selected' : ''}" onclick="VN_APP.selectedClusterId='${c.id}';AudioFX.tap();VoiceAI.speak('${c.speak}',0.82,'teach');App.render();">
                     <span class="alpha-pair">${c.sym}</span>
                   </div>`).join('')}
               </div>
             </div>
             <div class="vn-right-pane text-center">
-              <div style="font-size:64px;font-weight:900;color:#1B8FE3;">${cl.sym}</div>
-              <div style="font-size:17px;font-weight:800;color:var(--ink-soft);margin-bottom:10px;">Cấu tạo: <b>${cl.parts}</b> • ${cl.rule}</div>
-              <div class="inline-block p-4 rounded-3xl" style="background:#FFF8E7;border:3px solid #F5C451;cursor:pointer;" onclick="VoiceAI.speak('${cl.word}',0.85,'teach')">
-                ${ClayArt.propSVG(cl.prop, 90)}
+              <div onclick="VoiceAI.speak('${cl.speak}',0.82,'teach')" style="display:inline-block;cursor:pointer;font-size:66px;font-weight:900;line-height:1.05;color:#1B8FE3;background:#EFF8FF;padding:8px 28px;border-radius:26px;border:3px solid #BAE6FD;" title="Chạm để nghe phát âm">${cl.sym}</div>
+              <div style="font-size:16px;font-weight:900;color:#0369A1;margin-top:8px;">Đọc là: <span style="color:#F0567B;">${cl.soundLabel}</span></div>
+              <div style="font-size:16px;font-weight:800;color:var(--ink-soft);margin:6px 0 12px;">Cấu tạo: <b>${cl.parts}</b> • ${cl.rule}</div>
+              <div class="inline-block p-4 rounded-3xl" style="background:#FFF8E7;border:3px solid #F5C451;cursor:pointer;min-width:136px;" onclick="VoiceAI.speak('${cl.word}',0.85,'teach')" title="Chạm để nghe từ ví dụ">
+                <div style="font-size:64px;line-height:1.1;margin-bottom:4px;">${cl.emoji || '⭐'}</div>
                 <div style="font-size:28px;font-weight:900;">${cl.word}</div>
               </div>
-              <div class="mt-4">
-                <button class="btn-clay btn-clay-blue" onclick="VoiceAI.speak('${cl.word}. ${cl.rule}',0.88,'teach')">🔊 Nghe cô giải thích</button>
+              <div class="mt-4 flex flex-wrap justify-center gap-2">
+                <button class="btn-clay btn-clay-pink" onclick="VoiceAI.speak('${cl.speak}',0.82,'teach')">🔊 Nghe âm "${cl.sym}"</button>
+                <button class="btn-clay btn-clay-blue" onclick="VoiceAI.speak('${cl.explainSpeak}',0.86,'teach')">🗣️ Nghe cô giải thích</button>
               </div>
             </div>
           </div>
