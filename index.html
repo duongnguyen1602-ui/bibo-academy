@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -1889,6 +1890,7 @@
             pin: '1234',
             voiceRate: 0.9,
             voiceMode: 'hanoi-cloud',
+            voiceProfileId: 'nu-linh-hn',
             preferredVoiceURI: '',
             soundOn: true,
             reducedMotion: false,
@@ -1901,6 +1903,7 @@
           this.save();
         }
         if (!this.data.voiceMode) this.data.voiceMode = 'hanoi-cloud';
+        if (!this.data.voiceProfileId) this.data.voiceProfileId = 'nu-linh-hn';
         if (typeof this.data.preferredVoiceURI !== 'string') this.data.preferredVoiceURI = '';
         this.data.profiles.forEach(p => {
           this.ensureVnProfile(p);
@@ -2180,11 +2183,11 @@
       },
 
       isMaleOrNonNorthernVoice(name = '') {
-        return /(\bmicrosoft an\b|\ban\b.*vietnam|namminh|nam minh|\bnam\b|\bmale\b|vi-vn-x-vid|vi-vn-x-vif|mien nam|miền nam|southern)/i.test(name);
+        return /(\bmicrosoft an\b|\ban\b.*vietnam|namminh|nam minh|\bnam\b|\bmale\b|vi-vn-x-vid|vi-vn-x-vif|vi-vn-x-gfs|mien nam|miền nam|southern)/i.test(name);
       },
 
       isMaleVoice(name = '') {
-        return /(\bmicrosoft an\b|\ban\b.*vietnam|namminh|nam minh|\bnam\b|\bmale\b|vi-vn-x-vid|vi-vn-x-vif|minh|an\b)/i.test(name);
+        return /(\bmicrosoft an\b|\ban\b.*vietnam|namminh|nam minh|\bnam\b|\bmale\b|vi-vn-x-vid|vi-vn-x-vif|vi-vn-x-gfs|\bminh\b|\bhung\b|\bkhoa\b)/i.test(name);
       },
 
       scoreVietnameseVoice(v, wantGender = 'female') {
@@ -2193,15 +2196,17 @@
         if (wantGender === 'male') {
           let score = isMale ? 100 : 10;
           if (/namminh|nam minh/i.test(label)) score += 60;
-          else if (/\ban\b/i.test(label)) score += 50;
+          else if (/\bmicrosoft an\b|\ban\b.*vietnam/i.test(label)) score += 50;
+          else if (/vi-vn-x-vid|vi-vn-x-vif|vi-vn-x-gfs/i.test(label)) score += 45;
           return score;
         }
         if (this.isMaleOrNonNorthernVoice(label)) return -100;
         let score = 10;
         if (/hoaimy|hoài my/i.test(label)) score += 100;
         else if (/google tiếng việt|google vietnamese/i.test(label)) score += 95;
-        else if (/linh/i.test(label)) score += 88;
-        else if (/vi-vn-x-vie|chi|mai|lan|ngoc|huong|female|nữ/i.test(label)) score += 75;
+        else if (/\blinh\b/i.test(label)) score += 92;
+        else if (/vi-vn-x-gft|vi-vn-x-vic|vi-vn-x-vie|vi-vn-x-gia/i.test(label)) score += 88;
+        else if (/chi|mai|lan|ngoc|huong|female|nữ/i.test(label)) score += 75;
         return score;
       },
 
@@ -2219,22 +2224,27 @@
         if (!ranked.length) return { voice: null, isVerifiedFemale: false };
         if (Store.data && Store.data.preferredVoiceURI) {
           const chosen = ranked.find(item => item.voice.voiceURI === Store.data.preferredVoiceURI);
-          if (chosen) return { voice: chosen.voice, isVerifiedFemale: chosen.score > 0 };
+          if (chosen && chosen.score > 0) return { voice: chosen.voice, isVerifiedFemale: true };
         }
         return { voice: ranked[0].voice, isVerifiedFemale: ranked[0].score > 0 };
       },
 
       pickVoiceForProfile(profile) {
-        if (!('speechSynthesis' in window)) return null;
+        if (!('speechSynthesis' in window)) return { voice: null, isVerifiedGender: false };
         const all = window.speechSynthesis.getVoices() || [];
         const viList = all.filter(v => (v.lang && v.lang.toLowerCase().startsWith('vi')) || /vietnam|tiếng việt|hoaimy|namminh/i.test(`${v.name} ${v.voiceURI}`));
-        if (!viList.length) return null;
+        if (!viList.length) return { voice: null, isVerifiedGender: false };
         if (profile.gender === 'female' && Store.data && Store.data.preferredVoiceURI) {
           const manual = viList.find(v => v.voiceURI === Store.data.preferredVoiceURI);
-          if (manual) return manual;
+          if (manual && this.scoreVietnameseVoice(manual, 'female') > 0) {
+            return { voice: manual, isVerifiedGender: true };
+          }
         }
         const ranked = viList.map(v => ({ v, s: this.scoreVietnameseVoice(v, profile.gender) })).sort((a, b) => b.s - a.s);
-        return ranked[0] ? ranked[0].v : viList[0];
+        if (!ranked.length) return { voice: null, isVerifiedGender: false };
+        const top = ranked[0];
+        const verified = profile.gender === 'female' ? top.s > 0 : top.s >= 100;
+        return { voice: top.v, isVerifiedGender: verified };
       },
 
       splitTextChunks(text, maxLen = 155) {
@@ -2276,10 +2286,18 @@
         const targetRate = Math.max(0.6, Math.min(1.25, baseRate * (prof.rateScale || 1)));
         const mode = (Store.data && Store.data.voiceMode) ? Store.data.voiceMode : 'hanoi-cloud';
 
-        /* Giọng Nữ Hà Nội chuẩn dùng Cloud nếu chọn chế độ Cloud; 8 giọng nhân vật còn lại (và 3 giọng Nam) dùng tổng hợp pitch/rate riêng biệt trên thiết bị để nghe khác biệt rõ rệt */
-        if (mode === 'hanoi-cloud' && prof.preferCloud) {
-          this.speakCloudHanoi(text, targetRate, moodDuring, onEnd, myToken, 'vi');
-          return;
+        /* Đảm bảo mọi giọng NỮ (đặc biệt mặc định Cô Linh) luôn ưu tiên giọng Nữ chuẩn:
+           - Nếu bật hanoi-cloud: dùng Cloud Nữ Hà Nội cho Cô Linh/Cô Mai, và cho các giọng nữ khác khi thiết bị không có giọng nữ tiếng Việt xác thực (tránh rơi xuống giọng nam Microsoft An trên Windows). */
+        if (prof.gender === 'female') {
+          const devPick = this.pickVoiceForProfile(prof);
+          if (mode === 'hanoi-cloud' && (prof.preferCloud || !devPick.isVerifiedGender)) {
+            this.speakCloudHanoi(text, targetRate, moodDuring, onEnd, myToken, 'vi');
+            return;
+          }
+          if (mode === 'device-north' && !devPick.isVerifiedGender) {
+            this.speakCloudHanoi(text, targetRate, moodDuring, onEnd, myToken, 'vi');
+            return;
+          }
         }
         this.speakDeviceProfile(text, targetRate, prof, moodDuring, onEnd, myToken);
       },
@@ -2289,6 +2307,10 @@
         if (!chunks.length) return;
         let idx = 0;
         this.setMood(moodDuring, true);
+        const buildUrls = (q) => [
+          `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${langCode}&q=${encodeURIComponent(q)}`,
+          `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${langCode}&q=${encodeURIComponent(q)}`
+        ];
         const playNext = () => {
           if (myToken !== this.token) return;
           if (idx >= chunks.length) {
@@ -2298,23 +2320,36 @@
             return;
           }
           const chunk = chunks[idx++];
-          const audio = document.createElement('audio');
-          audio.setAttribute('referrerpolicy', 'no-referrer');
-          audio.preload = 'auto';
-          audio.src = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${langCode}&q=${encodeURIComponent(chunk)}`;
-          if ('preservesPitch' in audio) audio.preservesPitch = true;
-          this.activeAudio = audio;
-          audio.onloadedmetadata = () => { try { audio.playbackRate = Math.max(0.55, Math.min(1.25, targetRate)); } catch (e) {} };
-          audio.onended = () => { if (myToken === this.token) playNext(); };
-          audio.onerror = () => {
+          const urls = buildUrls(chunk);
+          let uIdx = 0;
+          const tryUrl = () => {
             if (myToken !== this.token) return;
-            this.activeAudio = null;
-            const rest = chunks.slice(idx - 1).join(' ');
-            if (langCode === 'vi') this.speakDeviceProfile(rest, targetRate, this.getActiveProfile(), moodDuring, onEnd, myToken);
-            else this.speakDeviceEnglish(rest, targetRate, onEnd, myToken);
+            if (uIdx >= urls.length) {
+              this.activeAudio = null;
+              const rest = chunks.slice(idx - 1).join(' ');
+              if (langCode === 'vi') this.speakDeviceProfile(rest, targetRate, this.getActiveProfile(), moodDuring, onEnd, myToken);
+              else this.speakDeviceEnglish(rest, targetRate, onEnd, myToken);
+              return;
+            }
+            const audio = document.createElement('audio');
+            audio.setAttribute('referrerpolicy', 'no-referrer');
+            audio.preload = 'auto';
+            audio.src = urls[uIdx++];
+            if ('preservesPitch' in audio) audio.preservesPitch = true;
+            this.activeAudio = audio;
+            let failed = false;
+            const onFail = () => {
+              if (failed || myToken !== this.token) return;
+              failed = true;
+              tryUrl();
+            };
+            audio.onloadedmetadata = () => { try { audio.playbackRate = Math.max(0.55, Math.min(1.25, targetRate)); } catch (e) {} };
+            audio.onended = () => { if (myToken === this.token) playNext(); };
+            audio.onerror = onFail;
+            const p = audio.play();
+            if (p && p.catch) p.catch(onFail);
           };
-          const p = audio.play();
-          if (p && p.catch) p.catch(() => { if (audio.onerror) audio.onerror(); });
+          tryUrl();
         };
         playNext();
       },
@@ -2329,9 +2364,16 @@
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'vi-VN';
         u.rate = Math.max(0.55, Math.min(1.3, targetRate));
-        const chosenVoice = this.pickVoiceForProfile(prof);
-        if (chosenVoice) u.voice = chosenVoice;
-        u.pitch = Math.max(0.55, Math.min(1.5, prof.pitch || 1.04));
+        const picked = this.pickVoiceForProfile(prof);
+        if (picked.voice) u.voice = picked.voice;
+        if (prof.gender === 'female') {
+          /* Nếu máy chỉ có giọng hệ thống chưa xác thực là nữ (vd Microsoft An trên Windows), nâng cao độ mạnh để không phát giọng trầm nam */
+          u.pitch = picked.isVerifiedGender
+            ? Math.max(0.85, Math.min(1.5, prof.pitch || 1.05))
+            : Math.max(1.36, Math.min(1.6, (prof.pitch || 1.05) + 0.30));
+        } else {
+          u.pitch = Math.max(0.55, Math.min(1.05, prof.pitch || 0.80));
+        }
         this.setMood(moodDuring, true);
         u.onend = () => { if (myToken === this.token) { this.setMood('guide', false); if (onEnd) onEnd(); } };
         u.onerror = () => { if (myToken === this.token) { this.setMood('guide', false); if (onEnd) onEnd(); } };
