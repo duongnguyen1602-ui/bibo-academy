@@ -1693,6 +1693,40 @@
             <ellipse cx="180" cy="198" rx="210" ry="46" fill="#72C948"/>
           </svg>`;
         }
+        if (key === 'gifts') {
+          return `<svg viewBox="0 0 360 220">
+            <rect width="360" height="220" fill="#FFF6DC"/>
+            <circle cx="64" cy="46" r="28" fill="#FFE49E" opacity="0.7"/>
+            <circle cx="304" cy="48" r="22" fill="#FFD1DC" opacity="0.75"/>
+            <ellipse cx="180" cy="200" rx="205" ry="44" fill="#FFE6A3"/>
+            <!-- Hộp quà 3D lớn ở giữa -->
+            <g transform="translate(118, 72)">
+              <rect x="10" y="34" width="104" height="78" rx="16" fill="#FF6B8B" stroke="#FFFFFF" stroke-width="3.5"/>
+              <rect x="4" y="18" width="116" height="26" rx="10" fill="#FF85A1" stroke="#FFFFFF" stroke-width="3"/>
+              <rect x="52" y="18" width="20" height="94" fill="#FFD449"/>
+              <rect x="10" y="62" width="104" height="16" fill="#FFD449"/>
+              <!-- Nơ vàng trên nắp hộp -->
+              <ellipse cx="46" cy="14" rx="18" ry="11" transform="rotate(-18 46 14)" fill="#FFC933" stroke="#E09B00" stroke-width="2.5"/>
+              <ellipse cx="78" cy="14" rx="18" ry="11" transform="rotate(18 78 14)" fill="#FFC933" stroke="#E09B00" stroke-width="2.5"/>
+              <circle cx="62" cy="16" r="9" fill="#FFB000"/>
+            </g>
+            <!-- Ngôi sao vàng lấp lánh bên trái -->
+            <g transform="translate(46, 94) rotate(-12)">
+              <polygon points="34,4 43,23 64,26 49,40 53,61 34,51 15,61 19,40 4,26 25,23" fill="#FFC933" stroke="#E09B00" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="27" cy="31" r="2.8" fill="#173B56"/><circle cx="41" cy="31" r="2.8" fill="#173B56"/>
+              <path d="M29 39 Q34 44 39 39" stroke="#173B56" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            </g>
+            <!-- Cúp / Ngôi sao nhỏ bên phải -->
+            <g transform="translate(256, 86) rotate(10)">
+              <polygon points="28,4 35,19 52,21 40,33 43,49 28,41 13,49 16,33 4,21 21,19" fill="#FFE066" stroke="#F59E0B" stroke-width="2.5" stroke-linejoin="round"/>
+            </g>
+            <!-- Hạt lấp lánh trang trí -->
+            <circle cx="116" cy="54" r="6" fill="#4DB8FF"/>
+            <circle cx="246" cy="52" r="7" fill="#48C774"/>
+            <circle cx="288" cy="154" r="6" fill="#FF7A9E"/>
+            <circle cx="76" cy="168" r="5" fill="#A78BFA"/>
+          </svg>`;
+        }
         if (key === 'skill') {
           return `<svg viewBox="0 0 360 220">
             <rect width="360" height="220" fill="#FFF4DE"/>
@@ -18878,6 +18912,7 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
           vn: 'Vườn Tiếng Việt! Cùng cô Linh khám phá chữ cái, ghép vần và đọc truyện nhé!',
           math: 'Đảo Toán thông minh! Con chọn khu vực khám phá hoặc Học cùng Cô Linh nhé!',
           en: 'Rừng Anh Ngữ Smart Phonics! Mình cùng nghe âm, ghép từ và học tiếng Anh vui nhé!',
+          gifts: 'Kho quà đổi sao! Con chọn món quà yêu thích để dồn sao hoặc chạm vào từng quà để nghe Cô Linh đọc nhé!',
           skill: 'Kỹ năng sống! Học cách tự lập, lễ phép và chuẩn bị vào Lớp 1!',
           game: 'Trò chơi trí tuệ! Cùng lật thẻ và ghép hình thông minh nhé!',
           movie: 'Rạp phim Quà tặng cuộc sống! Cùng xem những câu chuyện ấm áp nhé!',
@@ -18900,6 +18935,8 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
           EN_STORE.startSession();
           EN_AUDIO.setCaption(worldGreetings.en);
           this.go('en_hub', 'en');
+        } else if (worldKey === 'gifts') {
+          this.go('gifts');
         } else if (worldKey === 'homework') {
           HW_APP.openHub();
           this.go('hw_hub', 'homework');
@@ -18986,7 +19023,7 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
           { key: 'vn', title: 'Vườn Tiếng Việt', bg: 'var(--vn-pink)' },
           { key: 'math', title: 'Đảo Toán', bg: 'var(--math-blue)' },
           { key: 'en', title: 'Rừng Anh Ngữ', bg: 'var(--en-green)' },
-          { key: 'skill', title: 'Kỹ năng sống', bg: 'var(--skill-lime)' },
+          { key: 'gifts', title: 'Kho quà đổi sao', bg: '#FFE6A3' },
           { key: 'game', title: 'Trò chơi trí tuệ', bg: 'var(--game-purple)' },
           { key: 'movie', title: 'Quà tặng cuộc sống', bg: 'var(--movie-peach)' }
         ];
