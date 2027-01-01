@@ -4029,23 +4029,61 @@
     return { word: clean, onset, rhyme, toneIdx, toneName: this.TONE_NAMES[toneIdx] };
   },
 
-  /* Tạo chuỗi đánh vần sư phạm rõ ràng cho Cô Linh */
-  buildSpellingScript(onset, rhyme, toneIdx, word) {
-    const oSpeak = this.ONSET_SOUND_SPEAK[onset] || onset;
+  /* Đặt dấu thanh trực tiếp lên 1 vần (dùng cho vần khép p/t/c/ch đọc thanh sắc như át, ách, ốt, iết...) */
+  addToneToRhyme(rhyme, toneIdx) {
+    const r = this.stripTone(rhyme).trim();
+    const tIdx = this.findToneTargetIndex(r, '');
+    if (tIdx < 0) return r;
+    const ch = r[tIdx];
+    const tonedCh = (this.VOWEL_TONE_MAP[ch] && this.VOWEL_TONE_MAP[ch][toneIdx]) || ch;
+    return r.slice(0, tIdx) + tonedCh + r.slice(tIdx + 1);
+  },
+
+  /* Hiển thị công thức đánh vần chuẩn: VD "k - en - ken - huyền - kèn", "b - át - bát - nặng - bạt" */
+  formatSpellingDisplay(onset, rhyme, toneIdx, word) {
+    const o = String(onset || '').toLowerCase().trim();
+    const r = this.stripTone(rhyme).trim();
     const tName = this.TONE_NAMES[toneIdx] || 'ngang';
-    const baseRes = this.compose(onset, rhyme, 0);
-    const baseWord = (baseRes && baseRes.ok) ? baseRes.word : (onset + rhyme);
-    if (!onset) {
-      if (toneIdx === 0) return `${rhyme}. Đọc trơn: ${word}.`;
-      return `${rhyme}, thêm thanh ${tName}, đọc là ${word}.`;
+    if (!o) {
+      const rShow = this.isCheckedRhyme(r) ? this.addToneToRhyme(r, 2) : r;
+      if (toneIdx === 0) return word || rShow;
+      return `${rShow} - ${tName} - ${word}`;
     }
+    if (this.isCheckedRhyme(r)) {
+      const rSac = this.addToneToRhyme(r, 2);
+      const sacRes = this.compose(o, r, 2);
+      const sacWord = (sacRes && sacRes.ok) ? sacRes.word : word;
+      return `${o} - ${rSac} - ${sacWord} - ${tName} - ${word}`;
+    }
+    const baseRes = this.compose(o, r, 0);
+    const baseWord = (baseRes && baseRes.ok) ? baseRes.word : (o + r);
+    if (toneIdx === 0) return `${o} - ${r} - ${word}`;
+    return `${o} - ${r} - ${baseWord} - ${tName} - ${word}`;
+  },
+
+  /* Chuỗi đọc đánh vần chuẩn tiếng Việt 1 mạch tự nhiên (VD: "ca, en, ken, huyền, kèn", "bờ, an, ban, huyền, bàn", "bờ, át, bát, sắc, bát") */
+  buildSpellingScript(onset, rhyme, toneIdx, word) {
+    const o = String(onset || '').toLowerCase().trim();
+    const r = this.stripTone(rhyme).trim();
+    const oSpeak = this.ONSET_SOUND_SPEAK[o] || o;
+    const tName = this.TONE_NAMES[toneIdx] || 'ngang';
+    if (!o) {
+      const rSpeak = this.isCheckedRhyme(r) ? this.addToneToRhyme(r, 2) : r;
+      if (toneIdx === 0) return `${word || rSpeak}`;
+      return `${rSpeak}, ${tName}, ${word}`;
+    }
+    if (this.isCheckedRhyme(r)) {
+      const rSac = this.addToneToRhyme(r, 2);
+      const sacRes = this.compose(o, r, 2);
+      const sacWord = (sacRes && sacRes.ok) ? sacRes.word : word;
+      return `${oSpeak}, ${rSac}, ${sacWord}, ${tName}, ${word}`;
+    }
+    const baseRes = this.compose(o, r, 0);
+    const baseWord = (baseRes && baseRes.ok) ? baseRes.word : (o + r);
     if (toneIdx === 0) {
-      return `${oSpeak}, ${rhyme}, ${word}. Đọc trơn: ${word}.`;
+      return `${oSpeak}, ${r}, ${word}`;
     }
-    if (this.isCheckedRhyme(rhyme)) {
-      return `${oSpeak}, ${rhyme}, thêm thanh ${tName}, ${word}. Đọc trơn: ${word}.`;
-    }
-    return `${oSpeak}, ${rhyme}, ${baseWord}. ${baseWord}, thanh ${tName}, ${word}. Đọc trơn: ${word}.`;
+    return `${oSpeak}, ${r}, ${baseWord}, ${tName}, ${word}`;
   }
 };
 
@@ -4415,8 +4453,9 @@
           return;
         }
         const script = VN_ORTHO.buildSpellingScript(this.onset, this.rhyme, this.toneIdx, res.word);
-        VoiceAI.speak(script, 0.78, 'teach');
-        [1, 2, 3, 4].forEach((ph, idx) => {
+        VoiceAI.speak(script, 0.84, 'teach');
+        const seq = this.toneIdx === 0 ? [1, 2, 4] : [1, 2, 3, 4];
+        seq.forEach((ph, idx) => {
           this._timers.push(setTimeout(() => {
             this.animPhase = ph;
             const stage = document.getElementById('vn-builder-live-stage');
@@ -4427,9 +4466,13 @@
                 el.style.boxShadow = p === ph ? '0 0 0 4px #F59E0B, 0 8px 18px rgba(245,158,11,0.35)' : '';
               });
             }
-          }, idx * 720));
+          }, idx * 520));
         });
-        this._timers.push(setTimeout(() => { this.animPhase = 0; }, 3400));
+        this._timers.push(setTimeout(() => {
+          this.animPhase = 0;
+          const stage = document.getElementById('vn-builder-live-stage');
+          if (stage) stage.querySelectorAll('[data-bphase]').forEach(el => { el.style.transform = 'scale(1)'; el.style.boxShadow = ''; });
+        }, seq.length * 520 + 600));
       },
 
       async toggleRecord() {
@@ -4608,12 +4651,12 @@
               <!-- SÂN KHẤU GHÉP TIẾNG ĐỒNG BỘ -->
               <div id="vn-builder-live-stage" style="background:linear-gradient(135deg,#FFF8EC,#F0F9FF);border:3px solid #BAE6FD;border-radius:24px;padding:16px;margin-bottom:16px;">
                 <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-3">
-                  <div data-bphase="2" style="min-width:86px;padding:10px 14px;border-radius:18px;background:#38BDF8;color:#FFF;text-align:center;transition:all 0.25s;">
+                  <div data-bphase="1" style="min-width:86px;padding:10px 14px;border-radius:18px;background:#38BDF8;color:#FFF;text-align:center;transition:all 0.25s;">
                     <div style="font-size:11px;font-weight:800;opacity:0.9;">Âm đầu</div>
                     <div style="font-size:32px;font-weight:900;line-height:1.1;">${this.onset || '∅'}</div>
                   </div>
                   <div style="font-size:24px;font-weight:900;color:#64748B;">+</div>
-                  <div data-bphase="1" style="min-width:96px;padding:10px 14px;border-radius:18px;background:#F472B6;color:#FFF;text-align:center;transition:all 0.25s;">
+                  <div data-bphase="2" style="min-width:96px;padding:10px 14px;border-radius:18px;background:#F472B6;color:#FFF;text-align:center;transition:all 0.25s;">
                     <div style="font-size:11px;font-weight:800;opacity:0.9;">Vần (${curSr ? curSr.parts : this.rhyme})</div>
                     <div style="font-size:32px;font-weight:900;line-height:1.1;">${this.rhyme}</div>
                   </div>
@@ -4642,8 +4685,11 @@
                         <div style="font-weight:900;font-size:16px;color:#0F172A;">
                           ${lex ? `✅ Tiếng có nghĩa: <span style="color:#E11D48;">${res.word}</span> — ${lex.m}` : `ℹ️ Đúng quy tắc ghép âm: <span style="color:#2563EB;">${res.word}</span>`}
                         </div>
-                        <div style="font-size:13px;font-weight:700;color:var(--ink-soft);">
-                          ${lex && lex.s ? `Câu mẫu: "${lex.s}"` : (!lex ? 'Tổ hợp này đúng chính tả để luyện đánh vần, chưa thuộc danh sách từ quen thuộc của bé.' : `Đánh vần: ${VN_ORTHO.buildSpellingScript(this.onset, this.rhyme, this.toneIdx, res.word)}`)}
+                        <div style="font-size:14.5px;font-weight:900;color:#0369A1;margin-top:2px;">
+                          🗣️ Đánh vần: ${VN_ORTHO.formatSpellingDisplay(this.onset, this.rhyme, this.toneIdx, res.word)}
+                        </div>
+                        <div style="font-size:12.5px;font-weight:700;color:var(--ink-soft);">
+                          ${lex && lex.s ? `Câu mẫu: "${lex.s}"` : (!lex ? 'Tổ hợp đúng chính tả dùng luyện đánh vần.' : '')}
                         </div>
                       </div>
                     </div>
@@ -5086,7 +5132,7 @@
               ` : s.step === 6 ? `
                 <h3 style="font-size:21px;font-weight:900;color:#1D4ED8;">Bước 6 — Luyện đánh vần & đọc trơn</h3>
                 <div style="font-size:52px;font-weight:900;color:#E11D48;margin:8px 0;">${s.sampleWord}</div>
-                <div style="font-size:16px;font-weight:800;color:#334155;margin-bottom:14px;">${VN_ORTHO.buildSpellingScript(s.analyzed.onset, s.analyzed.rhyme, s.analyzed.toneIdx, s.sampleWord)}</div>
+                <div style="font-size:18px;font-weight:900;color:#0369A1;margin-bottom:14px;">🗣️ Đánh vần: ${VN_ORTHO.formatSpellingDisplay(s.analyzed.onset, s.analyzed.rhyme, s.analyzed.toneIdx, s.sampleWord)}</div>
                 <div class="flex flex-wrap justify-center gap-2 mb-4">
                   <button class="btn-clay btn-clay-amber" onclick="VoiceAI.speak(VN_ORTHO.buildSpellingScript('${s.analyzed.onset}','${s.analyzed.rhyme}',${s.analyzed.toneIdx},'${s.sampleWord}'),0.78,'teach')">🐢 Đánh vần chậm</button>
                   <button class="btn-clay btn-clay-blue" onclick="VoiceAI.speak('${s.sampleWord}',0.88,'teach')">🔊 Đọc trơn</button>
@@ -7044,7 +7090,7 @@
 
               ${this.tappedWordInfo ? `
                 <div style="background:#EFF6FF;border:2.5px solid #60A5FA;border-radius:18px;padding:12px 16px;max-width:540px;margin:0 auto 14px;">
-                  <div style="font-size:22px;font-weight:900;color:#1D4ED8;">${this.tappedWordInfo.emoji} "${this.tappedWordInfo.word}" = ${this.tappedWordInfo.onset ? `${this.tappedWordInfo.onset} + ` : ''}${this.tappedWordInfo.rhyme} + thanh ${this.tappedWordInfo.toneName}</div>
+                  <div style="font-size:21px;font-weight:900;color:#1D4ED8;">${this.tappedWordInfo.emoji} Đánh vần: ${VN_ORTHO.formatSpellingDisplay(this.tappedWordInfo.onset, this.tappedWordInfo.rhyme, this.tappedWordInfo.toneIdx, this.tappedWordInfo.word)}</div>
                   ${this.tappedWordInfo.mean ? `<div style="font-size:13.5px;font-weight:700;color:#334155;margin-top:2px;">Nghĩa: ${this.tappedWordInfo.mean}</div>` : ''}
                   <div class="flex flex-wrap justify-center gap-2 mt-2">
                     <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="VoiceAI.speak(${JSON.stringify(this.tappedWordInfo.spellScript).replace(/"/g,'&quot;')},0.8,'teach')">🐢 Đánh vần từ này</button>

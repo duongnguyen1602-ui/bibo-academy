@@ -4,8 +4,8 @@
    - Network-first for HTML so GitHub Pages updates arrive immediately when online
    - Instant cache fallback when iPad is offline / Airplane Mode
    ========================================================================= */
-const CACHE_NAME = 'bibo-academy-offline-v64-7';
-const RUNTIME_CACHE = 'bibo-academy-runtime-v64-7';
+const CACHE_NAME = 'bibo-academy-offline-v64-8';
+const RUNTIME_CACHE = 'bibo-academy-runtime-v64-8';
 
 const CORE_ASSETS = [
   './',
