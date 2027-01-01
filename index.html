@@ -8338,7 +8338,8 @@
         { id: 'vocab',     title: '7. Vocabulary Farm', sub: 'Nông trại từ vựng 12 chủ đề: phân biệt tự giải mã & nghe–nói', prop: 'apple', homeTip: 'Nghe và nhìn hình để hiểu nghĩa tự nhiên trước khi mở nghĩa tiếng Việt.' },
         { id: 'writing',   title: '8. Writing House',   sub: 'Ngôi nhà tập viết chậm 26 chữ hoa–thường & từ ghép âm', prop: 'pencil', homeTip: 'Dùng nút Xem chậm để bé quan sát hướng bút rồi tô thử 2–3 lần thoải mái.' },
         { id: 'stories',   title: '9. Story Tree',      sub: 'Cây truyện: Truyện nghe & Truyện bé tự đọc kiểm tra từng từ', prop: 'tree', homeTip: 'Chọn truyện I-Can-Read phù hợp với các âm bé đã học để bé tự tin đọc trọn câu.' },
-        { id: 'speaking',  title: '10. Speaking Village', sub: 'Làng giao tiếp đời sống, đóng vai & ghi âm tự nghe lại', prop: 'mic', homeTip: 'Dùng các mẫu câu hằng ngày: "Hello!", "Thank you!", "Can I have some water, please?".' }
+        { id: 'speaking',  title: '10. Speaking Village', sub: 'Làng giao tiếp đời sống, đóng vai & ghi âm tự nghe lại', prop: 'mic', homeTip: 'Dùng các mẫu câu hằng ngày: "Hello!", "Thank you!", "Can I have some water, please?".' },
+        { id: 'numbers',   title: '11. Number Meadow',    sub: 'Học số đếm tiếng Anh 0–20, chạm đếm chuẩn Mỹ & nghe chọn số', prop: 'numblocks', homeTip: 'Cùng bé đếm đồ vật trong nhà bằng tiếng Anh chuẩn Mỹ từ one đến ten (và mở rộng 11–20 khi bé sẵn sàng).' }
       ],
 
       /* Chuẩn hóa dữ liệu Âm vị (Phoneme) tách khỏi Chữ cái (Letter) & Nhóm chữ (Grapheme) — Mục IV */
@@ -8774,9 +8775,36 @@
         { id:'en_listen_comp',name:'Nghe hiểu & phản hồi TPR',        zone:'listening' },
         { id:'en_vocab',      name:'Hiểu nghĩa từ vựng 12 chủ đề',    zone:'vocab' },
         { id:'en_speaking',   name:'Luyện nói theo mẫu',              zone:'speaking', practiceOnly: true },
-        { id:'en_writing',    name:'Luyện viết chữ tiếng Anh',        zone:'writing',  practiceOnly: true }
+        { id:'en_writing',    name:'Luyện viết chữ tiếng Anh',        zone:'writing',  practiceOnly: true },
+        { id:'en_numbers',    name:'Số đếm & đếm đồ vật tiếng Anh (0–20)', zone:'numbers' }
       ],
 
+      /* Dữ liệu Số đếm Tiếng Anh chuẩn Mỹ 0–20 cho Khu 11: Number Meadow */
+      NUMBERS: [
+        { n: 0,  word: 'zero',      vi: 'số không',    ipa: '/ˈzɪroʊ/' },
+        { n: 1,  word: 'one',       vi: 'số một',      ipa: '/wʌn/' },
+        { n: 2,  word: 'two',       vi: 'số hai',      ipa: '/tuː/' },
+        { n: 3,  word: 'three',     vi: 'số ba',       ipa: '/θriː/' },
+        { n: 4,  word: 'four',      vi: 'số bốn',      ipa: '/fɔɹ/' },
+        { n: 5,  word: 'five',      vi: 'số năm',      ipa: '/faɪv/' },
+        { n: 6,  word: 'six',       vi: 'số sáu',      ipa: '/sɪks/' },
+        { n: 7,  word: 'seven',     vi: 'số bảy',      ipa: '/ˈsɛvən/' },
+        { n: 8,  word: 'eight',     vi: 'số tám',      ipa: '/eɪt/' },
+        { n: 9,  word: 'nine',      vi: 'số chín',     ipa: '/naɪn/' },
+        { n: 10, word: 'ten',       vi: 'số mười',     ipa: '/tɛn/' },
+        { n: 11, word: 'eleven',    vi: 'mười một',    ipa: '/ɪˈlɛvən/' },
+        { n: 12, word: 'twelve',    vi: 'mười hai',    ipa: '/twɛlv/' },
+        { n: 13, word: 'thirteen',  vi: 'mười ba',     ipa: '/ˌθɜɹˈtiːn/' },
+        { n: 14, word: 'fourteen',  vi: 'mười bốn',    ipa: '/ˌfɔɹˈtiːn/' },
+        { n: 15, word: 'fifteen',   vi: 'mười lăm',    ipa: '/ˌfɪfˈtiːn/' },
+        { n: 16, word: 'sixteen',   vi: 'mười sáu',    ipa: '/ˌsɪksˈtiːn/' },
+        { n: 17, word: 'seventeen', vi: 'mười bảy',    ipa: '/ˌsɛvənˈtiːn/' },
+        { n: 18, word: 'eighteen',  vi: 'mười tám',    ipa: '/ˌeɪˈtiːn/' },
+        { n: 19, word: 'nineteen',  vi: 'mười chín',   ipa: '/ˌnaɪnˈtiːn/' },
+        { n: 20, word: 'twenty',    vi: 'hai mươi',    ipa: '/ˈtwɛnti/' }
+      ],
+
+      getNumber(n) { return this.NUMBERS.find(x => x.n === Number(n)) || this.NUMBERS[0]; },
       getSound(id) { return this.SOUNDS.find(s => s.id === id) || this.SOUNDS[0]; },
       getLetter(ch) { return this.ALPHABET.find(a => a.letter === String(ch || 'A').toUpperCase()) || this.ALPHABET[0]; },
       getWord(id) { return this.WORDS.find(x => x.id === id || x.w === id) || this.WORDS[0]; },
@@ -8909,7 +8937,7 @@
       timers: [],
       activeAudio: null,
       lastCaption: 'Chào con đến với Rừng Anh Ngữ! Chọn một khu học hoặc bấm Học cùng Cô Linh nhé!',
-      lastGuideText: 'Chào con đến với Rừng Anh Ngữ! Ở đây có 10 khu vui học tiếng Anh chuẩn Mỹ. Con bấm nút Học cùng Cô Linh để đi theo lộ trình, hoặc chạm vào bất kỳ khu nào con thích nhé!',
+      lastGuideText: 'Chào con đến với Rừng Anh Ngữ! Ở đây có 11 khu vui học tiếng Anh chuẩn Mỹ. Con bấm nút Học cùng Cô Linh để đi theo lộ trình, hoặc chạm vào bất kỳ khu nào con thích nhé!',
       lastReplayFn: null,
       audioCtx: null,
 
@@ -10866,7 +10894,7 @@
             <div class="flex flex-wrap justify-center gap-3">
               <button class="btn-clay" onclick="EN_GUIDED.startSession(${g.week || 2},${g.sessionNum || 1})">↺ Luyện lại phiên này</button>
               <button class="btn-clay btn-clay-green" onclick="EN_GUIDED.startSession(${nextRec.week},${nextRec.sessionNum || 1})">▶ Tiếp tục: Tuần ${nextRec.week} – Buổi ${nextRec.sessionNum || 1}</button>
-              <button class="btn-clay btn-clay-blue" onclick="EN_APP.openZone('hub')">← Về 10 khu Rừng Anh Ngữ</button>
+              <button class="btn-clay btn-clay-blue" onclick="EN_APP.openZone('hub')">← Về 11 khu Rừng Anh Ngữ</button>
             </div>
           </div>`;
       },
@@ -10958,6 +10986,11 @@
       storyTab: 'read', activeStoryId: null, storyPage: 0, storyReadMode: 'teacher', storyQuizDone: false, storyQuizFb: '', storyHelpedWords: [],
       /* 10. Speaking Village */
       speakTab: 'phrases', speakTopicId: 'greet', roleplayIdx: 0, roleplayReply: null,
+      /* 11. Number Meadow (Số đếm tiếng Anh 0–20) */
+      numTab: 'explore', numSel: 1, numExtended: false, numPropIdx: 0,
+      numCounted: [], numActiveIdx: -1,
+      numListenMax: 10, numListenTask: null, numListenFb: '',
+      numCountTask: null, numCountFb: '', numCountTapped: [],
 
       resetTransientState() {
         EN_AUDIO.stop();
@@ -10979,7 +11012,7 @@
         this.zone = z;
         this.mode = 'explore';
         if (z === 'hub') {
-          EN_AUDIO.speakViThen('Chào con đến với Rừng Anh Ngữ! Ở đây có 10 khu vui học tiếng Anh chuẩn Mỹ. Con bấm nút Học cùng Cô Linh để đi theo lộ trình, hoặc chạm vào bất kỳ khu nào con thích nhé!', null, 'wave');
+          EN_AUDIO.speakViThen('Chào con đến với Rừng Anh Ngữ! Ở đây có 11 khu vui học tiếng Anh chuẩn Mỹ. Con bấm nút Học cùng Cô Linh để đi theo lộ trình, hoặc chạm vào bất kỳ khu nào con thích nhé!', null, 'wave');
           App.render();
           return;
         }
@@ -11010,6 +11043,11 @@
           EN_AUDIO.speakViThen('Chào con đến với Cây Truyện! Bài này có truyện bé tự đọc và truyện nghe hiểu tiếng Anh. Con chạm chọn một cuốn truyện mình thích để bắt đầu đọc cùng cô nhé!', null, 'teach');
         } else if (z === 'speaking') {
           EN_AUDIO.speakViThen('Chào con đến với Làng Giao Tiếp! Bài này con học các câu nói tiếng Anh hằng ngày. Con bấm Nghe mẫu, rồi bấm Ghi âm để nói và nghe lại giọng mình nhé!', null, 'teach');
+        } else if (z === 'numbers') {
+          this.numTab = 'explore';
+          this.numCounted = [];
+          this.numActiveIdx = -1;
+          EN_AUDIO.speakViThen('Chào con đến với Đồng Cỏ Số Đếm Tiếng Anh! Bài này con học đọc và đếm các số từ không đến hai mươi bằng tiếng Anh chuẩn Mỹ. Con chạm vào bất kỳ số nào để nghe và chạm đếm đồ vật cùng cô nhé!', null, 'teach');
         }
         App.render();
         if (z === 'alphabet') setTimeout(() => this.mountAlphaCanvas(), 50);
@@ -11050,7 +11088,7 @@
             <!-- VÙNG ĐIỀU HƯỚNG NHẤT QUÁN -->
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div class="flex items-center gap-2 flex-wrap">
-                <button class="btn-clay btn-clay-sm" style="min-height:48px;" onclick="${this.zone === 'hub' && this.mode === 'explore' ? "EN_AUDIO.stop();EN_STORE.pauseSession();App.go('home')" : "EN_APP.openZone('hub')"}">${this.zone === 'hub' && this.mode === 'explore' ? '← Trang chủ' : '← 10 Khu Rừng Anh Ngữ'}</button>
+                <button class="btn-clay btn-clay-sm" style="min-height:48px;" onclick="${this.zone === 'hub' && this.mode === 'explore' ? "EN_AUDIO.stop();EN_STORE.pauseSession();App.go('home')" : "EN_APP.openZone('hub')"}">${this.zone === 'hub' && this.mode === 'explore' ? '← Trang chủ' : '← 11 Khu Rừng Anh Ngữ'}</button>
                 <h2 style="font-size:22px;font-weight:900;margin:0;color:#146C38;">${this.mode === 'roadmap' ? 'Lộ Trình 24 Tuần (96 Phiên)' : this.mode === 'guided' ? 'Học Phonics Cùng Cô Linh' : this.zone === 'hub' ? 'Rừng Anh Ngữ — Smart Phonics V2.0 (US)' : zInfo.title}</h2>
               </div>
               <div class="vn-mode-switch">
@@ -11147,6 +11185,7 @@
         if (this.zone === 'vocab') return this.renderVocab();
         if (this.zone === 'writing') return this.renderWritingHouse();
         if (this.zone === 'stories') return this.renderStories();
+        if (this.zone === 'numbers') return this.renderNumbers();
         return this.renderSpeaking();
       },
 
@@ -12437,6 +12476,387 @@
                 </div>
               </div>`}
           </div>`;
+      },
+
+      /* =====================================================================
+         KHU 11: NUMBER MEADOW — ĐỒNG CỎ SỐ ĐẾM TIẾNG ANH 0–20 (CHUẨN MỸ)
+      ===================================================================== */
+      NUM_PROPS: [
+        { prop: 'apple', s: 'apple', p: 'apples', vi: 'quả táo' },
+        { prop: 'star',  s: 'star',  p: 'stars',  vi: 'ngôi sao' },
+        { prop: 'duck',  s: 'duck',  p: 'ducks',  vi: 'chú vịt' },
+        { prop: 'cat',   s: 'cat',   p: 'cats',   vi: 'chú mèo' }
+      ],
+
+      selectEnNumber(n) {
+        AudioFX.tap();
+        const item = EN_PHONICS_DB.getNumber(n);
+        this.numSel = item.n;
+        this.numCounted = [];
+        this.numActiveIdx = -1;
+        EN_STORE.touchActivity();
+        /* Phát trực tiếp từ số tiếng Anh chuẩn Mỹ (zero, one, two... twenty), KHÔNG nói thêm tiền tố phía trước */
+        EN_AUDIO.playWord(item.word, { caption: `${item.n} — ${item.word} (${item.vi})` });
+        App.render();
+      },
+
+      switchNumProp(idx) {
+        AudioFX.tap();
+        this.numPropIdx = idx % this.NUM_PROPS.length;
+        this.numCounted = [];
+        this.numActiveIdx = -1;
+        App.render();
+      },
+
+      tapNumberItem(idx) {
+        const i = Number(idx);
+        if (this.numCounted.includes(i)) {
+          EN_AUDIO.speakVi('Hình này con đếm rồi nhé!', 'encourage');
+          return;
+        }
+        AudioFX.tap();
+        this.numCounted.push(i);
+        this.numActiveIdx = i;
+        const count = this.numCounted.length;
+        const numObj = EN_PHONICS_DB.getNumber(count);
+        const pr = this.NUM_PROPS[this.numPropIdx % this.NUM_PROPS.length];
+        if (count === this.numSel) {
+          AudioFX.chimeSuccess();
+          const phrase = `${numObj.word} ${count === 1 ? pr.s : pr.p}`;
+          EN_AUDIO.playWord(numObj.word, {
+            caption: `${count} — ${numObj.word}!`,
+            onEnd: () => {
+              EN_AUDIO.timers.push(setTimeout(() => {
+                EN_AUDIO.playSentence(phrase, { caption: `Tuyệt vời! ${phrase}! (${count} ${pr.vi})` });
+              }, 180));
+            }
+          });
+        } else {
+          EN_AUDIO.playWord(numObj.word, { caption: `${count} — ${numObj.word}!` });
+        }
+        App.render();
+      },
+
+      playNumberCountAloud() {
+        const n = this.numSel;
+        const item = EN_PHONICS_DB.getNumber(n);
+        if (n === 0) {
+          EN_AUDIO.playWord('zero', { caption: '0 — zero (không có đồ vật nào trong giỏ)' });
+          return;
+        }
+        EN_AUDIO.stop();
+        const myTok = EN_AUDIO.token;
+        this.numCounted = [];
+        this.numActiveIdx = -1;
+        const pr = this.NUM_PROPS[this.numPropIdx % this.NUM_PROPS.length];
+        const delayMs = EN_AUDIO.isSlow() ? 980 : 680;
+        const step = (k) => {
+          if (myTok !== EN_AUDIO.token) return;
+          if (k <= n) {
+            const cObj = EN_PHONICS_DB.getNumber(k);
+            this.numCounted = Array.from({ length: k }, (_, j) => j);
+            this.numActiveIdx = k - 1;
+            EN_AUDIO.setCaption(`${k} — ${cObj.word}!`);
+            App.render();
+            EN_AUDIO.speakEnRaw(cObj.word, EN_AUDIO.isSlow() ? 0.70 : 0.88, () => {
+              if (myTok !== EN_AUDIO.token) return;
+              EN_AUDIO.timers.push(setTimeout(() => step(k + 1), EN_AUDIO.isSlow() ? 320 : 180));
+            });
+          } else {
+            this.numActiveIdx = -1;
+            const phrase = `${item.word} ${n === 1 ? pr.s : pr.p}`;
+            EN_AUDIO.setCaption(`${phrase}! (${n} ${pr.vi})`);
+            App.render();
+            EN_AUDIO.speakEnRaw(phrase, EN_AUDIO.isSlow() ? 0.72 : 0.88);
+          }
+        };
+        EN_AUDIO.lastReplayFn = () => this.playNumberCountAloud();
+        EN_AUDIO.timers.push(setTimeout(() => step(1), 40));
+      },
+
+      initNumListenQuiz(speakGuide = false) {
+        const maxN = this.numListenMax === 20 ? 20 : 10;
+        const pool = EN_PHONICS_DB.NUMBERS.filter(x => x.n <= maxN);
+        const prevN = this.numListenTask ? this.numListenTask.ans.n : -1;
+        const candidates = pool.filter(x => x.n !== prevN);
+        const ans = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+        const distractors = MATH_GENERATOR.shuffle(pool.filter(x => x.n !== ans.n)).slice(0, 3);
+        const choices = MATH_GENERATOR.shuffle([ans, ...distractors]);
+        this.numListenTask = {
+          id: 'en-num-listen-' + Date.now() + '-' + ans.n,
+          ans, choices, tries: 0, done: false
+        };
+        this.numListenFb = '';
+        if (speakGuide) {
+          EN_AUDIO.speakViThen(
+            'Trò chơi nghe số tiếng Anh! Con hãy lắng nghe thật kỹ rồi chạm vào thẻ số đúng ở bên dưới nhé!',
+            () => EN_AUDIO.playWord(ans.word, { assessment: true }),
+            'guide',
+            () => EN_AUDIO.playWord(ans.word, { assessment: true })
+          );
+        } else {
+          EN_AUDIO.setCaption('Con hãy lắng nghe số tiếng Anh bí mật rồi chạm vào thẻ số đúng nhé!');
+          EN_AUDIO.playWord(ans.word, { assessment: true });
+        }
+      },
+
+      pickNumListen(n) {
+        const t = this.numListenTask;
+        if (!t || t.done) return;
+        t.tries++;
+        if (Number(n) === t.ans.n) {
+          t.done = true;
+          AudioFX.chimeSuccess();
+          EN_ASSESSMENT.recordAttempt({
+            zoneId: 'numbers', skillId: 'en_numbers', taskId: t.id,
+            firstAttemptOk: t.tries === 1, tries: t.tries, hintsUsed: [], finalOk: true, formatKey: 'num_listen'
+          });
+          EN_REWARDS.awardStar(t.id, 1);
+          this.numListenFb = `Chính xác! ${t.ans.n} — "${t.ans.word}" (${t.ans.vi})!`;
+          EN_AUDIO.speakViThen(
+            `Chính xác! Số ${t.ans.n} trong tiếng Anh đọc là`,
+            () => EN_AUDIO.playWord(t.ans.word, { caption: `${t.ans.n} — ${t.ans.word} (${t.ans.vi})` }),
+            'praise'
+          );
+        } else {
+          AudioFX.gentleRetry();
+          EN_ASSESSMENT.recordAttempt({
+            zoneId: 'numbers', skillId: 'en_numbers', taskId: t.id,
+            firstAttemptOk: false, tries: t.tries, hintsUsed: [], finalOk: false, formatKey: 'num_listen'
+          });
+          this.numListenFb = 'Chưa đúng rồi! Con bấm loa nghe lại số bí mật và thử chọn lại nhé!';
+          EN_AUDIO.speakViThen(
+            'Chưa đúng rồi, con lắng nghe lại số bí mật thật kỹ nhé!',
+            () => EN_AUDIO.playWord(t.ans.word, { assessment: true }),
+            'encourage',
+            () => EN_AUDIO.playWord(t.ans.word, { assessment: true })
+          );
+        }
+        App.render();
+      },
+
+      initNumCountQuiz(speakGuide = false) {
+        const pool = EN_PHONICS_DB.NUMBERS.slice(1, 11);
+        const prevN = this.numCountTask ? this.numCountTask.ans.n : -1;
+        const candidates = pool.filter(x => x.n !== prevN);
+        const ans = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+        const distractors = MATH_GENERATOR.shuffle(pool.filter(x => x.n !== ans.n)).slice(0, 3);
+        const choices = MATH_GENERATOR.shuffle([ans, ...distractors]);
+        const propObj = this.NUM_PROPS[Math.floor(Math.random() * this.NUM_PROPS.length)];
+        this.numCountTask = {
+          id: 'en-num-count-' + Date.now() + '-' + ans.n,
+          ans, propObj, choices, tries: 0, done: false
+        };
+        this.numCountTapped = [];
+        this.numCountFb = '';
+        if (speakGuide) {
+          EN_AUDIO.speakViThen(
+            'Trò chơi đếm hình tiếng Anh! Con chạm đếm các đồ vật trong khung rồi chọn đúng thẻ số tiếng Anh ở bên dưới nhé!',
+            null,
+            'guide'
+          );
+        } else {
+          EN_AUDIO.setCaption('Con hãy đếm xem trong khung có bao nhiêu đồ vật rồi chọn đúng số tiếng Anh nhé!');
+        }
+      },
+
+      tapNumCountItem(idx) {
+        const t = this.numCountTask;
+        if (!t || t.done) return;
+        const i = Number(idx);
+        if (this.numCountTapped.includes(i)) {
+          EN_AUDIO.speakVi('Hình này con đếm rồi nhé!', 'encourage');
+          return;
+        }
+        AudioFX.tap();
+        this.numCountTapped.push(i);
+        const cObj = EN_PHONICS_DB.getNumber(this.numCountTapped.length);
+        EN_AUDIO.playWord(cObj.word, { assessment: true });
+        App.render();
+      },
+
+      pickNumCount(n) {
+        const t = this.numCountTask;
+        if (!t || t.done) return;
+        t.tries++;
+        const hints = this.numCountTapped.length ? ['count_help'] : [];
+        if (Number(n) === t.ans.n) {
+          t.done = true;
+          AudioFX.chimeSuccess();
+          EN_ASSESSMENT.recordAttempt({
+            zoneId: 'numbers', skillId: 'en_numbers', taskId: t.id,
+            firstAttemptOk: t.tries === 1, tries: t.tries, hintsUsed: hints, finalOk: true, formatKey: 'num_count'
+          });
+          EN_REWARDS.awardStar(t.id, 1);
+          const phrase = `${t.ans.word} ${t.ans.n === 1 ? t.propObj.s : t.propObj.p}`;
+          this.numCountFb = `Giỏi quá! Có tất cả ${t.ans.n} ${t.propObj.vi} — "${phrase}"!`;
+          EN_AUDIO.speakViThen(
+            `Giỏi quá! Có tất cả ${t.ans.n} ${t.propObj.vi}!`,
+            () => EN_AUDIO.playSentence(phrase, { caption: `${t.ans.n} — ${phrase}! (${t.ans.n} ${t.propObj.vi})` }),
+            'praise'
+          );
+        } else {
+          AudioFX.gentleRetry();
+          EN_ASSESSMENT.recordAttempt({
+            zoneId: 'numbers', skillId: 'en_numbers', taskId: t.id,
+            firstAttemptOk: false, tries: t.tries, hintsUsed: hints, finalOk: false, formatKey: 'num_count'
+          });
+          this.numCountFb = 'Chưa đúng rồi! Con chạm từng hình để đếm lại chậm rãi bằng tiếng Anh nhé!';
+          EN_AUDIO.speakVi('Chưa đúng rồi, con thử chạm từng hình để đếm lại cùng cô nhé!', 'encourage');
+        }
+        App.render();
+      },
+
+      renderNumbers() {
+        const cur = EN_PHONICS_DB.getNumber(this.numSel);
+        const pr = this.NUM_PROPS[this.numPropIdx % this.NUM_PROPS.length];
+        const visibleNums = this.numExtended ? EN_PHONICS_DB.NUMBERS : EN_PHONICS_DB.NUMBERS.slice(0, 11);
+
+        const renderCountItem = (idx) => {
+          const isDone = this.numCounted.includes(idx);
+          const isActive = this.numActiveIdx === idx;
+          const orderNum = isDone ? this.numCounted.indexOf(idx) + 1 : '';
+          return `
+            <button onclick="EN_APP.tapNumberItem(${idx})"
+              style="position:relative;padding:8px;border-radius:18px;border:3px solid ${isActive ? '#F59E0B' : isDone ? '#48C774' : '#D9F2C5'};background:${isActive ? '#FFF8DB' : isDone ? '#ECFDF5' : '#FFF'};transform:${isActive ? 'scale(1.08)' : 'scale(1)'};transition:all .15s;cursor:pointer;">
+              ${ClayArt.propSVG(pr.prop, 54)}
+              ${isDone ? `<span style="position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:#146C38;color:#FFF;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.18);">${orderNum}</span>` : ''}
+            </button>`;
+        };
+
+        return `
+          <div class="vn-right-pane">
+            <div class="math-subtabs">
+              <button class="btn-clay btn-clay-sm ${this.numTab === 'explore' ? 'btn-clay-green' : ''}" onclick="EN_APP.numTab='explore';EN_AUDIO.speakViThen('Chế độ khám phá số đếm tiếng Anh! Con chạm vào bất kỳ số nào từ không đến hai mươi để nghe phát âm chuẩn Mỹ và chạm đếm đồ vật nhé!',null,'teach');App.render();">🔢 Khám phá số 0–20</button>
+              <button class="btn-clay btn-clay-sm ${this.numTab === 'listen' ? 'btn-clay-blue' : ''}" onclick="EN_APP.numTab='listen';EN_APP.initNumListenQuiz(true);App.render();">🎧 Nghe số → Chọn đúng</button>
+              <button class="btn-clay btn-clay-sm ${this.numTab === 'count' ? 'btn-clay-amber' : ''}" onclick="EN_APP.numTab='count';EN_APP.initNumCountQuiz(true);App.render();">🍎 Đếm hình → Chọn số</button>
+            </div>
+
+            ${this.numTab === 'explore' ? `
+              <!-- BẢNG CHỌN SỐ 0–10 / MỞ RỘNG 11–20 TẠI CHỖ -->
+              <div style="background:#FFFDF8;border:2.5px solid #BFE8A2;border-radius:20px;padding:10px 12px;margin-bottom:14px;">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span style="font-size:13px;font-weight:900;color:#146C38;">Chạm chọn số để nghe phát âm chuẩn Mỹ ngay tại chỗ:</span>
+                  <button class="btn-clay btn-clay-sm ${this.numExtended ? 'btn-clay-amber' : ''}" style="min-height:36px;padding:0 12px;font-size:12.5px;" onclick="EN_APP.numExtended=!EN_APP.numExtended;if(!EN_APP.numExtended&&EN_APP.numSel>10)EN_APP.numSel=10;AudioFX.tap();App.render();">
+                    ${this.numExtended ? 'Thu gọn 0–10' : '➕ Mở rộng 11–20'}
+                  </button>
+                </div>
+                <div class="flex flex-wrap gap-2 justify-center" id="en-num-strip">
+                  ${visibleNums.map(x => `
+                    <button class="btn-clay btn-clay-sm ${x.n === cur.n ? 'btn-clay-green' : ''}" style="min-width:48px;min-height:46px;padding:0 10px;font-size:17px;" onclick="EN_APP.selectEnNumber(${x.n})">
+                      ${x.n}
+                    </button>`).join('')}
+                </div>
+              </div>
+
+              <!-- BỐ CỤC 2 CỘT TRÊN IPAD NGANG -->
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                <!-- CỘT TRÁI: CHỮ SỐ, TỪ TIẾNG ANH, PHÁT ÂM -->
+                <div class="md:col-span-5 text-center" style="background:linear-gradient(180deg,#FFFFFF 0%,#F2FBF4 100%);border:3px solid #BFE8A2;border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+                  <div id="en-num-big" style="font-size:86px;line-height:1;font-weight:900;color:#146C38;text-shadow:0 4px 0 #D9F2C5;">${cur.n}</div>
+                  <div id="en-num-word" style="font-size:34px;font-weight:900;color:#145A96;margin-top:6px;">${cur.word}</div>
+                  <div style="font-size:15px;font-weight:800;color:var(--ink-soft);margin-top:2px;">${cur.vi} <span style="font-family:monospace;color:#64748B;">${cur.ipa}</span></div>
+                  <div class="flex flex-wrap justify-center gap-2 mt-4">
+                    <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="EN_AUDIO.playWord('${cur.word}',{caption:'${cur.n} — ${cur.word} (${cur.vi})'})">🔊 Nghe số (US)</button>
+                    <button class="btn-clay btn-clay-sm btn-clay-green" onclick="EN_APP.playNumberCountAloud()">${cur.n === 0 ? '🔊 Nghe số 0' : `🔊 Đếm 1 → ${cur.n} (US)`}</button>
+                  </div>
+                  ${cur.n > 0 ? `<button class="btn-clay btn-clay-sm mt-2" style="min-height:38px;font-size:12.5px;" onclick="EN_APP.numCounted=[];EN_APP.numActiveIdx=-1;AudioFX.tap();App.render();">↻ Đặt lại bộ đếm</button>` : ''}
+                </div>
+
+                <!-- CỘT PHẢI: VÙNG CHẠM ĐẾM ĐỒ VẬT (KHUNG 10 / 2 KHUNG 10 CHO 11–20) -->
+                <div class="md:col-span-7" style="background:#FFFDF8;border:3px solid #D9F2C5;border-radius:24px;padding:16px;">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span style="font-size:14.5px;font-weight:900;color:#146C38;">
+                      ${cur.n === 0 ? 'Giỏ trống — Số 0 (zero):' : `Chạm từng hình để đếm (${this.numCounted.length}/${cur.n}):`}
+                    </span>
+                    <div class="flex flex-wrap gap-1">
+                      ${this.NUM_PROPS.map((item, idx) => `
+                        <button class="btn-clay btn-clay-sm ${idx === this.numPropIdx ? 'btn-clay-amber' : ''}" style="min-height:34px;padding:0 10px;font-size:12px;" onclick="EN_APP.switchNumProp(${idx})">
+                          ${item.p}
+                        </button>`).join('')}
+                    </div>
+                  </div>
+
+                  ${cur.n === 0 ? `
+                    <div class="text-center py-8" style="background:#F8FAFC;border:2.5px dashed #CBD5E1;border-radius:20px;">
+                      <div style="font-size:44px;margin-bottom:6px;">🧺</div>
+                      <div style="font-size:20px;font-weight:900;color:#145A96;">Zero!</div>
+                      <div style="font-size:14px;font-weight:700;color:var(--ink-soft);margin-top:4px;">Không có đồ vật nào trong giỏ. Tiếng Anh gọi là <b>zero</b>!</div>
+                    </div>`
+                  : cur.n <= 10 ? `
+                    <div id="en-num-stage" class="flex flex-wrap justify-center gap-3 py-3">
+                      ${Array.from({ length: cur.n }, (_, idx) => renderCountItem(idx)).join('')}
+                    </div>`
+                  : `
+                    <div id="en-num-stage" class="space-y-3">
+                      <div style="background:#F2FBF4;border:2px solid #BFE8A2;border-radius:18px;padding:10px;">
+                        <div style="font-size:12px;font-weight:900;color:#146C38;margin-bottom:6px;">Nhóm 1: 10 (ten)</div>
+                        <div class="flex flex-wrap justify-center gap-2">
+                          ${Array.from({ length: 10 }, (_, idx) => renderCountItem(idx)).join('')}
+                        </div>
+                      </div>
+                      <div style="background:#FFF8EB;border:2px solid #FDE68A;border-radius:18px;padding:10px;">
+                        <div style="font-size:12px;font-weight:900;color:#92400E;margin-bottom:6px;">Nhóm 2: thêm ${cur.n - 10} (${EN_PHONICS_DB.getNumber(cur.n - 10).word})</div>
+                        <div class="flex flex-wrap justify-center gap-2">
+                          ${Array.from({ length: cur.n - 10 }, (_, j) => renderCountItem(10 + j)).join('')}
+                        </div>
+                      </div>
+                    </div>`}
+                </div>
+              </div>`
+            : this.numTab === 'listen' ? (() => {
+              if (!this.numListenTask) this.initNumListenQuiz(false);
+              const t = this.numListenTask;
+              return `
+                <div class="text-center" style="background:#FFFDF8;border:3px solid #BFE8A2;border-radius:24px;padding:18px;max-width:600px;margin:0 auto;">
+                  <div class="flex flex-wrap justify-center gap-2 mb-3">
+                    <button class="btn-clay btn-clay-sm ${this.numListenMax === 10 ? 'btn-clay-green' : ''}" onclick="EN_APP.numListenMax=10;EN_APP.initNumListenQuiz(false);App.render();">Phạm vi 0–10</button>
+                    <button class="btn-clay btn-clay-sm ${this.numListenMax === 20 ? 'btn-clay-amber' : ''}" onclick="EN_APP.numListenMax=20;EN_APP.initNumListenQuiz(false);App.render();">Phạm vi 0–20</button>
+                  </div>
+                  <div style="font-size:17px;font-weight:900;color:#145A96;margin-bottom:10px;">Nghe số tiếng Anh bí mật rồi chạm vào thẻ số đúng!</div>
+                  <button class="btn-clay btn-clay-blue mb-4" onclick="EN_AUDIO.playWord('${t.ans.word}',{assessment:true})">🔊 Nghe số bí mật (US)</button>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                    ${t.choices.map(c => `
+                      <button class="answer-tile ${t.done && c.n === t.ans.n ? 'border-green-500' : ''}" style="padding:16px 8px;" onclick="EN_APP.pickNumListen(${c.n})">
+                        <div style="font-size:34px;font-weight:900;color:#146C38;">${c.n}</div>
+                        ${t.done && c.n === t.ans.n ? `<div style="font-size:13px;font-weight:800;color:#145A96;">${c.word}</div>` : ''}
+                      </button>`).join('')}
+                  </div>
+                  ${this.numListenFb ? `<div style="font-size:15px;font-weight:800;color:${t.done ? '#146C38' : '#B45309'};margin-bottom:10px;">${this.numListenFb}</div>` : ''}
+                  ${t.done ? `<button class="btn-clay btn-clay-green" onclick="EN_APP.initNumListenQuiz(false);App.render();">Số tiếp theo →</button>` : ''}
+                </div>`;
+            })()
+            : (() => {
+              if (!this.numCountTask) this.initNumCountQuiz(false);
+              const t = this.numCountTask;
+              return `
+                <div class="text-center" style="background:#FFFDF8;border:3px solid #FDE68A;border-radius:24px;padding:18px;max-width:640px;margin:0 auto;">
+                  <div style="font-size:17px;font-weight:900;color:#92400E;margin-bottom:6px;">Trong khung có bao nhiêu ${t.propObj.vi}?</div>
+                  <div style="font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:10px;">Con có thể chạm vào từng hình để đếm bằng tiếng Anh (one, two, three...) nhé!</div>
+                  <div class="flex flex-wrap justify-center gap-3 p-4 mb-4" style="background:#FFF;border:2.5px solid #D9F2C5;border-radius:20px;">
+                    ${Array.from({ length: t.ans.n }, (_, idx) => {
+                      const tapped = this.numCountTapped.includes(idx);
+                      const orderNum = tapped ? this.numCountTapped.indexOf(idx) + 1 : '';
+                      return `
+                        <button onclick="EN_APP.tapNumCountItem(${idx})"
+                          style="position:relative;padding:6px;border-radius:16px;border:2.5px solid ${tapped ? '#48C774' : '#E2E8F0'};background:${tapped ? '#ECFDF5' : '#FFF'};cursor:pointer;">
+                          ${ClayArt.propSVG(t.propObj.prop, 52)}
+                          ${tapped ? `<span style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#146C38;color:#FFF;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;">${orderNum}</span>` : ''}
+                        </button>`;
+                    }).join('')}
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                    ${t.choices.map(c => `
+                      <button class="answer-tile ${t.done && c.n === t.ans.n ? 'border-green-500' : ''}" style="padding:12px 8px;" onclick="EN_APP.pickNumCount(${c.n})">
+                        <div style="font-size:28px;font-weight:900;color:#146C38;">${c.n}</div>
+                        <div style="font-size:14px;font-weight:800;color:#145A96;">${c.word}</div>
+                      </button>`).join('')}
+                  </div>
+                  ${this.numCountFb ? `<div style="font-size:15px;font-weight:800;color:${t.done ? '#146C38' : '#B45309'};margin-bottom:10px;">${this.numCountFb}</div>` : ''}
+                  ${t.done ? `<button class="btn-clay btn-clay-green" onclick="EN_APP.initNumCountQuiz(false);App.render();">Câu đếm tiếp theo →</button>` : ''}
+                </div>`;
+            })()}
+          </div>`;
       }
     };
 
@@ -12511,7 +12931,7 @@
             </div>
 
             <button class="btn-clay btn-clay-sm" style="width:100%;" onclick="EN_PARENT_ANALYTICS.toggleDetail()">
-              ${this.expanded ? '▴ Thu gọn bản đồ 18 kỹ năng tiếng Anh' : '▾ Xem chi tiết bản đồ 18 kỹ năng tiếng Anh'}
+              ${this.expanded ? `▴ Thu gọn bản đồ ${EN_PHONICS_DB.SKILLS.length} kỹ năng tiếng Anh` : `▾ Xem chi tiết bản đồ ${EN_PHONICS_DB.SKILLS.length} kỹ năng tiếng Anh`}
             </button>
             ${this.expanded ? `
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mt-2" style="font-size:12px;">
