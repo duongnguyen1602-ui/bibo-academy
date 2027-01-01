@@ -4,17 +4,55 @@
    - Network-first for HTML so GitHub Pages updates arrive immediately when online
    - Instant cache fallback when iPad is offline / Airplane Mode
    ========================================================================= */
-const CACHE_NAME = 'bibo-academy-offline-v64-4';
-const RUNTIME_CACHE = 'bibo-academy-runtime-v64-4';
+const CACHE_NAME = 'bibo-academy-offline-v64-5';
+const RUNTIME_CACHE = 'bibo-academy-runtime-v64-5';
 
 const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icons/apple-touch-icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/favicon-64.png'
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icons/apple-touch-icon-180.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/favicon-64.png",
+  "./audio/vi/v_0cc175b9.mp3",
+  "./audio/vi/v_10b10db4.mp3",
+  "./audio/vi/v_10c7593d.mp3",
+  "./audio/vi/v_12a46147.mp3",
+  "./audio/vi/v_1674669e.mp3",
+  "./audio/vi/v_22405423.mp3",
+  "./audio/vi/v_296d06af.mp3",
+  "./audio/vi/v_2b0e7104.mp3",
+  "./audio/vi/v_2ce5c319.mp3",
+  "./audio/vi/v_36b7148a.mp3",
+  "./audio/vi/v_3cab2588.mp3",
+  "./audio/vi/v_3ccb26cb.mp3",
+  "./audio/vi/v_432cd3a0.mp3",
+  "./audio/vi/v_4fafb584.mp3",
+  "./audio/vi/v_4ff05f1b.mp3",
+  "./audio/vi/v_5435c69e.mp3",
+  "./audio/vi/v_56bc3371.mp3",
+  "./audio/vi/v_690382dd.mp3",
+  "./audio/vi/v_703493b4.mp3",
+  "./audio/vi/v_7b774eff.mp3",
+  "./audio/vi/v_7be523c7.mp3",
+  "./audio/vi/v_7d930cb8.mp3",
+  "./audio/vi/v_8397e523.mp3",
+  "./audio/vi/v_898e3ca1.mp3",
+  "./audio/vi/v_8c18d3bc.mp3",
+  "./audio/vi/v_8d7cc2ad.mp3",
+  "./audio/vi/v_92dc985f.mp3",
+  "./audio/vi/v_a4b6c578.mp3",
+  "./audio/vi/v_a4dbfd6a.mp3",
+  "./audio/vi/v_af655963.mp3",
+  "./audio/vi/v_b4b00764.mp3",
+  "./audio/vi/v_c398641f.mp3",
+  "./audio/vi/v_d77fdd35.mp3",
+  "./audio/vi/v_d9567975.mp3",
+  "./audio/vi/v_e1671797.mp3",
+  "./audio/vi/v_ef6cc862.mp3",
+  "./audio/vi/v_f071921d.mp3",
+  "./audio/vi/v_f6c240ac.mp3"
 ];
 
 self.addEventListener('install', (event) => {
