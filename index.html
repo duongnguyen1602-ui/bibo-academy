@@ -3265,89 +3265,302 @@
       { id: 'stroke-khuyet', name: 'Nét khuyết trên', sample: 'stroke_khuyet', note: 'Đưa lên cao chạm đường kẻ 6 (5 ô ly), vòng sang trái kéo thẳng xuống đường kẻ 1.' }
     ];
 
-    const VN_STROKE_PATHS = {
-      /* 6 nét cơ bản */
-      stroke_thang: [[[0,2],[0,0]]],
-      stroke_ngang: [[[-1,1],[1,1]]],
-      stroke_xien: [[[-0.8,2],[0.8,0]]],
-      stroke_cong: [[[0.7,1.6],[0.4,2],[-0.3,2],[-0.8,1.3],[-0.8,0.6],[-0.3,0],[0.4,0],[0.8,0.7],[0.7,1.6]]],
-      stroke_moc: [[[-0.4,2],[-0.4,0.4],[-0.1,0],[0.4,0.1],[0.8,0.6]]],
-      stroke_khuyet: [[[-0.6,1],[0.2,3.2],[0.6,4.6],[0.2,5],[-0.3,4.5],[-0.3,0]]],
-
-      /* 29 chữ thường chuẩn cao độ ô ly */
-      a: [[[0.5,1.6],[0.1,2],[-0.5,1.8],[-0.8,1],[-0.5,0.2],[0.1,0],[0.5,0.5],[0.5,1.6]], [[0.5,2],[0.5,0.4],[0.7,0],[1.0,0.4]]],
-      ă: [[[0.5,1.6],[0.1,2],[-0.5,1.8],[-0.8,1],[-0.5,0.2],[0.1,0],[0.5,0.5],[0.5,1.6]], [[0.5,2],[0.5,0.4],[0.7,0],[1.0,0.4]], [[-0.4,2.8],[0,2.4],[0.4,2.8]]],
-      â: [[[0.5,1.6],[0.1,2],[-0.5,1.8],[-0.8,1],[-0.5,0.2],[0.1,0],[0.5,0.5],[0.5,1.6]], [[0.5,2],[0.5,0.4],[0.7,0],[1.0,0.4]], [[-0.4,2.4],[0,2.9],[0.4,2.4]]],
-      b: [[[-0.9,1],[-0.2,3.2],[0.2,4.7],[-0.2,5],[-0.6,4.5],[-0.6,0.4],[-0.2,0],[0.4,0.1],[0.7,0.8],[0.5,1.6],[0.1,1.9],[0.6,1.8]]],
-      c: [[[0.7,1.6],[0.3,2],[-0.4,1.9],[-0.8,1],[-0.4,0.1],[0.3,0],[0.8,0.4]]],
-      d: [[[0.5,1.6],[0.1,2],[-0.5,1.8],[-0.8,1],[-0.5,0.2],[0.1,0],[0.5,0.5],[0.5,1.6]], [[0.5,4],[0.5,0.4],[0.7,0],[1.0,0.4]]],
-      đ: [[[0.5,1.6],[0.1,2],[-0.5,1.8],[-0.8,1],[-0.5,0.2],[0.1,0],[0.5,0.5],[0.5,1.6]], [[0.5,4],[0.5,0.4],[0.7,0],[1.0,0.4]], [[0.0,3.2],[1.0,3.2]]],
-      e: [[[-0.7,0.7],[0.1,1.1],[0.6,1.6],[0.2,2],[-0.5,1.8],[-0.8,0.9],[-0.4,0.1],[0.3,0],[0.8,0.5]]],
-      ê: [[[-0.7,0.7],[0.1,1.1],[0.6,1.6],[0.2,2],[-0.5,1.8],[-0.8,0.9],[-0.4,0.1],[0.3,0],[0.8,0.5]], [[-0.4,2.4],[0,2.9],[0.4,2.4]]],
-      g: [[[0.5,1.6],[0.1,2],[-0.5,1.8],[-0.8,1],[-0.5,0.2],[0.1,0],[0.5,0.5],[0.5,1.6]], [[0.5,2],[0.5,-2.5],[0.1,-3],[-0.3,-2.5],[0.2,-1.1],[0.9,0.6]]],
-      h: [[[-1.0,1],[-0.3,3.2],[0.1,4.7],[-0.3,5],[-0.7,4.5],[-0.7,0]], [[-0.7,1.2],[-0.2,2],[0.4,1.8],[0.4,0.3],[0.6,0],[0.9,0.4]]],
-      i: [[[-0.4,1.3],[0,2],[0,0.3],[0.2,0],[0.6,0.4]], [[0,2.6],[0.05,2.65]]],
-      k: [[[-1.0,1],[-0.3,3.2],[0.1,4.7],[-0.3,5],[-0.7,4.5],[-0.7,0]], [[-0.7,1.2],[0,2],[0.5,1.8],[0.4,1.2],[-0.1,1.0],[0.4,0.8],[0.5,0.2],[0.7,0],[1.0,0.4]]],
-      l: [[[-0.6,1],[0.1,3.2],[0.5,4.7],[0.1,5],[-0.3,4.5],[-0.3,0.3],[0.0,0],[0.5,0.4]]],
-      m: [[[-1.4,1.5],[-1.1,2],[-0.8,1.7],[-0.8,0]], [[-0.8,1.5],[-0.4,2],[0,1.7],[0,0]], [[0,1.5],[0.4,2],[0.8,1.7],[0.8,0.3],[1.0,0],[1.3,0.4]]],
-      n: [[[-0.9,1.5],[-0.5,2],[-0.2,1.7],[-0.2,0]], [[-0.2,1.5],[0.2,2],[0.6,1.7],[0.6,0.3],[0.8,0],[1.1,0.4]]],
-      o: [[[0.7,1.5],[0.3,2],[-0.4,1.9],[-0.8,1],[-0.4,0.1],[0.3,0],[0.8,0.9],[0.7,1.5]]],
-      ô: [[[0.7,1.5],[0.3,2],[-0.4,1.9],[-0.8,1],[-0.4,0.1],[0.3,0],[0.8,0.9],[0.7,1.5]], [[-0.4,2.4],[0,2.9],[0.4,2.4]]],
-      ơ: [[[0.7,1.5],[0.3,2],[-0.4,1.9],[-0.8,1],[-0.4,0.1],[0.3,0],[0.8,0.9],[0.7,1.5]], [[0.8,2.1],[1.1,1.8],[0.85,1.4]]],
-      p: [[[-0.8,1.4],[-0.4,2],[-0.4,-2]], [[-0.4,1.4],[0.1,2],[0.6,1.7],[0.6,0.3],[0.8,0],[1.1,0.4]]],
-      q: [[[0.5,1.6],[0.1,2],[-0.5,1.8],[-0.8,1],[-0.5,0.2],[0.1,0],[0.5,0.5],[0.5,1.6]], [[0.5,2],[0.5,-2]]],
-      r: [[[-0.7,0],[0,2],[0.2,2.2],[-0.1,2.0],[0.4,1.9],[0.4,0.3],[0.6,0],[0.9,0.4]]],
-      s: [[[-0.6,0],[0,2],[0.2,2.2],[0.5,1.4],[0.6,0.5],[0.1,0],[-0.4,0.2]]],
-      t: [[[-0.5,1.4],[0,2],[0,3],[0,0.3],[0.3,0],[0.7,0.4]], [[-0.5,2],[0.5,2]]],
-      u: [[[-0.9,1.4],[-0.6,2],[-0.6,0.4],[-0.3,0],[0.2,0.3],[0.4,1.2]], [[0.4,2],[0.4,0.3],[0.6,0],[1.0,0.4]]],
-      ư: [[[-0.9,1.4],[-0.6,2],[-0.6,0.4],[-0.3,0],[0.2,0.3],[0.4,1.2]], [[0.4,2],[0.4,0.3],[0.6,0],[1.0,0.4]], [[0.6,2.2],[0.9,1.9],[0.65,1.5]]],
-      v: [[[-0.9,1.6],[-0.5,2],[-0.3,0.4],[0,0],[0.5,0.6],[0.7,2],[1.0,1.8]]],
-      x: [[[-0.8,1.7],[-0.3,2],[0,1.2],[-0.3,0.1],[-0.8,0.3]], [[0.8,1.7],[0.3,2],[0,1.2],[0.3,0.1],[0.8,0.3]]],
-      y: [[[-0.9,1.4],[-0.5,2],[-0.5,0.4],[-0.2,0],[0.3,0.3],[0.5,1.2]], [[0.5,2],[0.5,-2.5],[0.1,-3],[-0.3,-2.5],[0.2,-1.1],[0.9,0.6]]],
-
-      /* 29 chữ hoa (cao 5 ô ly) */
-      A: [[[-1.2,0],[-0.3,2.8],[0,5]], [[0,5],[0.4,2.5],[1.1,0]], [[-0.7,1.8],[0.8,1.8]]],
-      Ă: [[[-1.2,0],[-0.3,2.8],[0,5]], [[0,5],[0.4,2.5],[1.1,0]], [[-0.7,1.8],[0.8,1.8]], [[-0.4,5.6],[0,5.2],[0.4,5.6]]],
-      Â: [[[-1.2,0],[-0.3,2.8],[0,5]], [[0,5],[0.4,2.5],[1.1,0]], [[-0.7,1.8],[0.8,1.8]], [[-0.4,5.2],[0,5.7],[0.4,5.2]]],
-      B: [[[-0.6,5],[-0.6,0]], [[-0.6,5],[0.5,4.9],[0.9,3.8],[0.4,2.7],[-0.6,2.6],[0.6,2.4],[1.0,1.2],[0.5,0.1],[-0.6,0]]],
-      C: [[[1.0,4.2],[0.4,5],[-0.5,4.8],[-1.1,2.6],[-0.6,0.2],[0.4,0],[1.1,0.8]]],
-      D: [[[-0.6,5],[-0.6,0]], [[-0.6,5],[0.6,4.8],[1.1,2.6],[0.6,0.2],[-0.6,0]]],
-      Đ: [[[-0.6,5],[-0.6,0]], [[-0.6,5],[0.6,4.8],[1.1,2.6],[0.6,0.2],[-0.6,0]], [[-1.1,2.6],[0.2,2.6]]],
-      E: [[[0.9,5],[-0.6,5],[-0.6,0],[1.0,0]], [[-0.6,2.6],[0.6,2.6]]],
-      Ê: [[[0.9,5],[-0.6,5],[-0.6,0],[1.0,0]], [[-0.6,2.6],[0.6,2.6]], [[-0.4,5.2],[0,5.7],[0.4,5.2]]],
-      G: [[[1.0,4.2],[0.4,5],[-0.5,4.8],[-1.1,2.6],[-0.6,0.2],[0.4,0],[1.0,0.8],[1.0,2.2],[0.1,2.2]]],
-      H: [[[-0.8,5],[-0.8,0]], [[0.8,5],[0.8,0]], [[-0.8,2.6],[0.8,2.6]]],
-      I: [[[0,5],[0,0]], [[-0.5,5],[0.5,5]], [[-0.5,0],[0.5,0]]],
-      K: [[[-0.8,5],[-0.8,0]], [[0.9,5],[-0.8,2.4]], [[-0.3,2.9],[1.0,0]]],
-      L: [[[-0.7,5],[-0.7,0],[1.0,0]]],
-      M: [[[-1.2,0],[-1.0,5],[0,1.4],[1.0,5],[1.2,0]]],
-      N: [[[-0.9,0],[-0.9,5],[0.9,0],[0.9,5]]],
-      O: [[[0.9,3.8],[0.4,5],[-0.4,5],[-1.1,2.6],[-0.5,0.1],[0.4,0],[1.1,2.4],[0.9,3.8]]],
-      Ô: [[[0.9,3.8],[0.4,5],[-0.4,5],[-1.1,2.6],[-0.5,0.1],[0.4,0],[1.1,2.4],[0.9,3.8]], [[-0.4,5.2],[0,5.7],[0.4,5.2]]],
-      Ơ: [[[0.9,3.8],[0.4,5],[-0.4,5],[-1.1,2.6],[-0.5,0.1],[0.4,0],[1.1,2.4],[0.9,3.8]], [[1.0,5.0],[1.4,4.5],[1.1,4.0]]],
-      P: [[[-0.7,5],[-0.7,0]], [[-0.7,5],[0.6,4.9],[1.0,3.7],[0.5,2.5],[-0.7,2.5]]],
-      Q: [[[0.9,3.8],[0.4,5],[-0.4,5],[-1.1,2.6],[-0.5,0.1],[0.4,0],[1.1,2.4],[0.9,3.8]], [[0.2,1.2],[1.2,-0.1]]],
-      R: [[[-0.7,5],[-0.7,0]], [[-0.7,5],[0.6,4.9],[1.0,3.7],[0.5,2.5],[-0.7,2.5]], [[0.1,2.5],[1.0,0]]],
-      S: [[[0.9,4.3],[0.3,5],[-0.6,4.7],[-0.8,3.6],[0,2.6],[0.9,1.6],[0.7,0.3],[-0.2,0],[-0.9,0.7]]],
-      T: [[[-1.0,5],[1.0,5]], [[0,5],[0,0]]],
-      U: [[[-0.9,5],[-0.9,1.2],[-0.5,0.1],[0.5,0.1],[0.9,1.2],[0.9,5]]],
-      Ư: [[[-0.9,5],[-0.9,1.2],[-0.5,0.1],[0.5,0.1],[0.9,1.2],[0.9,5]], [[1.0,5.0],[1.4,4.5],[1.1,4.0]]],
-      V: [[[-1.0,5],[0,0],[1.0,5]]],
-      X: [[[-0.9,5],[0.9,0]], [[0.9,5],[-0.9,0]]],
-      Y: [[[-1.0,5],[0,2.4],[1.0,5]], [[0,2.4],[0,0]]],
-
-      /* 10 chữ số chuẩn ô ly (cao 4 ô ly) */
-      '0': [[[0.6,3.2],[0.2,4],[-0.4,3.8],[-0.8,2],[-0.4,0.2],[0.2,0],[0.8,1.8],[0.6,3.2]]],
-      '1': [[[-0.5,3.0],[0.2,4],[0.2,0]]],
-      '2': [[[-0.7,3.2],[-0.2,4],[0.5,3.8],[0.7,2.9],[0.1,1.7],[-0.8,0],[0.9,0]]],
-      '3': [[[-0.6,3.4],[0,4],[0.6,3.5],[0.5,2.5],[-0.1,2.1],[0.7,1.6],[0.7,0.5],[0,0],[-0.7,0.4]]],
-      '4': [[[0.3,4],[-0.8,1.4],[0.9,1.4]], [[0.3,4],[0.3,0]]],
-      '5': [[[0.7,4],[-0.6,4],[-0.6,2.2],[0.2,2.4],[0.8,1.7],[0.7,0.5],[0,0],[-0.7,0.4]]],
-      '6': [[[0.6,3.6],[0.1,4],[-0.6,3.2],[-0.8,1.3],[-0.4,0.1],[0.4,0.1],[0.7,1.2],[0.2,2.1],[-0.6,1.6]]],
-      '7': [[[-0.8,4],[0.8,4],[-0.2,0]], [[-0.3,2.0],[0.6,2.0]]],
-      '8': [[[0.4,3.7],[0,4],[-0.6,3.5],[-0.5,2.6],[0.5,1.6],[0.7,0.6],[0,0],[-0.7,0.6],[-0.5,1.6],[0.5,2.6],[0.4,3.7]]],
-      '9': [[[0.6,3.1],[0.1,4],[-0.6,3.6],[-0.7,2.6],[-0.1,2.0],[0.6,2.5],[0.6,0.9],[0.1,0],[-0.6,0.3]]]
+    /* =========================================================================
+       STROKE_CURVES — BỘ SINH ĐƯỜNG CONG CHUẨN THƯ PHÁP Ô LY (CUNG ELIP + BÉZIER)
+       Mọi nét cong đều được lấy mẫu mật độ cao bằng phương trình cung tròn /
+       đường cong Bézier bậc 2 & bậc 3 thật, không dùng đa giác gấp khúc.
+    ========================================================================= */
+    const STROKE_CURVES = {
+      line(p0, p1, steps = 10) {
+        const out = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          out.push([+(p0[0] + (p1[0] - p0[0]) * t).toFixed(3), +(p0[1] + (p1[1] - p0[1]) * t).toFixed(3)]);
+        }
+        return out;
+      },
+      quad(p0, p1, p2, steps = 22) {
+        const out = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps, mt = 1 - t;
+          const x = mt * mt * p0[0] + 2 * mt * t * p1[0] + t * t * p2[0];
+          const y = mt * mt * p0[1] + 2 * mt * t * p1[1] + t * t * p2[1];
+          out.push([+x.toFixed(3), +y.toFixed(3)]);
+        }
+        return out;
+      },
+      cubic(p0, p1, p2, p3, steps = 28) {
+        const out = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps, mt = 1 - t;
+          const x = mt*mt*mt*p0[0] + 3*mt*mt*t*p1[0] + 3*mt*t*t*p2[0] + t*t*t*p3[0];
+          const y = mt*mt*mt*p0[1] + 3*mt*mt*t*p1[1] + 3*mt*t*t*p2[1] + t*t*t*p3[1];
+          out.push([+x.toFixed(3), +y.toFixed(3)]);
+        }
+        return out;
+      },
+      arc(cx, cy, rx, ry, startDeg, endDeg, steps = 36) {
+        const out = [];
+        for (let i = 0; i <= steps; i++) {
+          const deg = startDeg + (endDeg - startDeg) * (i / steps);
+          const rad = deg * Math.PI / 180;
+          out.push([+(cx + rx * Math.cos(rad)).toFixed(3), +(cy + ry * Math.sin(rad)).toFixed(3)]);
+        }
+        return out;
+      },
+      chain(...segs) {
+        const out = [];
+        segs.forEach((seg) => {
+          if (!seg || !seg.length) return;
+          seg.forEach((pt, idx) => {
+            if (idx === 0 && out.length) {
+              const prev = out[out.length - 1];
+              if (Math.hypot(prev[0] - pt[0], prev[1] - pt[1]) < 0.02) return;
+            }
+            out.push(pt);
+          });
+        });
+        return out;
+      },
+      /* Chấm tròn nhỏ (dấu i, j) */
+      dot(cx, cy) {
+        return [[cx, cy], [cx + 0.02, cy + 0.02]];
+      },
+      /* Dấu mũ ^ (â, ê, ô, Â, Ê, Ô) */
+      hat(cx, baseY, w = 0.42, h = 0.46) {
+        return this.chain(this.line([cx - w, baseY], [cx, baseY + h], 8), this.line([cx, baseY + h], [cx + w, baseY], 8));
+      },
+      /* Dấu trăng khuyết ˘ (ă, Ă) — đường cong mượt */
+      breve(cx, baseY, rx = 0.44, ry = 0.36) {
+        return this.arc(cx, baseY + ry, rx, ry, 200, 340, 20);
+      },
+      /* Dấu râu ơ, ư — móc cong mềm */
+      horn(x, y, s = 1) {
+        return this.cubic([x, y], [x + 0.42 * s, y - 0.05 * s], [x + 0.45 * s, y - 0.55 * s], [x + 0.04 * s, y - 0.62 * s], 20);
+      },
+      /* Nét cong kín chuẩn chữ thường (cao 2 ô ly, rộng ~1.5 ô ly) */
+      ovalLower(cx = -0.1, cy = 1, rx = 0.68, ry = 1.0) {
+        return this.arc(cx, cy, rx, ry, 36, 396, 44);
+      },
+      /* Nét móc ngược mượt (từ yTop xuống ĐK1 rồi hất cong lên phải) */
+      mocNguoc(x, yTop, hookRight = 0.52) {
+        return this.chain(
+          this.line([x, yTop], [x, 0.52], 12),
+          this.cubic([x, 0.52], [x, 0.02], [x + hookRight * 0.48, -0.04], [x + hookRight, 0.44], 22)
+        );
+      },
+      /* Nét khuyết trên chuẩn (cao 5 ô ly, vòng cong tròn đỉnh ĐK6) */
+      khuyetTren(xStem = -0.55, withBottomHook = false) {
+        const up = this.cubic([xStem - 0.45, 1.0], [xStem + 0.12, 2.35], [xStem + 0.78, 3.85], [xStem + 0.72, 4.58], 26);
+        const topLoop = this.cubic([xStem + 0.72, 4.58], [xStem + 0.66, 5.10], [xStem + 0.02, 5.10], [xStem, 4.42], 22);
+        if (!withBottomHook) {
+          return this.chain(up, topLoop, this.line([xStem, 4.42], [xStem, 0], 18));
+        }
+        return this.chain(up, topLoop, this.mocNguoc(xStem, 4.42, 0.62));
+      },
+      /* Nét khuyết dưới chuẩn (sâu -3 ô ly, vòng cong tròn đáy) */
+      khuyetDuoi(xStem = 0.52) {
+        return this.chain(
+          this.line([xStem, 2.0], [xStem, -2.28], 18),
+          this.cubic([xStem, -2.28], [xStem, -3.12], [xStem - 0.76, -3.12], [xStem - 0.78, -2.35], 24),
+          this.cubic([xStem - 0.78, -2.35], [xStem - 0.80, -1.65], [xStem - 0.15, -0.65], [xStem + 0.55, 0.65], 26)
+        );
+      },
+      /* Nét móc hai đầu mượt (cho h, m, n, p) */
+      mocHaiDau(xLeft, xRight, hookOut = 0.48) {
+        return this.chain(
+          this.cubic([xLeft, 1.32], [xLeft + 0.06, 2.05], [xRight, 2.05], [xRight, 1.48], 22),
+          this.line([xRight, 1.48], [xRight, 0.50], 10),
+          this.cubic([xRight, 0.50], [xRight, 0.0], [xRight + hookOut * 0.52, -0.04], [xRight + hookOut, 0.44], 20)
+        );
+      },
+      /* Nét móc xuôi (vòm trên tròn, kéo thẳng xuống ĐK1) */
+      mocXuoi(xLeft, xRight) {
+        return this.chain(
+          this.cubic([xLeft, 1.38], [xLeft + 0.05, 2.05], [xRight, 2.05], [xRight, 1.48], 22),
+          this.line([xRight, 1.48], [xRight, 0], 12)
+        );
+      }
     };
+
+    const VN_STROKE_PATHS = (() => {
+      const C = STROKE_CURVES;
+      const ovalA = C.ovalLower(-0.12, 1.0, 0.64, 1.0);
+      const ovalO = C.ovalLower(0.0, 1.0, 0.74, 1.0);
+      const ovalBigO = C.arc(0.0, 2.5, 1.12, 2.5, 42, 402, 48);
+      const stemA = C.mocNguoc(0.52, 2.0, 0.48);
+      const stemD = C.mocNguoc(0.52, 4.0, 0.48);
+      const lowerE = C.chain(
+        C.cubic([-0.74, 0.68], [-0.15, 0.92], [0.64, 1.32], [0.62, 1.66], 20),
+        C.cubic([0.62, 1.66], [0.58, 2.06], [-0.36, 2.08], [-0.66, 1.36], 24),
+        C.cubic([-0.66, 1.36], [-0.90, 0.72], [-0.52, -0.02], [0.16, 0.0], 24),
+        C.quad([0.16, 0.0], [0.56, 0.02], [0.80, 0.44], 14)
+      );
+      const capA = [C.line([-1.15, 0], [0, 5], 16), C.line([0, 5], [1.15, 0], 16), C.line([-0.72, 1.85], [0.72, 1.85], 10)];
+      const capD = [C.line([-0.65, 5], [-0.65, 0], 16), C.chain(C.line([-0.65, 5], [-0.25, 5], 6), C.arc(-0.25, 2.5, 1.35, 2.5, 90, -90, 40), C.line([-0.25, 0], [-0.65, 0], 6))];
+      const capE = [C.chain(C.line([0.88, 5], [-0.65, 5], 10), C.line([-0.65, 5], [-0.65, 0], 14), C.line([-0.65, 0], [0.95, 0], 10)), C.line([-0.65, 2.55], [0.62, 2.55], 10)];
+      const capU = [C.chain(C.line([-0.92, 5], [-0.92, 1.25], 14), C.arc(0, 1.25, 0.92, 1.25, 180, 360, 32), C.line([0.92, 1.25], [0.92, 5], 14))];
+
+      return {
+        /* 6 nét cơ bản chuẩn đường cong */
+        stroke_thang: [C.line([0, 2], [0, 0], 12)],
+        stroke_ngang: [C.line([-1.1, 1], [1.1, 1], 12)],
+        stroke_xien: [C.line([-0.8, 2], [0.8, 0], 12)],
+        stroke_cong: [ovalO],
+        stroke_moc: [C.mocNguoc(-0.35, 2.0, 0.95)],
+        stroke_khuyet: [C.khuyetTren(-0.3, false)],
+
+        /* 29 chữ thường Việt Nam — đường cong mềm chuẩn chữ viết thật */
+        a: [ovalA, stemA],
+        ă: [ovalA, stemA, C.breve(-0.02, 2.42)],
+        â: [ovalA, stemA, C.hat(-0.02, 2.42)],
+        b: [C.chain(
+          C.cubic([-1.03, 1.0], [-0.46, 2.35], [0.20, 3.85], [0.14, 4.58], 26),
+          C.cubic([0.14, 4.58], [0.08, 5.10], [-0.56, 5.10], [-0.58, 4.42], 22),
+          C.line([-0.58, 4.42], [-0.58, 0.58], 16),
+          C.cubic([-0.58, 0.58], [-0.58, -0.04], [0.35, -0.06], [0.58, 0.68], 22),
+          C.cubic([0.58, 0.68], [0.76, 1.32], [0.58, 2.02], [0.22, 1.98], 20),
+          C.cubic([0.22, 1.98], [-0.04, 1.95], [0.06, 1.56], [0.78, 1.66], 18)
+        )],
+        c: [C.arc(0.06, 1.0, 0.72, 1.0, 40, 324, 38)],
+        d: [ovalA, stemD],
+        đ: [ovalA, stemD, C.line([0.0, 3.15], [1.05, 3.15], 10)],
+        e: [lowerE],
+        ê: [lowerE, C.hat(0.0, 2.42)],
+        g: [ovalA, C.khuyetDuoi(0.52)],
+        h: [C.khuyetTren(-0.68, false), C.mocHaiDau(-0.68, 0.36, 0.52)],
+        i: [C.chain(C.quad([-0.42, 1.35], [-0.12, 1.62], [0.0, 2.0], 14), C.mocNguoc(0.0, 2.0, 0.58)), C.dot(0.0, 2.65)],
+        k: [C.khuyetTren(-0.72, false), C.chain(
+          C.cubic([-0.72, 1.25], [-0.45, 2.06], [0.46, 2.08], [0.46, 1.52], 24),
+          C.cubic([0.46, 1.52], [0.46, 1.10], [-0.12, 1.02], [-0.18, 1.02], 18),
+          C.cubic([-0.18, 1.02], [0.32, 1.02], [0.44, 0.80], [0.44, 0.45], 16),
+          C.cubic([0.44, 0.45], [0.44, -0.02], [0.76, -0.04], [1.04, 0.44], 18)
+        )],
+        l: [C.khuyetTren(-0.32, true)],
+        m: [C.mocXuoi(-1.38, -0.76), C.mocXuoi(-0.76, 0.04), C.mocHaiDau(0.04, 0.84, 0.48)],
+        n: [C.mocXuoi(-0.92, -0.22), C.mocHaiDau(-0.22, 0.58, 0.52)],
+        o: [ovalO],
+        ô: [ovalO, C.hat(0.0, 2.42)],
+        ơ: [ovalO, C.horn(0.68, 2.08, 1.0)],
+        p: [C.chain(C.quad([-0.82, 1.38], [-0.55, 1.65], [-0.42, 2.0], 14), C.line([-0.42, 2.0], [-0.42, -2.0], 16)), C.mocHaiDau(-0.42, 0.52, 0.52)],
+        q: [ovalA, C.line([0.52, 2.0], [0.52, -2.0], 16)],
+        r: [C.chain(
+          C.cubic([-0.74, 0.04], [-0.48, 0.88], [-0.26, 1.72], [-0.08, 2.22], 20),
+          C.cubic([-0.08, 2.22], [0.12, 2.46], [-0.28, 2.38], [-0.14, 2.02], 18),
+          C.quad([-0.14, 2.02], [0.18, 1.92], [0.46, 1.96], 12),
+          C.mocNguoc(0.46, 1.96, 0.52)
+        )],
+        s: [C.chain(
+          C.cubic([0.56, 1.68], [0.36, 2.06], [-0.46, 2.06], [-0.56, 1.54], 22),
+          C.cubic([-0.56, 1.54], [-0.64, 1.08], [0.62, 1.02], [0.62, 0.48], 24),
+          C.cubic([0.62, 0.48], [0.62, -0.06], [-0.36, -0.08], [-0.64, 0.36], 22)
+        )],
+        t: [C.chain(C.quad([-0.46, 1.38], [-0.16, 1.66], [0.0, 2.0], 12), C.line([0.0, 2.0], [0.0, 3.0], 8), C.mocNguoc(0.0, 3.0, 0.62)), C.line([-0.52, 2.0], [0.55, 2.0], 10)],
+        u: [C.chain(C.quad([-0.92, 1.35], [-0.68, 1.62], [-0.56, 2.0], 12), C.line([-0.56, 2.0], [-0.56, 0.58], 10), C.cubic([-0.56, 0.58], [-0.56, -0.05], [0.25, -0.05], [0.44, 0.95], 24)), C.mocNguoc(0.44, 2.0, 0.52)],
+        ư: [C.chain(C.quad([-0.92, 1.35], [-0.68, 1.62], [-0.56, 2.0], 12), C.line([-0.56, 2.0], [-0.56, 0.58], 10), C.cubic([-0.56, 0.58], [-0.56, -0.05], [0.25, -0.05], [0.44, 0.95], 24)), C.mocNguoc(0.44, 2.0, 0.52), C.horn(0.55, 2.15, 0.95)],
+        v: [C.chain(
+          C.cubic([-0.86, 1.56], [-0.68, 2.06], [-0.36, 2.04], [-0.36, 1.48], 18),
+          C.cubic([-0.36, 1.48], [-0.36, 0.45], [-0.18, -0.02], [0.10, 0.0], 20),
+          C.cubic([0.10, 0.0], [0.42, 0.02], [0.64, 0.88], [0.64, 1.98], 22),
+          C.cubic([0.64, 1.98], [0.58, 1.72], [0.76, 1.60], [1.02, 1.78], 14)
+        )],
+        x: [C.arc(-0.56, 1.0, 0.56, 1.0, 128, -128, 30), C.arc(0.56, 1.0, 0.56, 1.0, 52, 308, 30)],
+        y: [C.chain(C.quad([-0.88, 1.36], [-0.64, 1.64], [-0.52, 2.0], 12), C.line([-0.52, 2.0], [-0.52, 0.58], 10), C.cubic([-0.52, 0.58], [-0.52, -0.05], [0.30, -0.05], [0.50, 0.95], 24)), C.khuyetDuoi(0.50)],
+
+        /* 29 chữ hoa (cao 5 ô ly) — kết hợp đường thẳng chuẩn và cung cong mượt */
+        A: capA,
+        Ă: [...capA, C.breve(0, 5.22, 0.48, 0.36)],
+        Â: [...capA, C.hat(0, 5.24, 0.46, 0.48)],
+        B: [
+          C.line([-0.68, 5], [-0.68, 0], 16),
+          C.chain(
+            C.line([-0.68, 5], [0.05, 5], 6),
+            C.arc(0.05, 3.82, 0.85, 1.18, 90, -90, 28),
+            C.line([0.05, 2.64], [-0.68, 2.64], 8),
+            C.line([-0.68, 2.64], [0.12, 2.64], 8),
+            C.arc(0.12, 1.32, 0.96, 1.32, 90, -90, 30),
+            C.line([0.12, 0], [-0.68, 0], 8)
+          )
+        ],
+        C: [C.arc(0.08, 2.5, 1.14, 2.5, 38, 322, 44)],
+        D: capD,
+        Đ: [...capD, C.line([-1.15, 2.55], [0.18, 2.55], 10)],
+        E: capE,
+        Ê: [...capE, C.hat(0.05, 5.24, 0.46, 0.48)],
+        G: [C.chain(C.arc(0.05, 2.5, 1.14, 2.5, 38, 350, 46), C.line([1.17, 2.07], [0.12, 2.07], 12))],
+        H: [C.line([-0.85, 5], [-0.85, 0], 16), C.line([0.85, 5], [0.85, 0], 16), C.line([-0.85, 2.55], [0.85, 2.55], 12)],
+        I: [C.line([0, 5], [0, 0], 16), C.line([-0.55, 5], [0.55, 5], 8), C.line([-0.55, 0], [0.55, 0], 8)],
+        K: [C.line([-0.82, 5], [-0.82, 0], 16), C.line([0.92, 5], [-0.82, 2.42], 14), C.line([-0.26, 3.22], [1.0, 0], 14)],
+        L: [C.chain(C.line([-0.75, 5], [-0.75, 0], 16), C.line([-0.75, 0], [1.0, 0], 12))],
+        M: [C.chain(C.line([-1.25, 0], [-1.05, 5], 14), C.line([-1.05, 5], [0, 1.35], 14), C.line([0, 1.35], [1.05, 5], 14), C.line([1.05, 5], [1.25, 0], 14))],
+        N: [C.chain(C.line([-0.92, 0], [-0.92, 5], 16), C.line([-0.92, 5], [0.92, 0], 16), C.line([0.92, 0], [0.92, 5], 16))],
+        O: [ovalBigO],
+        Ô: [ovalBigO, C.hat(0, 5.24, 0.46, 0.48)],
+        Ơ: [ovalBigO, C.horn(0.95, 5.05, 1.25)],
+        P: [C.line([-0.72, 5], [-0.72, 0], 16), C.chain(C.line([-0.72, 5], [0.12, 5], 8), C.arc(0.12, 3.72, 0.92, 1.28, 90, -90, 32), C.line([0.12, 2.44], [-0.72, 2.44], 8))],
+        Q: [ovalBigO, C.quad([0.22, 1.25], [0.75, 0.55], [1.22, -0.15], 14)],
+        R: [C.line([-0.72, 5], [-0.72, 0], 16), C.chain(C.line([-0.72, 5], [0.12, 5], 8), C.arc(0.12, 3.72, 0.92, 1.28, 90, -90, 32), C.line([0.12, 2.44], [-0.72, 2.44], 8)), C.quad([0.12, 2.44], [0.64, 1.32], [1.02, 0], 16)],
+        S: [C.chain(
+          C.cubic([0.92, 4.28], [0.58, 5.12], [-0.88, 5.10], [-0.94, 3.82], 28),
+          C.cubic([-0.94, 3.82], [-0.98, 2.68], [0.98, 2.52], [0.98, 1.28], 30),
+          C.cubic([0.98, 1.28], [0.98, -0.12], [-0.56, -0.14], [-0.98, 0.78], 28)
+        )],
+        T: [C.line([-1.05, 5], [1.05, 5], 12), C.line([0, 5], [0, 0], 16)],
+        U: capU,
+        Ư: [...capU, C.horn(0.95, 5.05, 1.25)],
+        V: [C.chain(C.line([-1.02, 5], [0, 0], 16), C.line([0, 0], [1.02, 5], 16))],
+        X: [C.line([-0.95, 5], [0.95, 0], 16), C.line([0.95, 5], [-0.95, 0], 16)],
+        Y: [C.chain(C.line([-1.02, 5], [0, 2.4], 14), C.line([0, 2.4], [1.02, 5], 14)), C.line([0, 2.4], [0, 0], 12)],
+
+        /* 8 chữ tiếng Anh bổ sung (F, f, J, j, W, w, Z, z) — đồng bộ dùng chung mọi phân hệ */
+        F: [C.line([-0.75, 5], [-0.75, 0], 16), C.line([-0.75, 5], [0.92, 5], 12), C.line([-0.75, 2.65], [0.64, 2.65], 10)],
+        f: [C.chain(C.arc(0.22, 4.35, 0.56, 0.65, 25, 180, 24), C.line([-0.34, 4.35], [-0.34, 0], 16)), C.line([-0.88, 2.35], [0.62, 2.35], 10)],
+        J: [C.chain(C.line([0.48, 5], [0.48, 1.12], 14), C.arc(-0.22, 1.12, 0.70, 1.12, 0, -165, 28)), C.line([-0.24, 5], [1.02, 5], 10)],
+        j: [C.chain(C.line([0.22, 2.0], [0.22, -1.35], 14), C.arc(-0.34, -1.35, 0.56, 0.85, 0, -162, 24)), C.dot(0.22, 2.75)],
+        W: [C.chain(C.line([-1.42, 5], [-0.78, 0], 14), C.line([-0.78, 0], [0, 3.25], 12), C.line([0, 3.25], [0.78, 0], 12), C.line([0.78, 0], [1.42, 5], 14))],
+        w: [C.chain(C.line([-1.20, 2.0], [-0.66, 0], 10), C.line([-0.66, 0], [0, 1.55], 10), C.line([0, 1.55], [0.66, 0], 10), C.line([0.66, 0], [1.20, 2.0], 10))],
+        Z: [C.chain(C.line([-0.92, 5], [0.92, 5], 12), C.line([0.92, 5], [-0.92, 0], 18), C.line([-0.92, 0], [0.92, 0], 12))],
+        z: [C.chain(C.line([-0.72, 2.0], [0.72, 2.0], 10), C.line([0.72, 2.0], [-0.72, 0], 14), C.line([-0.72, 0], [0.72, 0], 10))],
+
+        /* 10 chữ số chuẩn tiểu học Việt Nam (cao 4 ô ly) — đường cong thật 100% */
+        '0': [C.arc(0.0, 2.0, 0.78, 2.0, 42, 402, 48)],
+        '1': [C.chain(C.line([-0.55, 2.95], [0.22, 4.0], 10), C.line([0.22, 4.0], [0.22, 0.0], 16))],
+        '2': [C.chain(
+          C.arc(0.0, 3.05, 0.76, 0.95, 165, -22, 32),
+          C.cubic([0.70, 2.69], [0.56, 1.98], [-0.15, 1.02], [-0.82, 0.0], 24),
+          C.line([-0.82, 0.0], [0.88, 0.0], 14)
+        )],
+        '3': [C.chain(
+          C.arc(-0.02, 3.06, 0.74, 0.94, 152, -92, 32),
+          C.arc(0.02, 1.06, 0.80, 1.06, 92, -155, 36)
+        )],
+        '4': [C.chain(C.line([0.32, 4.0], [-0.86, 1.38], 14), C.line([-0.86, 1.38], [0.92, 1.38], 14)), C.line([0.32, 4.0], [0.32, 0.0], 16)],
+        '5': [C.chain(
+          C.line([0.76, 4.0], [-0.58, 4.0], 12),
+          C.line([-0.58, 4.0], [-0.64, 2.24], 10),
+          C.cubic([-0.64, 2.24], [-0.15, 2.64], [0.82, 2.42], [0.84, 1.24], 26),
+          C.cubic([0.84, 1.24], [0.86, 0.06], [-0.12, -0.14], [-0.78, 0.44], 26)
+        )],
+        '6': [C.chain(
+          C.cubic([0.56, 3.74], [0.18, 4.18], [-0.68, 3.84], [-0.80, 2.18], 26),
+          C.cubic([-0.80, 2.18], [-0.88, 0.95], [-0.56, -0.02], [0.06, 0.0], 22),
+          C.arc(0.02, 1.04, 0.78, 1.04, 272, 535, 38)
+        )],
+        '7': [C.chain(C.line([-0.82, 4.0], [0.82, 4.0], 12), C.line([0.82, 4.0], [-0.22, 0.0], 18)), C.line([-0.34, 2.02], [0.64, 2.02], 10)],
+        '8': [C.chain(
+          C.cubic([0.48, 3.68], [0.16, 4.14], [-0.72, 4.04], [-0.72, 3.16], 24),
+          C.cubic([-0.72, 3.16], [-0.72, 2.28], [0.82, 2.02], [0.82, 1.02], 26),
+          C.cubic([0.82, 1.02], [0.82, -0.08], [-0.82, -0.08], [-0.82, 1.02], 28),
+          C.cubic([-0.82, 1.02], [-0.82, 2.02], [0.72, 2.28], [0.72, 3.16], 26),
+          C.quad([0.72, 3.16], [0.72, 3.52], [0.48, 3.68], 12)
+        )],
+        '9': [C.chain(
+          C.arc(-0.02, 2.98, 0.76, 1.02, 12, 372, 40),
+          C.cubic([0.72, 3.18], [0.78, 1.85], [0.62, 0.25], [0.02, 0.0], 24),
+          C.quad([0.02, 0.0], [-0.38, -0.06], [-0.68, 0.36], 14)
+        )]
+      };
+    })();
 
     const OlyCanvas = {
       canvas: null, ctx: null, drawing: false, sample: 'a',
@@ -6086,12 +6299,22 @@
           ctx.stroke();
           ctx.restore();
 
-          /* Mũi tên hướng đi gần đầu nét */
+          /* Mũi tên hướng đi theo tiếp tuyến đường cong cách điểm đầu ~24px */
           if (pts.length >= 2) {
-            const [ax, ay] = this.toPx(pts[0][0], pts[0][1]);
-            const [bx, by] = this.toPx(pts[1][0], pts[1][1]);
-            const mx = ax + (bx - ax) * 0.55, my = ay + (by - ay) * 0.55;
-            this.drawArrowHead(ctx, ax, ay, mx, my, '#F0567B');
+            const pxPts = pts.map(([ux, uy]) => this.toPx(ux, uy));
+            let accD = 0, pA = pxPts[0], pB = pxPts[1];
+            for (let i = 0; i < pxPts.length - 1; i++) {
+              const segD = Math.hypot(pxPts[i + 1][0] - pxPts[i][0], pxPts[i + 1][1] - pxPts[i][1]);
+              accD += segD;
+              if (accD >= 24) {
+                pA = pxPts[Math.max(0, i - 2)];
+                pB = pxPts[i + 1];
+                break;
+              }
+            }
+            if (Math.hypot(pB[0] - pA[0], pB[1] - pA[1]) > 2) {
+              this.drawArrowHead(ctx, pA[0], pA[1], pB[0], pB[1], '#F0567B');
+            }
           }
 
           /* Điểm bắt đầu + số thứ tự nét */
@@ -12069,17 +12292,8 @@
       sample: 'A', mode: 'trace', animRaf: null,
       w: 440, h: 250, hasDrawn: false, strokeCountDrawn: 0,
 
-      /* Nét viết chuẩn cho các chữ tiếng Anh chưa có trong VN_STROKE_PATHS */
-      EXTRA_STROKES: {
-        F: [[[-0.7,5],[-0.7,0]], [[-0.7,5],[0.9,5]], [[-0.7,2.7],[0.6,2.7]]],
-        f: [[[0.7,4.6],[0.2,5],[-0.3,4.5],[-0.3,0]], [[-0.9,2.4],[0.6,2.4]]],
-        J: [[[0.5,5],[0.5,1.0],[0.1,0],[-0.6,0.2],[-0.9,0.9]], [[-0.2,5],[1.0,5]]],
-        j: [[[0.2,2.2],[0.2,-1.5],[-0.2,-2.2],[-0.8,-1.8]], [[0.2,3.1],[0.25,3.15]]],
-        W: [[[-1.4,5],[-0.8,0],[0,3.2],[0.8,0],[1.4,5]]],
-        w: [[[-1.2,2.2],[-0.7,0],[0,1.6],[0.7,0],[1.2,2.2]]],
-        Z: [[[-0.9,5],[0.9,5],[-0.9,0],[0.9,0]]],
-        z: [[[-0.7,2.2],[0.7,2.2],[-0.7,0],[0.7,0]]]
-      },
+      /* Đồng bộ dùng bộ nét cong chuẩn mượt từ VN_STROKE_PATHS (đã bao gồm F, f, J, j, W, w, Z, z cong chuẩn) */
+      EXTRA_STROKES: {},
 
       getStrokes(sampleStr) {
         const chars = Array.from(String(sampleStr || 'A'));
@@ -12087,7 +12301,7 @@
         const gap = chars.length > 1 ? 2.4 : 0;
         const startX = -((chars.length - 1) * gap) / 2;
         chars.forEach((ch, idx) => {
-          const st = this.EXTRA_STROKES[ch] || VN_STROKE_PATHS[ch] || VN_STROKE_PATHS.a;
+          const st = VN_STROKE_PATHS[ch] || this.EXTRA_STROKES[ch] || VN_STROKE_PATHS.a;
           const ox = startX + idx * gap;
           st.forEach(pts => all.push(pts.map(([x, y]) => [x + ox, y])));
         });
@@ -17344,17 +17558,49 @@ QUY TẮC TUYỆT ĐỐI:
 
       stopGuide() { if (this.guideRaf) { cancelAnimationFrame(this.guideRaf); this.guideRaf = null; } },
 
+      toPx(cv, ux, uy) {
+        const cell = Math.min(30, Math.floor((cv.height - 44) / 8));
+        const baseY = cv.height - 76;
+        return [cv.width / 2 + ux * cell, baseY - uy * cell];
+      },
+
       drawGrid(cv, item, sample, restore = true) {
         const ctx = cv.getContext('2d');
         ctx.fillStyle = '#FFFDF9'; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.strokeStyle = '#CBE4FF'; ctx.lineWidth = 1.5;
-        for (let y = 44; y <= cv.height - 36; y += 36) { ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(cv.width - 16, y); ctx.stroke(); }
+        const cell = Math.min(30, Math.floor((cv.height - 44) / 8));
+        const baseY = cv.height - 76;
+        for (let line = -2; line <= 6; line++) {
+          const y = baseY - line * cell;
+          if (y < 6 || y > cv.height - 6) continue;
+          ctx.beginPath();
+          ctx.strokeStyle = line === 0 ? '#1B8FE3' : (line === 2 || line === 5 ? '#93C5FD' : '#E0F2FE');
+          ctx.lineWidth = line === 0 ? 2.4 : 1.1;
+          ctx.moveTo(12, y); ctx.lineTo(cv.width - 12, y); ctx.stroke();
+        }
         ctx.save();
         if (this.writeMode === 'trace') {
-          ctx.font = '900 132px Nunito, sans-serif'; ctx.fillStyle = 'rgba(203,213,225,0.55)';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sample || 'a', cv.width / 2, cv.height / 2 + 4);
+          const strokes = (typeof OlyCanvas !== 'undefined') ? OlyCanvas.getStrokesForSample(sample || 'a') : [];
+          strokes.forEach((pts, idx) => {
+            if (!pts || !pts.length) return;
+            ctx.save();
+            ctx.beginPath(); ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = 'rgba(240, 86, 123, 0.48)';
+            ctx.lineWidth = 6.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            pts.forEach(([ux, uy], i) => {
+              const [px, py] = this.toPx(cv, ux, uy);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.stroke(); ctx.restore();
+            const [sx, sy] = this.toPx(cv, pts[0][0], pts[0][1]);
+            ctx.save(); ctx.fillStyle = '#F0567B';
+            ctx.beginPath(); ctx.arc(sx, sy, 9.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#FFF'; ctx.font = '900 10.5px Nunito, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(idx + 1), sx, sy + 0.5);
+            ctx.restore();
+          });
         } else {
-          ctx.font = '900 36px Nunito, sans-serif'; ctx.fillStyle = 'rgba(148,163,184,0.75)';
+          ctx.font = '900 32px Nunito, sans-serif'; ctx.fillStyle = 'rgba(148,163,184,0.8)';
           ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('Mẫu: ' + (sample || 'a'), 20, 14);
         }
         ctx.restore();
@@ -17366,18 +17612,57 @@ QUY TẮC TUYỆT ĐỐI:
       playSlowGuide(canvasId, sample) {
         this.stopGuide();
         const cv = document.getElementById(canvasId); if (!cv) return;
-        const ctx = cv.getContext('2d'); const t0 = performance.now();
+        const ctx = cv.getContext('2d');
+        const strokes = (typeof OlyCanvas !== 'undefined') ? OlyCanvas.getStrokesForSample(sample || 'a') : [];
+        if (!strokes.length) return;
+        const strokeDurationMs = 3400, pauseMs = 700, totalCycle = strokeDurationMs + pauseMs;
+        let sIdx = 0, t0 = performance.now();
+
+        const strokeOne = (pts, prog) => {
+          const pxPts = pts.map(([ux, uy]) => this.toPx(cv, ux, uy));
+          ctx.save(); ctx.strokeStyle = '#F0567B'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath(); ctx.moveTo(pxPts[0][0], pxPts[0][1]);
+          if (pxPts.length === 1) { ctx.lineTo(pxPts[0][0] + 0.5, pxPts[0][1]); ctx.stroke(); ctx.restore(); return pxPts[0]; }
+          const segLens = []; let totalLen = 0;
+          for (let i = 0; i < pxPts.length - 1; i++) {
+            const d = Math.hypot(pxPts[i + 1][0] - pxPts[i][0], pxPts[i + 1][1] - pxPts[i][1]);
+            segLens.push(d); totalLen += d;
+          }
+          const target = Math.max(0, Math.min(1, prog)) * (totalLen || 1);
+          let acc = 0, tip = pxPts[0];
+          for (let i = 0; i < segLens.length; i++) {
+            const d = segLens[i];
+            if (acc + d <= target) { ctx.lineTo(pxPts[i + 1][0], pxPts[i + 1][1]); tip = pxPts[i + 1]; acc += d; }
+            else {
+              const f = d > 0 ? (target - acc) / d : 0;
+              const nx = pxPts[i][0] + (pxPts[i + 1][0] - pxPts[i][0]) * f;
+              const ny = pxPts[i][1] + (pxPts[i + 1][1] - pxPts[i][1]) * f;
+              ctx.lineTo(nx, ny); tip = [nx, ny]; break;
+            }
+          }
+          ctx.stroke(); ctx.restore(); return tip;
+        };
+
         const tick = (now) => {
-          const p = Math.min(1, (now - t0) / 2600);
           this.drawGrid(cv, this.activeItem, sample, false);
-          ctx.save(); ctx.fillStyle = '#EF4444'; ctx.beginPath();
-          ctx.arc(cv.width * 0.28 + cv.width * 0.44 * p, cv.height / 2 + Math.sin(p * Math.PI * 2) * 32, 11, 0, Math.PI * 2);
-          ctx.fill(); ctx.restore();
-          if (p < 1) this.guideRaf = requestAnimationFrame(tick);
-          else { this.guideRaf = null; this.drawGrid(cv, this.activeItem, sample, true); }
+          for (let i = 0; i < sIdx; i++) strokeOne(strokes[i], 1);
+          if (sIdx < strokes.length) {
+            const elapsed = Math.max(0, now - t0);
+            const prog = elapsed > strokeDurationMs ? 1 : Math.min(1, elapsed / strokeDurationMs);
+            const tip = strokeOne(strokes[sIdx], prog);
+            if (tip) {
+              ctx.save(); ctx.fillStyle = '#FF3D68'; ctx.beginPath(); ctx.arc(tip[0], tip[1], 8.5, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+            }
+            if (elapsed >= totalCycle) { sIdx++; t0 = now; }
+            this.guideRaf = requestAnimationFrame(tick);
+          } else {
+            this.guideRaf = null;
+            this.drawGrid(cv, this.activeItem, sample, true);
+          }
         };
         this.guideRaf = requestAnimationFrame(tick);
-        HW_TUTOR.say(`Con nhìn chấm đỏ đi thật chậm theo chữ ${sample || 'a'} rồi tập tô nhé!`, 'teach');
+        HW_TUTOR.say(`Con nhìn nét bút cong đi thật chậm theo chữ ${sample || 'a'} rồi tập tô nhé!`, 'teach');
       },
 
       mount(canvasId, ws, item) {
