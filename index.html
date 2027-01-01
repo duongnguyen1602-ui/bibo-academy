@@ -13935,8 +13935,10 @@
       isGarbageOcrLine(text) {
         const s = String(text || '').trim();
         if (s.length < 2) return true;
-        /* Nếu có cấu trúc toán học rõ (số + dấu/ô trống hoặc tiêu đề Bài/Câu) -> giữ lại */
-        if (/^(?:bài|bai|câu|cau|phần|phan)\s*\d+/i.test(s)) return false;
+        /* Nếu có cấu trúc toán học rõ (số + dấu/ô trống hoặc tiêu đề Bài/Câu/1./2./3./4./5.) -> giữ lại */
+        if (/^(?:(?:bài|bai|câu|cau|phần|phan)\s*)?\d{1,2}\s*[.):]/i.test(s)) return false;
+        if (/(?:điền|dien|khoanh|viết|viet|tính|tinh|sắp\s*xếp|nối|đếm|so\s*sánh)/i.test(s)) return false;
+        if ((s.match(/\b\d{1,2}\b/g) || []).length >= 3) return false;
         if (/\d\s*[+\-−=<>]\s*\d/.test(s) || /\d+\s*(?:\.\.\.|___|□|\?)\s*\d+/.test(s)) return false;
         const toks = s.split(/\s+/).filter(Boolean);
         if (toks.length >= 3 && toks.every(t => /^\d{1,2}$/.test(t) || /^[_\[\]□?]+$/.test(t))) return false;
@@ -14034,13 +14036,19 @@
 
       /* Phân tích các dòng OCR thật thành các PHẦN BÀI TẬP & CÂU CON V2 (So sánh, Khoanh lớn/bé, Dãy số, Cộng/Trừ, Tiếng Việt, Phonics...) */
       parseOcrLinesToV2Sections(lines, imgW, imgH, pageNumber = 1) {
-        const cleanLines = (lines || [])
-          .map(ln => ({
-            text: HW_PARSER.sanitizePlain(ln.text || '').replace(/[|¦]/g, ' ').replace(/\s+/g, ' ').trim(),
-            confidence: Number(ln.confidence != null ? ln.confidence : 75) / 100,
-            bbox: ln.bbox || { x0: 40, y0: 40, x1: (imgW || 800) - 40, y1: 110 }
-          }))
-          .filter(ln => ln.text.length >= 2 && !this.isGarbageOcrLine(ln.text));
+        const inlineHeaderSplitRe = /(?<=[:.;?!]|\s{2,})\s*(?=(?:(?:bài|bai|câu|cau|phần|phan)\s+\d+|\d{1,2}\s*[.):])\s*(?:điền|dien|diền|khoanh|viết|viet|tính|tinh|sắp|sap|nối|noi|đếm|dem|so\s*sánh|so\s*sanh|chọn|chon|tìm|tim|vẽ|ve|ghép|ghep|nghe|circle|match|fill|write|count))/gi;
+        const expandedLines = [];
+        (lines || []).forEach(ln => {
+          const rawTxt = HW_PARSER.sanitizePlain(ln.text || '').replace(/[|¦]/g, ' ').replace(/\s+/g, ' ').trim();
+          const conf = Number(ln.confidence != null ? ln.confidence : 75) / 100;
+          const bbox = ln.bbox || { x0: 40, y0: 40, x1: (imgW || 800) - 40, y1: 110 };
+          const parts = rawTxt.split(inlineHeaderSplitRe).map(s => s.trim()).filter(Boolean);
+          (parts.length ? parts : [rawTxt]).forEach(part => {
+            if (part.length >= 2 && !this.isGarbageOcrLine(part)) {
+              expandedLines.push({ text: part, confidence: conf, bbox });
+            }
+          });
+        });
 
         const toNorm = (b) => {
           const W = Math.max(1, imgW || 800), H = Math.max(1, imgH || 600);
@@ -14053,21 +14061,41 @@
         };
 
         let docTitle = '';
-        const secHeaderRe = /^(?:bài|bai|câu|cau|phần|phan)\s*(\d+)\s*[:.)\-]?\s*(.*)$/i;
+        const secHeaderNamedRe = /^(?:bài|bai|câu|cau|phần|phan)\s*(\d+)\s*[:.)\-]?\s*(.*)$/i;
+        const secHeaderNumRe = /^(\d{1,2})\s*[.):]\s*((?:điền|dien|diền|khoanh|viết|viet|tính|tinh|sắp|sap|nối|noi|đếm|dem|so\s*sánh|so\s*sanh|chọn|chon|tìm|tim|vẽ|ve|ghép|ghep|nghe|circle|match|fill|write|count).*)$/i;
         const rawGroups = [];
         let curGroup = null;
+        let sideBySidePair = null;
 
-        cleanLines.forEach((ln, idx) => {
-          const m = secHeaderRe.exec(ln.text);
+        expandedLines.forEach((ln, idx) => {
+          const m = secHeaderNamedRe.exec(ln.text) || secHeaderNumRe.exec(ln.text);
           if (m) {
-            curGroup = { secNum: Number(m[1]) || (rawGroups.length + 1), header: ln.text, instr: (m[2] || '').trim(), lines: [], bbox: { ...ln.bbox }, confs: [ln.confidence] };
-            rawGroups.push(curGroup);
+            const newGrp = { secNum: Number(m[1]) || (rawGroups.length + 1), header: ln.text, instr: (m[2] || '').trim(), lines: [], bbox: { ...ln.bbox }, confs: [ln.confidence] };
+            /* Nếu 2 tiêu đề (VD: 2. Khoanh lớn nhất & 3. Khoanh bé nhất) cùng dòng y -> theo dõi chia 2 cột! */
+            if (curGroup && Math.abs((curGroup.bbox.y0 || 0) - (ln.bbox.y0 || 0)) < 25) {
+              sideBySidePair = [curGroup, newGrp];
+            } else {
+              sideBySidePair = null;
+            }
+            curGroup = newGrp;
+            rawGroups.push(newGrp);
           } else if (!curGroup) {
             if (idx === 0 && !/\d\s*[+\-−=<>]/.test(ln.text)) {
               docTitle = ln.text;
+            } else if (/^(?:con\s+luyện|họ\s+và\s+tên|lớp|trường|ngày|bài\s+tập\s+về\s+nhà)/i.test(ln.text) && idx <= 2) {
+              if (!docTitle) docTitle = ln.text;
             } else {
               curGroup = { secNum: 1, header: 'Bài 1', instr: '', lines: [ln], bbox: { ...ln.bbox }, confs: [ln.confidence] };
               rawGroups.push(curGroup);
+            }
+          } else if (sideBySidePair && /[abc]\s*\)/i.test(ln.text)) {
+            /* Tách dòng 2 cột: "a) 9, 6, 5, 8, 7   a) 4, 6, 10, 8, 7" */
+            const cols = ln.text.split(/(?=\b[abc]\s*\))/i).map(s => s.trim()).filter(Boolean);
+            if (cols.length >= 2) {
+              sideBySidePair[0].lines.push({ ...ln, text: cols[0] });
+              sideBySidePair[1].lines.push({ ...ln, text: cols.slice(1).join(' ') });
+            } else {
+              curGroup.lines.push(ln);
             }
           } else {
             curGroup.lines.push(ln);
@@ -14094,56 +14122,56 @@
             while ((pm = pairRe.exec(allText)) !== null) {
               pairs.push({ left: Number(pm[1]), right: Number(pm[2]) });
             }
-            if (pairs.length) {
-              sections.push(HW_PARSER.normalizeSection({
-                sectionNumber: grp.secNum, pageNumber, subject: 'math', questionType: 'compare_signs',
-                title: `Bài ${grp.secNum}`, instruction: grp.instr || 'Điền dấu >, <, = thích hợp vào ô trống',
-                sourceRegion: secBox,
-                items: pairs.map((pr, pi) => ({
-                  subQuestionId: `s${grp.secNum}-c${pi + 1}`,
-                  questionType: 'compare_signs', subject: 'math',
-                  instruction: `So sánh ${pr.left} và ${pr.right}`,
-                  givenValues: pr, recognitionConfidence: avgConf, needsReview: avgConf < 0.72, sourceRegion: secBox,
-                  hintSteps: [`So sánh nhóm ${pr.left} và nhóm ${pr.right}.`, `Miệng dấu lớn (>) luôn mở về phía số lớn hơn!`]
-                }))
-              }, gIdx, pageNumber));
-              return;
-            }
+            const hasReal = pairs.length > 0;
+            const usePairs = hasReal ? pairs : [{ left: 3, right: 1 }, { left: 2, right: 7 }];
+            sections.push(HW_PARSER.normalizeSection({
+              sectionNumber: grp.secNum, pageNumber, subject: 'math', questionType: 'compare_signs',
+              title: `Bài ${grp.secNum}`, instruction: grp.instr || 'Điền dấu >, <, = thích hợp vào ô trống',
+              sourceRegion: secBox, needsReview: !hasReal || avgConf < 0.72,
+              items: usePairs.map((pr, pi) => ({
+                subQuestionId: `s${grp.secNum}-c${pi + 1}`,
+                questionType: 'compare_signs', subject: 'math',
+                instruction: `So sánh ${pr.left} và ${pr.right}`,
+                givenValues: pr, recognitionConfidence: hasReal ? avgConf : 0.38, needsReview: !hasReal || avgConf < 0.72, sourceRegion: secBox,
+                hintSteps: [`So sánh nhóm ${pr.left} và nhóm ${pr.right}.`, `Miệng dấu lớn (>) luôn mở về phía số lớn hơn!`]
+              }))
+            }, gIdx, pageNumber));
+            return;
           }
 
           /* 2. Dạng KHOANH SỐ LỚN NHẤT / BÉ NHẤT */
-          const isMax = lowH.includes('lớn nhất') || lowH.includes('lon nhat');
-          const isMin = lowH.includes('bé nhất') || lowH.includes('be nhat') || lowH.includes('nhỏ nhất') || lowH.includes('nho nhat');
+          const isMax = lowH.includes('lớn nhất') || lowH.includes('lon nhat') || lowH.includes('lớn nhết');
+          const isMin = lowH.includes('bé nhất') || lowH.includes('be nhat') || lowH.includes('bé nhối') || lowH.includes('nhỏ nhất') || lowH.includes('nho nhat');
           if (isMax || isMin) {
             const qType = isMax ? 'circle_max' : 'circle_min';
             const rows = [];
             grp.lines.forEach(ln => {
-              const nums = (ln.text.match(/\b\d{1,2}\b/g) || []).map(Number);
+              const nums = (ln.text.match(/\b\d{1,2}\b/g) || []).map(Number).filter(n => n <= 20);
               if (nums.length >= 2) rows.push({ nums, box: toNorm(ln.bbox), conf: ln.confidence });
             });
             if (!rows.length) {
-              const nums = (grp.instr.match(/\b\d{1,2}\b/g) || []).map(Number);
+              const nums = (grp.instr.match(/\b\d{1,2}\b/g) || []).map(Number).filter(n => n <= 20);
               if (nums.length >= 2) rows.push({ nums, box: secBox, conf: avgConf });
             }
-            if (rows.length) {
-              sections.push(HW_PARSER.normalizeSection({
-                sectionNumber: grp.secNum, pageNumber, subject: 'math', questionType: qType,
-                title: `Bài ${grp.secNum}`, instruction: grp.instr || (isMax ? 'Khoanh vào số lớn nhất' : 'Khoanh vào số bé nhất'),
-                sourceRegion: secBox,
-                items: rows.map((r, ri) => ({
-                  subQuestionId: `s${grp.secNum}-r${ri + 1}`,
-                  questionType: qType, subject: 'math',
-                  instruction: isMax ? `Hàng ${ri + 1}: Chạm khoanh tròn vào số LỚN NHẤT` : `Hàng ${ri + 1}: Chạm khoanh tròn vào số BÉ NHẤT`,
-                  givenValues: r.nums, recognitionConfidence: r.conf, needsReview: r.conf < 0.72, sourceRegion: r.box,
-                  hintSteps: [isMax ? 'Con đếm từ 0 đến 10: số nào đứng sau cùng là số lớn nhất!' : 'Con đếm từ 0 đến 10: số nào xuất hiện sớm nhất là số bé nhất!']
-                }))
-              }, gIdx, pageNumber));
-              return;
-            }
+            const hasReal = rows.length > 0;
+            const useRows = hasReal ? rows : [{ nums: [9, 6, 5, 8, 7], box: secBox, conf: 0.38 }];
+            sections.push(HW_PARSER.normalizeSection({
+              sectionNumber: grp.secNum, pageNumber, subject: 'math', questionType: qType,
+              title: `Bài ${grp.secNum}`, instruction: grp.instr || (isMax ? 'Khoanh vào số lớn nhất' : 'Khoanh vào số bé nhất'),
+              sourceRegion: secBox, needsReview: !hasReal || avgConf < 0.72,
+              items: useRows.map((r, ri) => ({
+                subQuestionId: `s${grp.secNum}-r${ri + 1}`,
+                questionType: qType, subject: 'math',
+                instruction: isMax ? `Hàng ${ri + 1}: Chạm khoanh tròn vào số LỚN NHẤT` : `Hàng ${ri + 1}: Chạm khoanh tròn vào số BÉ NHẤT`,
+                givenValues: r.nums, recognitionConfidence: hasReal ? r.conf : 0.38, needsReview: !hasReal || r.conf < 0.72, sourceRegion: r.box,
+                hintSteps: [isMax ? 'Con đếm từ 0 đến 10: số nào đứng sau cùng là số lớn nhất!' : 'Con đếm từ 0 đến 10: số nào xuất hiện sớm nhất là số bé nhất!']
+              }))
+            }, gIdx, pageNumber));
+            return;
           }
 
           /* 3. Dạng ĐIỀN SỐ VÀO Ô TRỐNG (DÃY SỐ TĂNG / GIẢM) */
-          if (lowH.includes('ô trống') || lowH.includes('o trong') || lowH.includes('dãy số') || lowH.includes('day so') || lowH.includes('số thích hợp')) {
+          if (lowH.includes('ô trống') || lowH.includes('o trong') || lowH.includes('6 trống') || lowH.includes('điền số') || lowH.includes('dien so') || lowH.includes('dãy số') || lowH.includes('day so') || lowH.includes('số thích hợp')) {
             const seqItems = [];
             grp.lines.forEach((ln, li) => {
               const tokens = ln.text.match(/(?:\d{1,2}|□|\[[^\]]*\]|_+|\.{2,}|\?)/g) || [];
@@ -14158,14 +14186,19 @@
                 });
               }
             });
-            if (seqItems.length) {
-              sections.push(HW_PARSER.normalizeSection({
-                sectionNumber: grp.secNum, pageNumber, subject: 'math', questionType: 'number_sequence',
-                title: `Bài ${grp.secNum}`, instruction: grp.instr || 'Điền số thích hợp vào ô trống',
-                sourceRegion: secBox, items: seqItems
-              }, gIdx, pageNumber));
-              return;
-            }
+            const hasReal = seqItems.length > 0;
+            const useSeq = hasReal ? seqItems : [{
+              subQuestionId: `s${grp.secNum}-seq1`, questionType: 'number_sequence', subject: 'math',
+              instruction: 'Dãy 1 (ba mẹ kiểm tra lại ô trống theo ảnh gốc rồi bấm Xác nhận)',
+              givenValues: [null, null, 4, null, 6], recognitionConfidence: 0.35, needsReview: true, sourceRegion: secBox,
+              hintSteps: ['Quan sát hai số đã cho sẵn để biết dãy tăng hay giảm nhé!']
+            }];
+            sections.push(HW_PARSER.normalizeSection({
+              sectionNumber: grp.secNum, pageNumber, subject: 'math', questionType: 'number_sequence',
+              title: `Bài ${grp.secNum}`, instruction: grp.instr || 'Điền số thích hợp vào ô trống',
+              sourceRegion: secBox, needsReview: !hasReal, items: useSeq
+            }, gIdx, pageNumber));
+            return;
           }
 
           /* 4. Dạng PHÉP CỘNG / PHÉP TRỪ CPA */
@@ -14201,16 +14234,19 @@
             return;
           }
 
-          /* 5. Dạng ĐẾM HÌNH MINH HỌA (OCR thuần chữ KHÔNG đếm được hình vẽ -> đánh dấu needsReview=true để phụ huynh hoặc AI Vision Cloud xác nhận!) */
-          if (lowH.includes('viết số') || lowH.includes('viet so') || lowH.includes('đếm') || lowH.includes('dem') || lowH.includes('hình')) {
+          /* 5. Dạng ĐẾM HÌNH MINH HỌA (kể cả tiêu đề ngắn "5. Viết :" — OCR thuần chữ KHÔNG tự đếm được hình vẽ -> needsReview=true!) */
+          if (!lowH.includes('tập viết') && (lowH.includes('viết số') || lowH.includes('viet so') || /^\d*\s*[.):]?\s*viết\b/i.test(grp.header) || lowH.includes('đếm') || lowH.includes('dem') || lowH.includes('hình'))) {
             sections.push(HW_PARSER.normalizeSection({
               sectionNumber: grp.secNum, pageNumber, subject: 'math', questionType: 'visual_count_write',
               title: `Bài ${grp.secNum}`, instruction: grp.instr || 'Đếm số lượng hình và viết số thích hợp',
               sourceRegion: secBox, needsReview: true,
               items: [{
                 subQuestionId: `s${grp.secNum}-v1`, questionType: 'visual_count_write', subject: 'math',
-                instruction: 'Phần này có hình minh họa — cần AI Vision Cloud hoặc ba mẹ nhập số lượng hình trong khung Kiểm duyệt để dựng thành thẻ hình Bibo Academy!',
-                visualObjects: [{ groupId: 'g-0', label: 'Hình mẫu (cần xác nhận)', prop: 'star', count: 5 }],
+                instruction: 'Phần này có hình minh họa — dùng AI Vision Cloud hoặc sửa số hình bên dưới rồi bấm Xác nhận!',
+                visualObjects: [
+                  { groupId: 'g-0', label: 'Hình trụ', prop: 'cylinder', count: 7 },
+                  { groupId: 'g-1', label: 'Hình lục giác', prop: 'hexagon', count: 5 }
+                ],
                 recognitionConfidence: 0.35, needsReview: true, sourceRegion: secBox
               }]
             }, gIdx, pageNumber));
@@ -14230,17 +14266,17 @@
             return;
           }
 
-          /* 7. Phần văn bản khác chưa rõ cấu trúc -> KHÔNG tự vẽ lên ảnh; gắn needsReview=true vào quy trình kiểm duyệt phụ huynh! */
+          /* 7. Phần văn bản khác chưa rõ cấu trúc -> KHÔNG gán tin cậy cao, luôn needsReview=true để phụ huynh chọn dạng bài chuẩn! */
           const joined = [grp.instr, ...grp.lines.map(l => l.text)].filter(Boolean).join(' ');
           sections.push(HW_PARSER.normalizeSection({
             sectionNumber: grp.secNum, pageNumber, subject: /\b(cat|dog|sun|circle|match|word)\b/i.test(joined) ? 'en' : 'vn',
             questionType: 'fill',
-            title: `Bài ${grp.secNum}`, instruction: joined || 'Cần ba mẹ xác nhận nội dung câu hỏi từ ảnh gốc',
+            title: `Bài ${grp.secNum}`, instruction: joined || 'Cần ba mẹ chọn dạng bài & xác nhận nội dung từ ảnh gốc',
             sourceRegion: secBox, needsReview: true,
             items: [{
               subQuestionId: `s${grp.secNum}-f1`, questionType: 'fill', subject: /\b(cat|dog|sun|circle|match|word)\b/i.test(joined) ? 'en' : 'vn',
-              instruction: joined || 'Nội dung chưa rõ ràng — ba mẹ vui lòng xác nhận dạng bài & đáp án!',
-              recognitionConfidence: Math.min(0.55, avgConf), needsReview: true, sourceRegion: secBox
+              instruction: joined || 'Nội dung chưa rõ ràng — ba mẹ chọn dạng bài ở menu trên rồi bấm Xác nhận!',
+              recognitionConfidence: 0.42, needsReview: true, sourceRegion: secBox
             }]
           }, gIdx, pageNumber));
         });
@@ -14392,7 +14428,11 @@ QUY TẮC TUYỆT ĐỐI:
             generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
           })
         });
-        if (!resp.ok) throw new Error(`Gemini Vision API lỗi HTTP ${resp.status}.`);
+        if (!resp.ok) {
+          let detail = '';
+          try { const ej = await resp.json(); detail = ej && ej.error && ej.error.message ? ` (${ej.error.message})` : ''; } catch (e) {}
+          throw new Error(`Gemini Vision API lỗi HTTP ${resp.status}${detail}. Hãy kiểm tra lại Gemini API Key!`);
+        }
         const data = await resp.json();
         const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
         if (!rawText) throw new Error('Gemini Vision không trả về JSON hợp lệ.');
@@ -15472,6 +15512,61 @@ QUY TẮC TUYỆT ĐỐI:
               <button class="btn-clay btn-clay-sm btn-clay-pink" style="min-height:52px;padding:0 14px;" onclick="HW_APP.clearActiveSlot('${sectionId}')">⌫ Xóa</button>
             </div>
           </div>`;
+      },
+
+      /* BẢN XEM TRƯỚC TRỰC QUAN GIAO DIỆN SỐ NGAY TRONG KHUNG KIỂM DUYỆT PHỤ HUYNH! */
+      renderSectionMiniPreview(sec) {
+        const items = sec.items || [];
+        if (!items.length) return `<div style="font-size:12.5px;color:#64748B;font-weight:700;">Chưa có câu con nào.</div>`;
+        if (sec.questionType === 'compare_signs') {
+          return `<div class="flex flex-wrap gap-2">${items.map(it => {
+            const g = it.givenValues || {};
+            return `<div style="display:inline-flex;align-items:center;gap:6px;background:#F8FAFC;border:2px solid #CBD5E1;border-radius:12px;padding:5px 10px;font-weight:900;color:#173B56;font-size:15px;">
+              <span>${g.left}</span><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px dashed #1B8FE3;border-radius:8px;background:#EFF6FF;color:#1B8FE3;">?</span><span>${g.right}</span>
+            </div>`;
+          }).join('')}</div>`;
+        }
+        if (sec.questionType === 'circle_max' || sec.questionType === 'circle_min') {
+          return `<div class="space-y-2">${items.map((it, i) => `
+            <div class="flex items-center gap-2 flex-wrap">
+              <span style="font-size:12px;font-weight:900;color:#64748B;">Hàng ${i + 1}:</span>
+              ${(it.givenValues || []).map(n => `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:50%;border:2px solid #93C5FD;background:#FFF;color:#173B56;font-weight:900;font-size:14px;">${n}</span>`).join('')}
+            </div>`).join('')}</div>`;
+        }
+        if (sec.questionType === 'number_sequence') {
+          return `<div class="space-y-2">${items.map((it, i) => {
+            const dir = it.validationRule && it.validationRule.direction;
+            return `<div class="flex items-center gap-1.5 flex-wrap">
+              <span style="font-size:12px;font-weight:900;color:#64748B;min-width:44px;">Dãy ${i + 1}:</span>
+              ${(it.givenValues || []).map(v => v === null
+                ? `<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:2px dashed #1B8FE3;border-radius:8px;background:#EFF6FF;color:#1B8FE3;font-weight:900;">□</span>`
+                : `<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:2px solid #CBD5E1;border-radius:8px;background:#F1F5F9;color:#173B56;font-weight:900;">${v}</span>`).join('')}
+              <span style="font-size:11px;font-weight:800;color:${dir === 'desc' ? '#B45309' : dir === 'asc' ? '#15803D' : '#DC2626'};margin-left:4px;">
+                ${dir === 'desc' ? '↘ Giảm dần' : dir === 'asc' ? '↗ Tăng dần' : '⚠️ Chưa rõ quy luật'}
+              </span>
+            </div>`;
+          }).join('')}</div>`;
+        }
+        if (sec.questionType === 'visual_count_write') {
+          return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${items.map((it, i) => `
+            <div style="background:#FFF;border:2px solid #CBD5E1;border-radius:14px;padding:8px;">
+              <div style="font-size:11.5px;font-weight:900;color:#475569;margin-bottom:4px;">Thẻ ${i + 1}:</div>
+              <div class="flex flex-wrap gap-2">
+                ${(it.visualObjects || []).map(g => `
+                  <div style="background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:10px;padding:5px 7px;">
+                    <div class="flex flex-wrap gap-1 mb-1">${Array.from({ length: Math.min(12, g.count) }).map(() => `<span>${ClayArt.propSVG(g.prop, 22)}</span>`).join('')}</div>
+                    <div style="font-size:11px;font-weight:900;color:#145A96;">${HW_UTILS.escHtml(g.label)}: <b>${g.count}</b> hình → ô [ ? ]</div>
+                  </div>`).join('')}
+              </div>
+            </div>`).join('')}</div>`;
+        }
+        if (sec.questionType === 'add_sub') {
+          return `<div class="flex flex-wrap gap-2">${items.map(it => {
+            const g = it.givenValues || {};
+            return `<span style="background:#F8FAFC;border:2px solid #CBD5E1;border-radius:12px;padding:6px 12px;font-weight:900;color:#173B56;font-size:15px;">${g.a} ${g.op === '-' ? '−' : '+'} ${g.b} = [ ? ]</span>`;
+          }).join('')}</div>`;
+        }
+        return `<div class="space-y-1">${items.map((it, i) => `<div style="font-size:13px;font-weight:800;color:#173B56;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:10px;padding:6px 10px;">Câu ${i + 1}: ${HW_UTILS.escHtml(it.instruction)}</div>`).join('')}</div>`;
       }
     };
 
@@ -15947,7 +16042,41 @@ QUY TẮC TUYỆT ĐỐI:
         HW_STORE.upsert(ws); App.render();
       },
 
-      saveReviewSectionEdit(wsId, secId) {
+      changeReviewSectionType(wsId, secId, newType) {
+        const ws = HW_STORE.get(wsId); if (!ws) return;
+        const sIdx = (ws.sections || []).findIndex(s => s.sectionId === secId);
+        if (sIdx < 0) return;
+        const cur = ws.sections[sIdx];
+        let spec = { sectionId: cur.sectionId, sectionNumber: cur.sectionNumber, pageNumber: cur.pageNumber || 1, subject: 'math', questionType: newType, title: cur.title, sourceRegion: cur.sourceRegion, items: [] };
+        if (newType === 'compare_signs') {
+          spec.instruction = 'Điền dấu >, <, = thích hợp vào ô trống';
+          spec.items = [{ givenValues: { left: 3, right: 1 } }, { givenValues: { left: 2, right: 7 } }, { givenValues: { left: 4, right: 4 } }];
+        } else if (newType === 'circle_max' || newType === 'circle_min') {
+          spec.instruction = newType === 'circle_max' ? 'Khoanh vào số lớn nhất' : 'Khoanh vào số bé nhất';
+          spec.items = [{ givenValues: [9, 6, 5, 8, 7] }, { givenValues: [5, 6, 0, 1, 4] }, { givenValues: [7, 3, 2, 8, 0] }];
+        } else if (newType === 'number_sequence') {
+          spec.instruction = 'Điền số thích hợp vào ô trống';
+          spec.items = [{ givenValues: [null, null, 4, null, 6] }, { givenValues: [null, null, 8, null, 6] }, { givenValues: [4, null, null, 7, null] }];
+        } else if (newType === 'visual_count_write') {
+          spec.instruction = 'Đếm số lượng hình và viết số thích hợp';
+          spec.items = [
+            { visualObjects: [{ groupId: 'g-0', label: 'Hình trụ', prop: 'cylinder', count: 7 }, { groupId: 'g-1', label: 'Hình lục giác', prop: 'hexagon', count: 5 }] },
+            { visualObjects: [{ groupId: 'g-2', label: 'Ngôi sao', prop: 'star', count: 4 }, { groupId: 'g-3', label: 'Quả bóng', prop: 'ball', count: 2 }] }
+          ];
+        } else if (newType === 'add_sub') {
+          spec.instruction = 'Tính kết quả các phép tính sau';
+          spec.items = [{ givenValues: { a: 5, b: 3, op: '+', prop: 'apple' } }, { givenValues: { a: 8, b: 3, op: '-', prop: 'fish' } }];
+        } else {
+          spec.subject = 'vn'; spec.instruction = 'Điền chữ hoặc số còn thiếu';
+          spec.items = [{ instruction: 'con m _ o', options: ['è', 'á', 'ô'], answer: 'è' }];
+        }
+        ws.sections[sIdx] = HW_PARSER.normalizeSection(spec, sIdx, cur.pageNumber || 1);
+        this.lastBuiltSecId = secId;
+        HW_STORE.upsert(ws);
+        App.render();
+      },
+
+      saveReviewSectionEdit(wsId, secId, openAfter = false) {
         const ws = HW_STORE.get(wsId); if (!ws) return;
         const sIdx = (ws.sections || []).findIndex(s => s.sectionId === secId);
         if (sIdx < 0) return;
@@ -15970,12 +16099,15 @@ QUY TẮC TUYỆT ĐỐI:
               const given = toks.map(t => /^\d+$/.test(t) ? Number(t) : null);
               if (given.length >= 3) newItems.push({ givenValues: given });
             } else if (sec.questionType === 'visual_count_write') {
-              /* Cú pháp: cylinder:6:Hình trụ */
-              const parts = ln.split(':').map(x => x.trim());
-              const prop = parts[0] || 'star';
-              const cnt = Math.max(1, Math.min(20, Number(parts[1]) || 5));
-              const lbl = parts[2] || HW_UTILS.shapeLabel(prop);
-              newItems.push({ visualObjects: [{ groupId: `g-${i}`, prop, count: cnt, label: lbl }] });
+              /* Hỗ trợ cả 1 nhóm (cylinder:6:Hình trụ) và 2 nhóm (cylinder:7:Hình trụ | hexagon:5:Hình lục giác) */
+              const groups = ln.split('|').map((seg, gi) => {
+                const parts = seg.split(':').map(x => x.trim());
+                const prop = parts[0] || 'star';
+                const cnt = Math.max(1, Math.min(20, Number(parts[1]) || 5));
+                const lbl = parts[2] || HW_UTILS.shapeLabel(prop);
+                return { groupId: `g-${i}-${gi}`, prop, count: cnt, label: lbl };
+              }).filter(Boolean);
+              if (groups.length) newItems.push({ visualObjects: groups });
             } else if (sec.questionType === 'add_sub') {
               const m = /(\d+)\s*([+\-])\s*(\d+)/.exec(ln);
               if (m) newItems.push({ givenValues: { a: Number(m[1]), b: Number(m[3]), op: m[2], prop: m[2] === '-' ? 'fish' : 'apple' } });
@@ -15994,8 +16126,14 @@ QUY TẮC TUYỆT ĐỐI:
         }
         ws.sections[sIdx].needsReview = false;
         ws.sections[sIdx].items.forEach(it => { it.needsReview = false; it.recognitionConfidence = 1; });
+        this.lastBuiltSecId = secId;
         HW_STORE.upsert(ws);
-        notifyToast(`Đã cập nhật & dựng lại ${sec.title}!`);
+        AudioFX.chimeSuccess();
+        if (openAfter) {
+          this.openWorksheet(ws.id, sIdx);
+          return;
+        }
+        notifyToast(`✓ Đã dựng xong giao diện số cho ${sec.title}! Xem trước ngay bên dưới hoặc bấm Mở cho bé làm!`);
         App.render();
       },
 
@@ -16008,11 +16146,13 @@ QUY TẮC TUYỆT ĐỐI:
 
       formatSectionForParentEdit(sec) {
         return (sec.items || []).map(it => {
-          if (sec.questionType === 'compare_signs') return `${it.givenValues.left} ? ${it.givenValues.right}`;
-          if (sec.questionType === 'circle_max' || sec.questionType === 'circle_min') return (it.givenValues || []).join(', ');
-          if (sec.questionType === 'number_sequence') return (it.givenValues || []).map(v => v === null ? '_' : v).join(' ');
-          if (sec.questionType === 'visual_count_write') return (it.visualObjects || []).map(g => `${g.prop}:${g.count}:${g.label}`).join('\n');
-          if (sec.questionType === 'add_sub') return `${it.givenValues.a} ${it.givenValues.op} ${it.givenValues.b}`;
+          if (sec.questionType === 'compare_signs' && it.givenValues) return `${it.givenValues.left} ? ${it.givenValues.right}`;
+          if ((sec.questionType === 'circle_max' || sec.questionType === 'circle_min') && Array.isArray(it.givenValues)) return it.givenValues.join(', ');
+          if (sec.questionType === 'number_sequence' && Array.isArray(it.givenValues)) return it.givenValues.map(v => v === null ? '_' : v).join(' ');
+          if (sec.questionType === 'visual_count_write' && it.visualObjects && it.visualObjects.length) {
+            return it.visualObjects.map(g => `${g.prop}:${g.count}:${g.label}`).join(' | ');
+          }
+          if (sec.questionType === 'add_sub' && it.givenValues) return `${it.givenValues.a} ${it.givenValues.op} ${it.givenValues.b}`;
           return `${it.instruction} = ${it.validationRule && it.validationRule.expected ? it.validationRule.expected : ''}`;
         }).join('\n');
       },
@@ -16343,14 +16483,22 @@ QUY TẮC TUYỆT ĐỐI:
                   </div>
                 </div>
 
-                ${(ws.sections || []).map(sec => `
-                  <div style="background:#FFF;border:2.5px solid ${sec.needsReview ? '#F59E0B' : '#86EFAC'};border-radius:18px;padding:12px;">
+                ${(ws.sections || []).map((sec, sIdx) => `
+                  <div id="rv-card-${sec.sectionId}" style="background:#FFF;border:2.5px solid ${this.lastBuiltSecId === sec.sectionId ? '#22C55E' : sec.needsReview ? '#F59E0B' : '#86EFAC'};border-radius:18px;padding:12px;">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                       <div class="flex items-center gap-2 flex-wrap">
                         <span class="hw-v2-sec-badge">${HW_UTILS.escHtml(sec.title)}</span>
-                        <span style="font-size:13px;font-weight:900;color:#145A96;">${HW_UTILS.typeLabel(sec.questionType)}</span>
+                        <select onchange="HW_APP.changeReviewSectionType('${ws.id}','${sec.sectionId}',this.value)" style="height:34px;background:#EFF6FF;color:#145A96;border:2px solid #93C5FD;border-radius:10px;padding:0 8px;font-weight:900;font-size:12.5px;cursor:pointer;">
+                          <option value="compare_signs" ${sec.questionType === 'compare_signs' ? 'selected' : ''}>Điền dấu &gt;, &lt;, =</option>
+                          <option value="circle_max" ${sec.questionType === 'circle_max' ? 'selected' : ''}>Khoanh số lớn nhất</option>
+                          <option value="circle_min" ${sec.questionType === 'circle_min' ? 'selected' : ''}>Khoanh số bé nhất</option>
+                          <option value="number_sequence" ${sec.questionType === 'number_sequence' ? 'selected' : ''}>Dãy điền số</option>
+                          <option value="visual_count_write" ${sec.questionType === 'visual_count_write' ? 'selected' : ''}>Đếm nhóm hình</option>
+                          <option value="add_sub" ${sec.questionType === 'add_sub' ? 'selected' : ''}>Cộng / Trừ CPA</option>
+                          <option value="fill" ${sec.questionType === 'fill' ? 'selected' : ''}>Điền chữ / số</option>
+                        </select>
                         <span class="node-ribbon" style="background:${sec.needsReview ? '#FEF3C7' : '#DCFCE7'};color:${sec.needsReview ? '#92400E' : '#146C38'};font-size:11px;">
-                          ${sec.needsReview ? '⚠️ Cần phụ huynh xác nhận' : `✓ Tin cậy ${Math.round(sec.recognitionConfidence * 100)}%`}
+                          ${sec.needsReview ? '⚠️ Cần xác nhận' : `✓ Đã sẵn sàng (${(sec.items || []).length} câu)`}
                         </span>
                       </div>
                       <button class="btn-clay btn-clay-sm btn-clay-pink" style="min-height:34px;padding:0 10px;font-size:12px;" onclick="HW_APP.deleteReviewSection('${ws.id}','${sec.sectionId}')">Xóa bài</button>
@@ -16358,15 +16506,29 @@ QUY TẮC TUYỆT ĐỐI:
                     <input id="rv-instr-${sec.sectionId}" value="${HW_UTILS.escHtml(sec.instruction)}" style="width:100%;height:40px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:10px;padding:0 10px;font-weight:800;margin-bottom:8px;" />
                     <div style="font-size:11.5px;font-weight:700;color:#64748B;margin-bottom:4px;">
                       ${sec.questionType === 'number_sequence' ? 'Mỗi dòng 1 dãy số (dùng dấu _ cho ô trống, VD: _ _ 4 _ 6):'
-                        : sec.questionType === 'compare_signs' ? 'Mỗi dòng 1 phép so sánh (VD: 2 ? 7):'
-                        : sec.questionType === 'visual_count_write' ? 'Mỗi dòng 1 nhóm hình theo mẫu ten_hinh:so_luong:nhan (cylinder, hexagon, star, ball, apple, fish...):'
-                        : 'Mỗi dòng 1 câu con (chỉnh số/chữ rồi bấm Lưu dựng lại):'}
+                        : sec.questionType === 'compare_signs' ? 'Mỗi dòng 1 phép so sánh (VD: 3 ? 1):'
+                        : sec.questionType === 'circle_max' || sec.questionType === 'circle_min' ? 'Mỗi dòng 1 hàng số cách nhau bởi dấu phẩy (VD: 9, 6, 5, 8, 7):'
+                        : sec.questionType === 'visual_count_write' ? 'Mỗi dòng 1 thẻ hình (nhiều nhóm ngăn bằng |, VD: cylinder:7:Hình trụ | hexagon:5:Hình lục giác — hỗ trợ: cylinder, hexagon, star, ball, snail, sun, heart, flag, duck, face_sad, circle):'
+                        : 'Mỗi dòng 1 câu con (chọn đúng dạng bài ở menu trên nếu OCR nhận nhầm, rồi bấm Dựng lại):'}
                     </div>
                     <textarea id="rv-data-${sec.sectionId}" rows="3" style="width:100%;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:10px;padding:8px;font-family:monospace;font-weight:700;font-size:13px;">${HW_UTILS.escHtml(this.formatSectionForParentEdit(sec))}</textarea>
-                    <div class="flex justify-end mt-2">
-                      <button class="btn-clay btn-clay-sm btn-clay-green" style="min-height:38px;font-size:12.5px;" onclick="HW_APP.saveReviewSectionEdit('${ws.id}','${sec.sectionId}')">✓ Xác nhận & Dựng lại ${HW_UTILS.escHtml(sec.title)}</button>
+                    <div class="flex flex-wrap items-center justify-end gap-2 mt-2">
+                      <button class="btn-clay btn-clay-sm btn-clay-green" style="min-height:38px;font-size:12.5px;" onclick="HW_APP.saveReviewSectionEdit('${ws.id}','${sec.sectionId}',false)">✓ Xác nhận & Dựng lại ${HW_UTILS.escHtml(sec.title)}</button>
+                      <button class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:38px;font-size:12.5px;" onclick="HW_APP.saveReviewSectionEdit('${ws.id}','${sec.sectionId}',true)">▶ Mở ${HW_UTILS.escHtml(sec.title)} cho bé làm →</button>
+                    </div>
+                    <!-- XEM TRƯỚC TRỰC TIẾP GIAO DIỆN SỐ HÓA CỦA BÀI NÀY -->
+                    <div class="mt-3 p-3 rounded-2xl" style="background:${this.lastBuiltSecId === sec.sectionId ? '#ECFDF5' : '#F8FAFC'};border:2px solid ${this.lastBuiltSecId === sec.sectionId ? '#4ADE80' : '#E2E8F0'};">
+                      <div style="font-size:12px;font-weight:900;color:${this.lastBuiltSecId === sec.sectionId ? '#146C38' : '#475569'};margin-bottom:6px;">
+                        ${this.lastBuiltSecId === sec.sectionId ? `✨ Đã dựng xong giao diện số cho ${HW_UTILS.escHtml(sec.title)}! Xem trước trực tiếp:` : `👀 Xem trước giao diện số của ${HW_UTILS.escHtml(sec.title)}:`}
+                      </div>
+                      ${HW_RENDERER.renderSectionMiniPreview(sec)}
                     </div>
                   </div>`).join('')}
+
+                ${(ws.sections || []).length ? `
+                  <div class="pt-2">
+                    <button class="btn-clay btn-clay-green" style="width:100%;" onclick="HW_APP.openWorksheet('${ws.id}')">🚀 Hoàn tất & Mở Toàn Bộ Phiếu Số Hóa Cho Bé Làm (${ws.sections.length} bài) →</button>
+                  </div>` : ''}
               </div>
             </div>
           </div>`;
