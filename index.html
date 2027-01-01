@@ -13644,15 +13644,276 @@
     };
 
     /* -------------------------------------------------------------------------
-       4B. HW_OFFLINE_OCR — AI OCR CHẠY TRỰC TIẾP TRÊN MÁY (OFFLINE WASM + CHROME NANO)
+       4A. HW_PURE_JS_VISION — BỘ NHẬN DIỆN PIXEL & TÁCH VÙNG BÀI TẬP THUẦN JS (0 PHỤ THUỘC MẠNG)
+           - Chạy 100% nội bộ trên Canvas (Otsu threshold + Horizontal/Vertical Projection +
+             Template-Matching chữ số 0-9 & phép tính +,-,=), KHÔNG bao giờ bị chặn CSP hay mất mạng!
+           - Dùng làm tầng dự phòng liền mạch khi trình duyệt chạy trong khung Preview bị chặn CDN
+             hoặc khi thiết bị ngoại tuyến chưa kịp lưu gói Tesseract WASM.
+    ------------------------------------------------------------------------- */
+    const HW_PURE_JS_VISION = {
+      _templates: null,
+
+      getTemplates() {
+        if (this._templates) return this._templates;
+        const chars = ['0','1','2','3','4','5','6','7','8','9','+','-','=','?'];
+        const TW = 14, TH = 18;
+        const c = document.createElement('canvas');
+        c.width = 48; c.height = 48;
+        const ctx = c.getContext('2d');
+        const list = [];
+        ['bold 34px Arial, sans-serif', 'bold 34px Nunito, sans-serif'].forEach(font => {
+          chars.forEach(ch => {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, 48, 48);
+            ctx.fillStyle = '#000000';
+            ctx.font = font;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(ch, 24, 25);
+            const data = ctx.getImageData(0, 0, 48, 48).data;
+            let x0 = 48, y0 = 48, x1 = 0, y1 = 0;
+            for (let y = 0; y < 48; y++) {
+              for (let x = 0; x < 48; x++) {
+                if (data[(y * 48 + x) * 4] < 160) {
+                  if (x < x0) x0 = x; if (x > x1) x1 = x;
+                  if (y < y0) y0 = y; if (y > y1) y1 = y;
+                }
+              }
+            }
+            if (x1 >= x0 && y1 >= y0) {
+              const vec = this.sampleBinaryBox(data, 48, x0, y0, x1 - x0 + 1, y1 - y0 + 1, TW, TH, 160);
+              list.push({ ch, vec, aspect: (x1 - x0 + 1) / Math.max(1, y1 - y0 + 1) });
+            }
+          });
+        });
+        this._templates = list;
+        return list;
+      },
+
+      sampleBinaryBox(rgba, strideW, bx, by, bw, bh, tw, th, thresh) {
+        const vec = new Float32Array(tw * th);
+        let norm = 0;
+        for (let ty = 0; ty < th; ty++) {
+          const sy = Math.min(by + bh - 1, by + Math.floor((ty + 0.5) * bh / th));
+          for (let tx = 0; tx < tw; tx++) {
+            const sx = Math.min(bx + bw - 1, bx + Math.floor((tx + 0.5) * bw / tw));
+            const idx = (sy * strideW + sx) * 4;
+            const dark = rgba[idx] < thresh ? 1 : -0.35;
+            vec[ty * tw + tx] = dark;
+            norm += dark * dark;
+          }
+        }
+        const inv = norm > 0 ? 1 / Math.sqrt(norm) : 1;
+        for (let i = 0; i < vec.length; i++) vec[i] *= inv;
+        return vec;
+      },
+
+      otsuThreshold(gray) {
+        const hist = new Uint32Array(256);
+        for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
+        const total = gray.length;
+        let sum = 0;
+        for (let t = 0; t < 256; t++) sum += t * hist[t];
+        let sumB = 0, wB = 0, maxVar = -1, bestT = 160;
+        for (let t = 0; t < 256; t++) {
+          wB += hist[t];
+          if (!wB) continue;
+          const wF = total - wB;
+          if (!wF) break;
+          sumB += t * hist[t];
+          const mB = sumB / wB;
+          const mF = (sum - sumB) / wF;
+          const v = wB * wF * (mB - mF) * (mB - mF);
+          if (v > maxVar) { maxVar = v; bestT = t; }
+        }
+        return Math.max(85, Math.min(215, bestT));
+      },
+
+      matchGlyph(rgba, w, bx, by, bw, bh, thresh) {
+        const aspect = bw / Math.max(1, bh);
+        /* Dấu trừ rất dẹt ngang */
+        if (aspect > 2.2 && bh <= 14) return { ch: '-', score: 0.78 };
+        const vec = this.sampleBinaryBox(rgba, w, bx, by, bw, bh, 14, 18, thresh);
+        const tpls = this.getTemplates();
+        let best = { ch: '', score: -1 };
+        for (const t of tpls) {
+          if (Math.abs(t.aspect - aspect) > 1.1 && t.ch !== '1' && t.ch !== '-') continue;
+          let dot = 0;
+          for (let i = 0; i < vec.length; i++) dot += vec[i] * t.vec[i];
+          if (dot > best.score) best = { ch: t.ch, score: dot };
+        }
+        return best;
+      },
+
+      async analyzePage(enhanced, pageNum = 1, onProgress = null) {
+        if (onProgress) onProgress(`Trang ${pageNum}: Đang tách vùng bài tập & nhận diện phép tính trực tiếp trên máy (Offline)...`);
+        const img = await HW_PREPROCESS.loadImage(enhanced.dataUrl);
+        const w = img.naturalWidth || enhanced.width || 900;
+        const h = img.naturalHeight || enhanced.height || 600;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const rgba = ctx.getImageData(0, 0, w, h).data;
+        const gray = new Uint8Array(w * h);
+        for (let i = 0, p = 0; i < gray.length; i++, p += 4) gray[i] = rgba[p];
+        const thresh = this.otsuThreshold(gray);
+
+        /* 1. Tìm các dải hàng ngang có nét mực thật (Horizontal Projection) */
+        const rowDark = new Uint32Array(h);
+        const marginX = Math.round(w * 0.03);
+        for (let y = 0; y < h; y++) {
+          let cnt = 0;
+          for (let x = marginX; x < w - marginX; x++) {
+            if (gray[y * w + x] < thresh) cnt++;
+          }
+          rowDark[y] = cnt;
+        }
+        const minInkPerRow = Math.max(4, Math.round(w * 0.006));
+        const rawBands = [];
+        let inBand = false, bStart = 0;
+        for (let y = 0; y < h; y++) {
+          if (rowDark[y] >= minInkPerRow) {
+            if (!inBand) { inBand = true; bStart = y; }
+          } else if (inBand) {
+            inBand = false;
+            if (y - bStart >= 10) rawBands.push({ y0: bStart, y1: y });
+          }
+        }
+        if (inBand && h - bStart >= 10) rawBands.push({ y0: bStart, y1: h - 1 });
+
+        /* Gộp các dải quá sát nhau (dấu tiếng Việt hoặc cùng 1 câu nhiều dòng) */
+        const bands = [];
+        const mergeGap = Math.max(12, Math.round(h * 0.022));
+        rawBands.forEach(b => {
+          const prev = bands[bands.length - 1];
+          if (prev && b.y0 - prev.y1 <= mergeGap) prev.y1 = b.y1;
+          else bands.push({ ...b });
+        });
+
+        /* 2. Với từng dải hàng, thử đọc chuỗi ký tự số & phép toán (+, -, =) thật từ pixel */
+        const mathQuestions = [];
+        const regionBoxes = [];
+        const toNorm = (x0, y0, x1, y1) => [
+          Math.max(0, Math.min(990, Math.round((y0 / h) * 1000))),
+          Math.max(0, Math.min(990, Math.round((x0 / w) * 1000))),
+          Math.max(10, Math.min(1000, Math.round((y1 / h) * 1000))),
+          Math.max(10, Math.min(1000, Math.round((x1 / w) * 1000)))
+        ];
+
+        bands.forEach(b => {
+          let bx0 = w, bx1 = 0;
+          const colDark = new Uint16Array(w);
+          for (let x = marginX; x < w - marginX; x++) {
+            let cnt = 0;
+            for (let y = b.y0; y <= b.y1; y++) if (gray[y * w + x] < thresh) cnt++;
+            colDark[x] = cnt;
+            if (cnt > 0) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; }
+          }
+          if (bx1 <= bx0) return;
+          const normBox = toNorm(Math.max(0, bx0 - 10), Math.max(0, b.y0 - 8), Math.min(w, bx1 + 10), Math.min(h, b.y1 + 8));
+          regionBoxes.push(normBox);
+
+          /* Tách từng ký tự theo cột dọc để kiểm tra xem dòng này có phải phép tính đơn giản không */
+          const glyphs = [];
+          let inG = false, gStart = 0;
+          for (let x = bx0; x <= bx1 + 1; x++) {
+            const hasInk = x <= bx1 && colDark[x] > 0;
+            if (hasInk) {
+              if (!inG) { inG = true; gStart = x; }
+            } else if (inG) {
+              inG = false;
+              const gw = x - gStart;
+              if (gw >= 3 && gw <= Math.round(w * 0.14)) {
+                let gy0 = b.y1, gy1 = b.y0;
+                for (let gy = b.y0; gy <= b.y1; gy++) {
+                  for (let gx = gStart; gx < x; gx++) {
+                    if (gray[gy * w + gx] < thresh) { if (gy < gy0) gy0 = gy; if (gy > gy1) gy1 = gy; }
+                  }
+                }
+                if (gy1 >= gy0) glyphs.push({ x0: gStart, y0: gy0, w: gw, h: gy1 - gy0 + 1 });
+              }
+            }
+          }
+
+          if (glyphs.length >= 3 && glyphs.length <= 18) {
+            let seq = '';
+            let goodCount = 0;
+            glyphs.forEach(g => {
+              const m = this.matchGlyph(rgba, w, g.x0, g.y0, g.w, g.h, thresh);
+              if (m.score >= 0.56) { seq += m.ch; goodCount++; }
+              else seq += ' ';
+            });
+            const eqM = /(\d{1,2})\s*([+\-])\s*(\d{1,2})/.exec(seq);
+            if (eqM && goodCount >= 3) {
+              const a = Number(eqM[1]), op = eqM[2], bNum = Number(eqM[3]);
+              if (a <= 20 && bNum <= 20 && (op === '+' ? (a + bNum <= 20) : (a >= bNum))) {
+                const ans = op === '+' ? (a + bNum) : (a - bNum);
+                const opts = MATH_GENERATOR.shuffle(Array.from(new Set([ans, Math.max(0, ans - 1), ans + 1, ans + 2]))).slice(0, 4).map(String);
+                mathQuestions.push(HW_PARSER.normalizeQuestion({
+                  number: mathQuestions.length + 1, page: pageNum, bbox: normBox, subject: 'math', type: 'add_sub',
+                  prompt: `Tính phép tính nhận diện được: ${a} ${op === '-' ? '−' : '+'} ${bNum} = ?`,
+                  instruction: op === '-' ? `Con có ${a} đồ vật, đưa ${bNum} đồ vật ra ngoài rồi đếm số còn lại nhé!` : `Gộp thêm ${bNum} đồ vật vào nhóm ${a} đồ vật rồi đếm tổng nhé!`,
+                  confidence: 'needs_confirm',
+                  mathOp: { a, b: bNum, op, prop: op === '-' ? 'fish' : 'apple' },
+                  options: opts, answer: String(ans),
+                  steps: op === '-'
+                    ? [`Ban đầu có ${a} đồ vật.`, `Chạm đưa ${bNum} đồ vật ra ngoài.`, `Đếm số đồ vật còn lại!`]
+                    : [`Ban đầu có ${a} đồ vật.`, `Chạm đưa thêm ${bNum} đồ vật vào giỏ.`, `Đếm tổng số đồ vật!`],
+                  skills: [op === '-' ? 'math:subtraction' : 'math:addition']
+                }, mathQuestions.length, pageNum));
+              }
+            }
+          }
+        });
+
+        /* Nếu đã nhận diện được các phép tính thật từ pixel -> trả về ngay; nếu là bài tập chữ/hình phức tạp -> tách vùng thật trên ảnh gốc (không bịa chữ!) */
+        if (mathQuestions.length) {
+          return {
+            title: `Bài tập Toán nhận diện trên máy (Trang ${pageNum})`,
+            subject: 'math', pageClarity: 'clear',
+            pageWarning: 'Đã nhận diện phép tính bằng bộ đọc pixel nội bộ (Offline). Ba mẹ nên xem lại ảnh gốc hoặc bấm ✏️ Sửa OCR nếu cần điều chỉnh.',
+            engineUsed: 'pure_js_vision',
+            questions: mathQuestions
+          };
+        }
+
+        const pickedBoxes = regionBoxes.length
+          ? regionBoxes.slice(0, 5)
+          : [[60, 40, 940, 960]];
+        const fallbackQs = pickedBoxes.map((box, idx) => HW_PARSER.normalizeQuestion({
+          number: idx + 1, page: pageNum, bbox: box, subject: 'general', type: 'image_annotate',
+          prompt: `Vùng bài tập ${idx + 1} (Trang ${pageNum}) — Đã định vị trên ảnh gốc (nhận diện Offline không cần mạng)`,
+          instruction: 'Con làm trực tiếp trên ảnh gốc bằng bút viết/khoanh tròn/tô màu, hoặc ba mẹ bấm "✏️ Sửa OCR" để nhập đề tương tác. (Để tự đọc full chữ Tiếng Việt có dấu, hãy mở bản Web chính thức trên GitHub Pages).',
+          confidence: 'needs_confirm', useOriginalCrop: true,
+          steps: ['Quan sát vùng khung đỏ trên ảnh gốc.', 'Dùng bút vẽ, khoanh tròn hoặc tô màu để làm bài cùng Cô Linh!'],
+          skills: ['general:image_annotate']
+        }, idx, pageNum));
+
+        return {
+          title: `Bài tập tách vùng trên máy (Trang ${pageNum})`,
+          subject: 'mixed', pageClarity: 'clear',
+          pageWarning: 'Đã tự động tách vùng bài tập bằng bộ phân tích nội bộ (không cần mạng). Để đọc đầy đủ văn bản Tiếng Việt có dấu bằng Neural OCR, hãy mở trực tiếp link Web chính thức hoặc kết nối AI Vision Cloud.',
+          engineUsed: 'pure_js_vision',
+          questions: fallbackQs
+        };
+      }
+    };
+
+    /* -------------------------------------------------------------------------
+       4B. HW_OFFLINE_OCR — AI OCR CHẠY TRỰC TIẾP TRÊN MÁY (OFFLINE WASM + CHROME NANO + PURE-JS)
            - Không cần API Key, không cần máy chủ, không gửi ảnh ra ngoài!
-           - Tầng 1: Nếu Chrome có sẵn Gemini Nano đa phương thức (window.LanguageModel), dùng AI Vision nội bộ 100% offline.
-           - Tầng 2: Tesseract.js WASM (vie+eng) chạy trực tiếp trên trình duyệt, tự lưu cache IndexedDB để dùng OFFLINE các lần sau + bộ phân tích cấu trúc Toán / Tiếng Việt / Phonics thông minh!
+           - Tầng 1: Chrome Built-in AI Gemini Nano đa phương thức (100% offline nếu có).
+           - Tầng 2: Tesseract.js WASM (vie+eng) ưu tiên tải same-origin ./ocr/ trên GitHub Pages
+                     (không bao giờ bị chặn CDN) -> fallback CDN -> tự lưu cache Offline!
+           - Tầng 3: HW_PURE_JS_VISION (thuần JS trên Canvas — chạy được cả trong Preview sandbox
+                     hoặc khi hoàn toàn ngoại tuyến chưa kịp lưu cache WASM!).
     ------------------------------------------------------------------------- */
     const HW_OFFLINE_OCR = {
       worker: null,
       workerPromise: null,
       cachedReady: false,
+      usingSameOrigin: false,
 
       /* Tiền xử lý nâng tương phản đen-trắng giúp OCR đọc chữ in & phép tính sắc nét hơn */
       async enhanceForOcr(dataUrl) {
@@ -13713,16 +13974,38 @@
         }
       },
 
-      /* Tải Tesseract.js v5 một lần (tự cache gói ngôn ngữ Việt-Anh vào IndexedDB để dùng Offline) */
-      ensureTesseractScript() {
+      loadScriptUrl(url) {
         return new Promise((resolve, reject) => {
-          if (window.Tesseract && window.Tesseract.createWorker) return resolve(window.Tesseract);
           const sc = document.createElement('script');
-          sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-          sc.onload = () => (window.Tesseract && window.Tesseract.createWorker) ? resolve(window.Tesseract) : reject(new Error('Không khởi tạo được bộ đọc OCR trên máy.'));
-          sc.onerror = () => reject(new Error('Thiết bị đang ngoại tuyến và chưa kịp lưu gói OCR Việt–Anh lần đầu. Chỉ cần mở 1 lần khi có mạng để máy tự lưu cache offline; hiện tại con vẫn có thể bấm "Mở ngay trên Bàn Học" để làm trực tiếp trên ảnh gốc!'));
+          sc.src = url;
+          sc.onload = () => (window.Tesseract && window.Tesseract.createWorker) ? resolve(window.Tesseract) : reject(new Error('Script loaded without Tesseract'));
+          sc.onerror = () => { sc.remove(); reject(new Error('Failed to load ' + url)); };
           document.head.appendChild(sc);
         });
+      },
+
+      /* Tải Tesseract.js v5: ưu tiên Same-Origin ./ocr/ (GitHub Pages) -> jsDelivr -> unpkg */
+      async ensureTesseractScript() {
+        if (window.Tesseract && window.Tesseract.createWorker) return window.Tesseract;
+        const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        const sources = isHttp
+          ? [
+              { url: './ocr/tesseract.min.js', sameOrigin: true },
+              { url: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', sameOrigin: false },
+              { url: 'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js', sameOrigin: false }
+            ]
+          : [
+              { url: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', sameOrigin: false },
+              { url: 'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js', sameOrigin: false }
+            ];
+        for (const src of sources) {
+          try {
+            const tess = await this.loadScriptUrl(src.url);
+            this.usingSameOrigin = src.sameOrigin;
+            return tess;
+          } catch (e) {}
+        }
+        throw new Error('WASM_UNAVAILABLE');
       },
 
       async getWorker(onProgress) {
@@ -13730,17 +14013,24 @@
         if (this.workerPromise) return this.workerPromise;
         this.workerPromise = (async () => {
           const Tess = await this.ensureTesseractScript();
-          const w = await Tess.createWorker(['vie', 'eng'], 1, {
+          const base = new URL('./ocr/', location.href).href;
+          const opts = {
             logger: (m) => {
               if (!onProgress || !m) return;
               const pct = Math.round((m.progress || 0) * 100);
               if (m.status === 'loading language traineddata') {
-                onProgress(`Đang tải gói chữ Việt–Anh lần đầu để lưu chạy Offline (${pct}%)...`);
+                onProgress(`Đang tải gói chữ Việt–Anh để lưu chạy Offline (${pct}%)...`);
               } else if (m.status === 'recognizing text') {
                 onProgress(`Đang đọc đề bài trực tiếp trên máy (${pct}%)...`);
               }
             }
-          });
+          };
+          if (this.usingSameOrigin) {
+            opts.workerPath = base + 'worker.min.js';
+            opts.corePath = base;
+            opts.langPath = base;
+          }
+          const w = await Tess.createWorker(['vie', 'eng'], 1, opts);
           this.worker = w;
           this.cachedReady = true;
           return w;
@@ -13839,8 +14129,8 @@
           }
 
           /* 2. Phát hiện So sánh (>, <, =) */
-          const cmpM = /(\d{1,2})\s*(?:\.\.\.|___|\[[^\]]*\]|\(\s*\)|và)\s*(\d{1,2})/i.exec(joined);
-          if (cmpM && (low.includes('so sánh') || low.includes('dấu') || joined.includes('...') || joined.includes('___') || joined.includes('['))) {
+          const cmpM = /(\d{1,2})\s*(?:\.\.\.|___|\[[^\]]*\]|\(\s*\)|và|va)\s*(\d{1,2})/i.exec(joined);
+          if (cmpM && (low.includes('so sánh') || low.includes('so sanh') || low.includes('dấu') || joined.includes('...') || joined.includes('___') || joined.includes('['))) {
             subjVotes.math++;
             const a = Number(cmpM[1]), b = Number(cmpM[2]);
             const ans = a > b ? '> (Lớn hơn)' : a < b ? '< (Bé hơn)' : '= (Bằng nhau)';
@@ -13961,20 +14251,30 @@
         const nanoRes = await this.tryChromeBuiltInVision(pageObj, pageNum);
         if (nanoRes && nanoRes.questions && nanoRes.questions.length) return nanoRes;
 
-        /* Ưu tiên 2: Tesseract.js WASM (vie+eng) chạy trực tiếp trên trình duyệt + cache Offline */
+        /* Tiền xử lý nâng tương phản trước khi nhận diện */
         if (onProgress) onProgress(`Trang ${pageNum}: Đang tăng độ sắc nét ảnh trước khi đọc chữ...`);
         const rawUrl = HW_STORE.getPageDataUrl(pageObj);
         const enhanced = await this.enhanceForOcr(rawUrl);
-        const worker = await this.getWorker(onProgress);
-        if (onProgress) onProgress(`Trang ${pageNum}: Đang nhận diện chữ Việt–Anh & phép tính trên máy...`);
-        const ret = await worker.recognize(enhanced.dataUrl);
-        const lines = (ret && ret.data && Array.isArray(ret.data.lines) && ret.data.lines.length)
-          ? ret.data.lines
-          : String((ret && ret.data && ret.data.text) || '').split('\n').filter(Boolean).map((t, i) => ({
-              text: t, confidence: (ret && ret.data && ret.data.confidence) || 65,
-              bbox: { x0: 40, y0: 40 + i * 48, x1: enhanced.width - 40, y1: 82 + i * 48 }
-            }));
-        return this.parseOcrLinesToQuestions(lines, enhanced.width, enhanced.height, pageNum);
+
+        /* Ưu tiên 2: Tesseract.js WASM (vie+eng) — Same-Origin ./ocr/ trên GitHub Pages hoặc CDN -> cache Offline */
+        try {
+          const worker = await this.getWorker(onProgress);
+          if (onProgress) onProgress(`Trang ${pageNum}: Đang nhận diện chữ Việt–Anh & phép tính trên máy...`);
+          const ret = await worker.recognize(enhanced.dataUrl);
+          const lines = (ret && ret.data && Array.isArray(ret.data.lines) && ret.data.lines.length)
+            ? ret.data.lines
+            : String((ret && ret.data && ret.data.text) || '').split('\n').filter(Boolean).map((t, i) => ({
+                text: t, confidence: (ret && ret.data && ret.data.confidence) || 65,
+                bbox: { x0: 40, y0: 40 + i * 48, x1: enhanced.width - 40, y1: 82 + i * 48 }
+              }));
+          const parsed = this.parseOcrLinesToQuestions(lines, enhanced.width, enhanced.height, pageNum);
+          if (parsed && parsed.questions && parsed.questions.length) return parsed;
+        } catch (wasmErr) {
+          /* Không dừng với lỗi đỏ! Tự động chuyển sang tầng 3: HW_PURE_JS_VISION (thuần JS 0 phụ thuộc mạng) */
+        }
+
+        /* Ưu tiên 3: Bộ nhận diện pixel & tách vùng bài tập thuần JS (hoạt động ngay cả trong sandbox bị chặn CDN hoặc ngoại tuyến 100%) */
+        return HW_PURE_JS_VISION.analyzePage(enhanced, pageNum, onProgress);
       }
     };
 
