@@ -7211,13 +7211,20 @@
         reviewIntervalsDays: [1, 3, 7, 14]
       },
 
+      LEVELS: [
+        { id: 1, key: 'lv1', title: 'Cấp độ 1: Toán nền tảng 5–6 tuổi', short: '🌱 Cấp 1 (5–6 tuổi)', desc: 'Số 0–10, đếm 1–1, nhìn nhanh 1–5, tách gộp 10, so sánh, làm quen cộng/trừ, hình & quy luật.' },
+        { id: 2, key: 'lv2', title: 'Cấp độ 2: Toán Lớp 1 (GDPT 2018)', short: '🎓 Cấp 2 (Lớp 1)', desc: 'Số đến 100, hàng chục–đơn vị, cộng trừ không nhớ 100, đặt tính dọc, 2 dấu, thước cm, đồng hồ, lịch & toán lời văn.' },
+        { id: 3, key: 'lv3', title: 'Cấp độ 3: Toán tư duy nâng cao', short: '🧠 Cấp 3 (Tư duy)', desc: 'Tìm số bí ẩn, suy luận hình ảnh, tách tạo tròn 10, nhiều cách giải & quy luật nhiều thuộc tính.' }
+      ],
+      UPCOMING_LEVELS: [{ id: 4, key: 'lv4', title: 'Toán Lớp 2 (kiến trúc sẵn sàng mở rộng)' }],
+
       STATUS_LABELS: {
         unstarted: 'Chưa học',
         familiar: 'Đang làm quen',
-        guided: 'Có hướng dẫn',
-        practicing: 'Đang tự thực hành',
-        independent: 'Tự làm ổn định',
-        review: 'Cần ôn tập'
+        guided: 'Làm được khi có hỗ trợ',
+        practicing: 'Tự làm được',
+        independent: 'Thành thạo ổn định',
+        review: 'Cần ôn lại'
       },
 
       PROPS: [
@@ -7339,7 +7346,23 @@
         { id: 'wld_height',      zone: 'world',    name: 'So sánh chiều cao cùng mặt phẳng', prereq: [],              foundation: true },
         { id: 'wld_weight',      zone: 'world',    name: 'So sánh khối lượng trên cân thăng bằng', prereq: [],        foundation: true },
         { id: 'wld_time',        zone: 'world',    name: 'Buổi trong ngày & trình tự thời gian', prereq: [],          foundation: true },
-        { id: 'wld_market',      zone: 'world',    name: 'Toán đời sống: đi chợ cùng gia đình', prereq: ['cnt_take_exact'], foundation: true }
+        { id: 'wld_market',      zone: 'world',    name: 'Toán đời sống: đi chợ cùng gia đình', prereq: ['cnt_take_exact'], foundation: true },
+        /* Cấp độ 2 (Toán Lớp 1 GDPT 2018) & Cấp độ 3 (Tư duy nâng cao) */
+        { id: 'num_100',            zone: 'numbers',  level: 2, name: 'Số 0–100: Hàng chục, đơn vị & số tròn chục', prereq: ['num_11_20'], foundation: false },
+        { id: 'cnt_subitize',       zone: 'counting', level: 1, name: 'Nhìn nhanh nhóm 1–5 (Subitizing)', prereq: ['num_1_5'], foundation: true },
+        { id: 'cnt_skip',           zone: 'counting', level: 2, name: 'Đếm nhảy theo nhóm 2, 5, 10', prereq: ['cnt_up_to_10'], foundation: false },
+        { id: 'tr_100_multi',       zone: 'train',    level: 2, name: 'Dãy số 0–100 nhiều ô trống & sắp xếp bé–lớn', prereq: ['tr_missing'], foundation: false },
+        { id: 'cmp_diff_100',       zone: 'compare',  level: 2, name: 'So sánh số 2 chữ số (chục–đơn vị) & chênh lệch', prereq: ['cmp_symbols','num_100'], foundation: false },
+        { id: 'bnd_fact_family',    zone: 'bonds',    level: 2, name: 'Bộ 4 phép tính họ hàng từ sơ đồ tách–gộp', prereq: ['bnd_missing'], foundation: false },
+        { id: 'add_vertical_100',   zone: 'add',      level: 2, name: 'Đặt tính dọc cộng không nhớ phạm vi 100', prereq: ['add_concrete','num_100'], foundation: false },
+        { id: 'add_two_step',       zone: 'add',      level: 2, name: 'Biểu thức đơn giản có hai dấu cộng, trừ', prereq: ['add_concrete','sub_concrete'], foundation: false },
+        { id: 'sub_three_meanings', zone: 'sub',      level: 2, name: 'Ba ý nghĩa phép trừ (bớt, tìm thiếu, chênh lệch)', prereq: ['sub_concrete'], foundation: false },
+        { id: 'sub_vertical_100',   zone: 'sub',      level: 2, name: 'Đặt tính dọc trừ không nhớ phạm vi 100', prereq: ['sub_concrete','num_100'], foundation: false },
+        { id: 'pat_multi_attr',     zone: 'patterns', level: 3, name: 'Quy luật tăng giảm, 2 thuộc tính & giải thích vì sao', prereq: ['pat_fix_create'], foundation: false },
+        { id: 'wld_ruler_cm',       zone: 'world',    level: 2, name: 'Đo độ dài bằng thước cm & đặt đúng vạch 0', prereq: ['wld_length'], foundation: false },
+        { id: 'wld_clock_calendar', zone: 'world',    level: 2, name: 'Đồng hồ giờ đúng & lịch 7 thứ trong tuần', prereq: ['wld_time'], foundation: false },
+        { id: 'wp_word_problems',   zone: 'world',    level: 2, name: 'Giải toán có lời văn (hiểu đề, lập phép tính)', prereq: ['add_concrete','sub_concrete'], foundation: false },
+        { id: 'think_l3_mystery',   zone: 'bonds',    level: 3, name: 'Tư duy Cấp 3: Suy luận hình ảnh & tạo tròn 10', prereq: ['bnd_fact_family'], foundation: false }
       ],
 
       getZone(zoneId) { return this.ZONES.find(z => z.id === zoneId) || this.ZONES[0]; },
@@ -7354,6 +7377,1274 @@
       zones: MATH_CURRICULUM.ZONES,
       numNames: MATH_CURRICULUM.NUM_NAMES
     };
+
+    /* =========================================================================
+       6C-V2. ĐẢO TOÁN THÔNG MINH V2 — 3 CẤP ĐỘ, TOÁN CÓ LỜI VĂN, LỚP 1 & TƯ DUY
+       100% hoạt động độc lập offline (không phụ thuộc Gemini API)
+    ========================================================================= */
+    const MATH_V2_LABS = {
+      /* === ĐỌC TÊN SỐ CHUẨN TIẾNG VIỆT 0–100 === */
+      numName(n) {
+        const v = Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
+        const units = ['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+        if (v < 10) return units[v].charAt(0).toUpperCase() + units[v].slice(1);
+        if (v === 10) return 'Mười';
+        if (v < 20) {
+          const u = v % 10;
+          return 'Mười ' + (u === 5 ? 'lăm' : units[u]);
+        }
+        if (v === 100) return 'Một trăm';
+        const tens = Math.floor(v / 10);
+        const u = v % 10;
+        let tail = '';
+        if (u === 1) tail = ' mốt';
+        else if (u === 4) tail = ' tư';
+        else if (u === 5) tail = ' lăm';
+        else if (u > 0) tail = ' ' + units[u];
+        const s = units[tens] + ' mươi' + tail;
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      },
+
+      /* === CHẨN ĐOÁN LỖI TOÁN HỌC 6 TRỤC (PHẦN VI) === */
+      ERROR_TIPS: {
+        count_dup:   { label: 'Đếm trùng vật thể', tip: 'Mỗi khi chạm một vật, bé hãy nhìn dấu đánh số xanh hiện lên để không đếm lại vật đó nhé!' },
+        cmp_sign:    { label: 'Nhầm dấu so sánh > < =', tip: 'Miệng cá sấu (đầu mở rộng của dấu) luôn quay về phía số LỚN hơn. Hãy ghép từng cặp 1–1 trước nhé!' },
+        bond_struct: { label: 'Chưa vững cấu tạo tách–gộp', tip: 'Tổng số không đổi khi ta chia sang hai nhóm! Quay lại Xưởng tách gộp kéo thử các vật thể nhé!' },
+        op_confuse:  { label: 'Nhầm phép cộng và phép trừ', tip: 'Đừng nhìn mẹo từ khóa! Hãy tưởng tượng đồ vật đang GỘP THÊM vào hay TÁCH BỚT / SO SÁNH CHÊNH LỆCH nhé!' },
+        place_value: { label: 'Nhầm hàng chục & hàng đơn vị', tip: '1 bó que tính = 1 chục = 10 đơn vị. Luôn xem số bó chục trước rồi mới đến que lẻ hàng đơn vị!' },
+        ruler_zero:  { label: 'Đặt sai điểm bắt đầu vạch 0 cm', tip: 'Khi đo bằng thước kẻ, một đầu của đồ vật PHẢI đặt thẳng đúng vạch số 0 cm mới đọc đúng chiều dài!' }
+      },
+
+      recordError(skillId, errorAxis) {
+        const mp = Store.ensureMathProfile(Store.current());
+        if (!mp.errorAxes) mp.errorAxes = { count_dup: 0, cmp_sign: 0, bond_struct: 0, op_confuse: 0, place_value: 0, ruler_zero: 0 };
+        if (errorAxis && typeof mp.errorAxes[errorAxis] === 'number') mp.errorAxes[errorAxis]++;
+        Store.save();
+      },
+
+      getLevel() {
+        const mp = Store.ensureMathProfile(Store.current());
+        return mp.level || 1;
+      },
+
+      setLevel(lv) {
+        const mp = Store.ensureMathProfile(Store.current());
+        mp.level = [1, 2, 3].includes(lv) ? lv : 1;
+        Store.save();
+        AudioFX.tap();
+        const names = { 1: 'Cấp độ 1: Toán nền tảng 5 đến 6 tuổi', 2: 'Cấp độ 2: Toán Lớp 1 theo chương trình phổ thông', 3: 'Cấp độ 3: Toán tư duy nâng cao' };
+        MATH_SPEECH.speak(`Đã chuyển sang ${names[mp.level]}!`, 'guide');
+        App.render();
+      },
+
+      /* === BÀN PHÍM SỐ RIÊNG CHO IPAD (KHÔNG LỘ ĐÁP ÁN) === */
+      numPadHTML(onDigitExpr, onBackExpr, onCheckExpr, checkLabel = '✅ Kiểm tra') {
+        return `
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(48px,60px));gap:7px;justify-content:center;margin:10px auto;">
+            ${[1,2,3,4,5,6,7,8,9,0].map(d => `
+              <button type="button" class="btn-clay btn-clay-sm" style="min-height:48px;font-size:21px;font-weight:900;padding:0;" onclick="${onDigitExpr.replace('__D__', d)}">${d}</button>
+            `).join('')}
+          </div>
+          <div class="flex flex-wrap justify-center gap-2 mt-2">
+            <button type="button" class="btn-clay btn-clay-sm" style="min-height:48px;" onclick="${onBackExpr}">⌫ Xóa số</button>
+            <button type="button" class="btn-clay btn-clay-sm btn-clay-green" style="min-height:48px;" onclick="${onCheckExpr}">${checkLabel}</button>
+          </div>
+        `;
+      },
+
+      /* === BÓ CHỤC & QUE TÍNH ĐƠN VỊ TRỰC QUAN (0–100) === */
+      bundlesHTML(n, compact = false) {
+        const tens = Math.floor(n / 10);
+        const ones = n % 10;
+        const bundleW = compact ? 22 : 28;
+        const bundleH = compact ? 52 : 66;
+        let html = '<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:12px;">';
+        if (tens > 0) {
+          html += '<div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#ECFDF5;border:2px solid #86EFAC;border-radius:14px;">';
+          for (let i = 0; i < tens; i++) {
+            html += `<div title="1 bó chục = 10" style="width:${bundleW}px;height:${bundleH}px;border-radius:8px;background:repeating-linear-gradient(90deg,#16A34A 0px,#16A34A 3px,#4ADE80 3px,#4ADE80 5px);border:2px solid #15803D;position:relative;display:flex;align-items:center;justify-content:center;">
+              <span style="background:#FEF08A;color:#854D0E;font-size:10px;font-weight:900;padding:1px 3px;border-radius:4px;">10</span>
+            </div>`;
+          }
+          html += '</div>';
+        }
+        if (ones > 0 || n === 0) {
+          html += '<div style="display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;background:#FFFBEB;border:2px solid #FDE047;border-radius:14px;min-height:54px;align-items:center;">';
+          if (n === 0) html += '<span style="font-size:13px;font-weight:900;color:#92400E;">0 đơn vị (trống)</span>';
+          else {
+            for (let i = 0; i < ones; i++) {
+              html += `<div title="1 đơn vị" style="width:${compact ? 10 : 12}px;height:${compact ? 38 : 48}px;border-radius:5px;background:#F59E0B;border:1.5px solid #B45309;"></div>`;
+            }
+          }
+          html += '</div>';
+        }
+        html += '</div>';
+        return html;
+      },
+
+      /* =====================================================================
+         1. KHU VƯƠNG QUỐC SỐ 0–100 (HÀNG CHỤC, ĐƠN VỊ, SỐ TRÒN CHỤC)
+      ===================================================================== */
+      pvVal: 24,
+      pvQuiz: null,
+      pvInput: '',
+      pvFeedback: '',
+      pvMode: 'explore', // explore | quiz
+
+      pvSet(n) {
+        this.pvVal = Math.max(0, Math.min(100, n));
+        AudioFX.tap();
+        const tens = Math.floor(this.pvVal / 10);
+        const ones = this.pvVal % 10;
+        MATH_SPEECH.speak(`Số ${this.pvVal}, đọc là ${this.numName(this.pvVal).toLowerCase()}. Gồm ${tens} chục và ${ones} đơn vị.`, 'teach');
+        App.render();
+      },
+
+      pvStartQuiz() {
+        this.pvMode = 'quiz';
+        const v = MATH_GENERATOR.randInt(11, 99);
+        this.pvQuiz = { target: v, tens: Math.floor(v / 10), ones: v % 10, solved: false, tries: 0 };
+        this.pvInput = '';
+        this.pvFeedback = '';
+        MATH_SPEECH.speak('Con hãy đếm xem có bao nhiêu bó chục và bao nhiêu que lẻ, rồi nhập đúng số đó nhé!', 'guide');
+        App.render();
+      },
+
+      pvCheckQuiz() {
+        if (!this.pvQuiz || this.pvQuiz.solved) return;
+        const val = Number(this.pvInput);
+        this.pvQuiz.tries++;
+        if (this.pvInput !== '' && val === this.pvQuiz.target) {
+          this.pvQuiz.solved = true;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'numbers', skillId: 'num_100', format: 'place_value_100', firstAttemptOk: this.pvQuiz.tries === 1, finalOk: true, hintsUsed: 0 });
+          Store.addStars(1, 'm-pv-' + this.pvQuiz.target);
+          this.pvFeedback = `🎉 Chính xác! ${this.pvQuiz.tens} chục và ${this.pvQuiz.ones} đơn vị tạo thành số ${this.pvQuiz.target} (${this.numName(this.pvQuiz.target)})!`;
+          MATH_SPEECH.speak(`Chính xác! Số ${this.pvQuiz.target}!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.recordError('num_100', 'place_value');
+          const swapped = Number(String(this.pvQuiz.ones) + String(this.pvQuiz.tens));
+          this.pvFeedback = val === swapped
+            ? `💡 Con bị đảo hàng chục và hàng đơn vị rồi! Đếm số BÓ CHỤC (xanh lá) viết trước, số que lẻ (vàng) viết sau nhé!`
+            : `💡 Chưa đúng rồi! Con đếm kỹ lại có ${this.pvQuiz.tens} bó chục (mỗi bó 10) và ${this.pvQuiz.ones} que lẻ nhé!`;
+          MATH_SPEECH.speak(this.ERROR_TIPS.place_value.tip, 'encourage');
+        }
+        App.render();
+      },
+
+      renderPlaceValue100() {
+        const tens = Math.floor(this.pvVal / 10);
+        const ones = this.pvVal % 10;
+        const roundTens = [10,20,30,40,50,60,70,80,90,100];
+        return `
+          <div style="background:#FFFDF8;border:2.5px solid #BAE6FD;border-radius:22px;padding:16px;">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div style="font-weight:900;font-size:17px;color:#0369A1;">🎓 Mở rộng Toán Lớp 1: Số 0–100 (Hàng chục & Hàng đơn vị)</div>
+              <div class="flex gap-2">
+                <button class="btn-clay btn-clay-sm ${this.pvMode === 'explore' ? 'btn-clay-blue' : ''}" onclick="MATH_V2_LABS.pvMode='explore';App.render();">🔍 Khám phá 0–100</button>
+                <button class="btn-clay btn-clay-sm ${this.pvMode === 'quiz' ? 'btn-clay-green' : ''}" onclick="MATH_V2_LABS.pvStartQuiz();">🎯 Kiểm tra đọc bó chục</button>
+              </div>
+            </div>
+
+            ${this.pvMode === 'quiz' && this.pvQuiz ? `
+              <div class="text-center">
+                <p style="font-size:18px;font-weight:900;margin-bottom:10px;">Nhìn bó chục (xanh) và đơn vị lẻ (vàng), đây là số mấy?</p>
+                <div class="mb-3">${this.bundlesHTML(this.pvQuiz.target)}</div>
+                <div style="display:inline-block;min-width:110px;padding:8px 20px;border-radius:16px;border:3px solid #38BDF8;background:#EFF8FF;font-size:34px;font-weight:900;color:#0369A1;margin-bottom:8px;">
+                  ${this.pvInput || '?'}
+                </div>
+                ${this.numPadHTML("if(MATH_V2_LABS.pvInput.length<3){MATH_V2_LABS.pvInput+='__D__';AudioFX.tap();App.render();}", "MATH_V2_LABS.pvInput=MATH_V2_LABS.pvInput.slice(0,-1);App.render();", "MATH_V2_LABS.pvCheckQuiz()")}
+                ${this.pvFeedback ? `<div class="math-feedback-banner ${this.pvQuiz.solved ? 'ok' : 'hint'} mt-3">${this.pvFeedback}</div>` : ''}
+                ${this.pvQuiz.solved ? `<div class="mt-3"><button class="btn-clay btn-clay-green" onclick="MATH_V2_LABS.pvStartQuiz()">Số bí mật tiếp theo →</button></div>` : ''}
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
+                <div class="text-center">
+                  <div style="font-size:64px;font-weight:900;line-height:1;color:#0284C7;">${this.pvVal}</div>
+                  <div style="font-size:20px;font-weight:900;color:#0F172A;margin:4px 0;">${this.numName(this.pvVal)}</div>
+                  <div style="display:inline-flex;gap:10px;background:#F0F9FF;border:2px solid #7DD3FC;border-radius:14px;padding:8px 14px;font-weight:900;font-size:15px;margin:6px 0;">
+                    <span style="color:#15803D;">Chục: ${tens}</span> • <span style="color:#B45309;">Đơn vị: ${ones}</span> • <span style="color:#0369A1;">${tens * 10} + ${ones} = ${this.pvVal}</span>
+                  </div>
+                  <div style="font-size:13.5px;font-weight:800;color:var(--ink-soft);margin-bottom:8px;">
+                    Liền trước: <b>${this.pvVal > 0 ? this.pvVal - 1 : '—'}</b> • Số đang xem: <b>${this.pvVal}</b> • Liền sau: <b>${this.pvVal < 100 ? this.pvVal + 1 : '—'}</b>
+                  </div>
+                  <div class="flex flex-wrap justify-center gap-2 mb-3">
+                    <button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.pvSet(MATH_V2_LABS.pvVal + 10)">+ 1 chục (+10)</button>
+                    <button class="btn-clay btn-clay-sm" onclick="MATH_V2_LABS.pvSet(MATH_V2_LABS.pvVal - 10)">− 1 chục (−10)</button>
+                    <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_V2_LABS.pvSet(MATH_V2_LABS.pvVal + 1)">+ 1 đơn vị</button>
+                    <button class="btn-clay btn-clay-sm" onclick="MATH_V2_LABS.pvSet(MATH_V2_LABS.pvVal - 1)">− 1 đơn vị</button>
+                  </div>
+                  <div style="font-size:12px;font-weight:900;color:#475569;margin-bottom:5px;">Số tròn chục (10 → 100):</div>
+                  <div class="flex flex-wrap justify-center gap-1.5">
+                    ${roundTens.map(rt => `<button class="btn-clay btn-clay-sm ${this.pvVal === rt ? 'btn-clay-blue' : ''}" style="padding:4px 9px;font-size:13px;" onclick="MATH_V2_LABS.pvSet(${rt})">${rt}</button>`).join('')}
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size:13.5px;font-weight:900;color:#15803D;margin-bottom:8px;text-align:center;">Mô hình Bó chục (xanh = 10) & Que lẻ (vàng = 1):</div>
+                  ${this.bundlesHTML(this.pvVal)}
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      /* =====================================================================
+         2. NÔNG TRẠI ĐẾM SỐ V2: NHÌN NHANH (SUBITIZING 1–5) & ĐẾM NHÓM 2, 5, 10
+      ===================================================================== */
+      subitNum: 3,
+      subitVisible: true,
+      subitSolved: false,
+      subitFeedback: '',
+      _subitTimer: null,
+
+      startSubitize() {
+        if (this._subitTimer) clearTimeout(this._subitTimer);
+        this.subitNum = MATH_GENERATOR.randInt(1, 5);
+        this.subitVisible = true;
+        this.subitSolved = false;
+        this.subitFeedback = '';
+        MATH_SPEECH.speak('Nhìn thật nhanh xem có mấy chấm tròn nhé! Không cần đếm từng chấm đâu!', 'guide');
+        App.render();
+        this._subitTimer = setTimeout(() => {
+          this.subitVisible = false;
+          App.render();
+        }, 1800);
+      },
+
+      peekSubitize() {
+        if (this._subitTimer) clearTimeout(this._subitTimer);
+        this.subitVisible = true;
+        App.render();
+        this._subitTimer = setTimeout(() => { this.subitVisible = false; App.render(); }, 1500);
+      },
+
+      answerSubitize(ans) {
+        if (this.subitSolved) return;
+        if (ans === this.subitNum) {
+          this.subitSolved = true;
+          this.subitVisible = true;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'counting', skillId: 'cnt_subitize', format: 'subitize_1_5', firstAttemptOk: true, finalOk: true, hintsUsed: 0 });
+          Store.addStars(1, 'm-subit-' + this.subitNum);
+          this.subitFeedback = `⚡ Siêu nhanh! Có đúng ${this.subitNum} chấm tròn!`;
+          MATH_SPEECH.speak(`Siêu nhanh! Đúng ${this.subitNum} chấm tròn!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.subitFeedback = '💡 Chưa đúng rồi! Con bấm "👀 Nhìn nhanh lại" rồi thử lại nhé!';
+          MATH_SPEECH.speak('Chưa đúng rồi, con bấm nhìn nhanh lại nhé!', 'encourage');
+        }
+        App.render();
+      },
+
+      renderSubitize() {
+        const dicePos = {
+          1: [[50,50]],
+          2: [[28,28],[72,72]],
+          3: [[25,25],[50,50],[75,75]],
+          4: [[28,28],[72,28],[28,72],[72,72]],
+          5: [[25,25],[75,25],[50,50],[25,75],[75,75]]
+        }[this.subitNum] || [[50,50]];
+        return `
+          <div class="text-center" style="max-width:560px;margin:0 auto;">
+            <p style="font-size:18px;font-weight:900;margin-bottom:8px;">⚡ Nhìn nhanh (1–5) — Nhận biết số lượng không cần đếm lần lượt:</p>
+            <div style="width:170px;height:170px;margin:10px auto 14px;border-radius:26px;background:${this.subitVisible ? '#FFFDF8' : '#E0F2FE'};border:3.5px solid #38BDF8;display:flex;align-items:center;justify-content:center;position:relative;">
+              ${this.subitVisible ? `
+                <svg viewBox="0 0 100 100" width="146" height="146">
+                  ${dicePos.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="11" fill="#F43F5E" stroke="#9F1239" stroke-width="2.5"/>`).join('')}
+                </svg>
+              ` : `<div style="font-weight:900;color:#0369A1;font-size:18px;">🙈 Đã che lại!<br/>Có mấy chấm?</div>`}
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 mb-3">
+              ${[1,2,3,4,5].map(n => `<button class="btn-clay ${this.subitSolved && n === this.subitNum ? 'btn-clay-green' : 'btn-clay-blue'}" style="min-width:56px;min-height:56px;font-size:24px;" onclick="MATH_V2_LABS.answerSubitize(${n})">${n}</button>`).join('')}
+            </div>
+            <div class="flex justify-center gap-2">
+              <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_V2_LABS.peekSubitize()">👀 Nhìn nhanh lại</button>
+              <button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.startSubitize()">🎲 Ván nhìn nhanh mới</button>
+            </div>
+            ${this.subitFeedback ? `<div class="math-feedback-banner ${this.subitSolved ? 'ok' : 'hint'} mt-3">${this.subitFeedback}</div>` : ''}
+          </div>
+        `;
+      },
+
+      skipStep: 2,
+      skipTapped: [],
+      renderSkipCount() {
+        const countGroups = this.skipStep === 10 ? 10 : (this.skipStep === 5 ? 6 : 6);
+        const total = this.skipTapped.length * this.skipStep;
+        return `
+          <div class="text-center">
+            <div class="flex flex-wrap justify-center gap-2 mb-3">
+              ${[2, 5, 10].map(st => `<button class="btn-clay btn-clay-sm ${this.skipStep === st ? 'btn-clay-pink' : ''}" onclick="MATH_V2_LABS.skipStep=${st};MATH_V2_LABS.skipTapped=[];AudioFX.tap();App.render();">Đếm nhảy theo nhóm ${st}</button>`).join('')}
+            </div>
+            <p style="font-size:17px;font-weight:900;margin-bottom:10px;">Chạm từng nhóm <b>${this.skipStep}</b> để đếm cộng dồn (${Array.from({length:countGroups},(_,i)=>(i+1)*this.skipStep).join(', ')}):</p>
+            <div class="flex flex-wrap justify-center gap-3 mb-3">
+              ${Array.from({ length: countGroups }, (_, i) => {
+                const pos = this.skipTapped.indexOf(i);
+                const done = pos >= 0;
+                const val = (pos + 1) * this.skipStep;
+                return `<button type="button" onclick="if(!MATH_V2_LABS.skipTapped.includes(${i})){MATH_V2_LABS.skipTapped.push(${i});AudioFX.tap();MATH_SPEECH.speak(String(MATH_V2_LABS.skipTapped.length*MATH_V2_LABS.skipStep),'teach');if(MATH_V2_LABS.skipTapped.length===${countGroups}){MATH_ASSESSMENT.recordTaskAttempt({zoneId:'counting',skillId:'cnt_skip',format:'skip_'+MATH_V2_LABS.skipStep,firstAttemptOk:true,finalOk:true,hintsUsed:0});}App.render();}"
+                  style="min-width:86px;padding:10px;border-radius:18px;border:3px solid ${done ? '#22C55E' : '#7DD3FC'};background:${done ? '#DCFCE7' : '#FFF'};cursor:pointer;">
+                  <div style="font-size:20px;">${this.skipStep === 10 ? '📦 10' : (this.skipStep === 5 ? '✋ 5' : '🍒 2')}</div>
+                  <div style="font-size:20px;font-weight:900;color:${done ? '#15803D' : '#64748B'};margin-top:4px;">${done ? val : '?'}</div>
+                </button>`;
+              }).join('')}
+            </div>
+            <div style="font-size:20px;font-weight:900;color:#0369A1;">Đã đếm: ${total} / ${countGroups * this.skipStep}</div>
+            <button class="btn-clay btn-clay-sm mt-2" onclick="MATH_V2_LABS.skipTapped=[];App.render();">🔄 Đếm lại từ đầu</button>
+          </div>
+        `;
+      },
+
+      /* =====================================================================
+         3. ĐOÀN TÀU SỐ V2: ĐIỀN NHIỀU Ô TRỐNG (0–100) & SẮP XẾP BÉ↔LỚN
+      ===================================================================== */
+      trMulti: null,
+      trActiveSlot: 0,
+      trFeedback: '',
+      trSortNums: [],
+      trSortDir: 'asc', // asc | desc
+      trSortPicked: [],
+      trSortFeedback: '',
+
+      initTrainMulti(step = 1, maxRange = 20) {
+        const start = maxRange >= 50 ? MATH_GENERATOR.randInt(1, 5) * 10 : MATH_GENERATOR.randInt(1, Math.max(2, maxRange - step * 5));
+        const desc = Math.random() > 0.65 && start >= step * 5;
+        const seq = Array.from({ length: 6 }, (_, i) => desc ? start - i * step : start + i * step);
+        const hiddenIdx = [1, 3, 5];
+        this.trMulti = { seq, hiddenIdx, step, desc, inputs: { 1: '', 3: '', 5: '' }, solved: false, tries: 0 };
+        this.trActiveSlot = 1;
+        this.trFeedback = '';
+        MATH_SPEECH.speak(`Điền đủ 3 toa tàu còn thiếu! Dãy số đang ${desc ? 'giảm dần' : 'tăng dần'} theo bước ${step} nhé!`, 'guide');
+      },
+
+      trMultiType(d) {
+        if (!this.trMulti || this.trMulti.solved) return;
+        const cur = this.trMulti.inputs[this.trActiveSlot] || '';
+        if (cur.length < 3) {
+          this.trMulti.inputs[this.trActiveSlot] = cur + String(d);
+          AudioFX.tap();
+          App.render();
+        }
+      },
+
+      trMultiCheck() {
+        const m = this.trMulti;
+        if (!m || m.solved) return;
+        m.tries++;
+        const allOk = m.hiddenIdx.every(idx => m.inputs[idx] !== '' && Number(m.inputs[idx]) === m.seq[idx]);
+        if (allOk) {
+          m.solved = true;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'train', skillId: 'tr_100_multi', format: 'train_multi_gap', firstAttemptOk: m.tries === 1, finalOk: true, hintsUsed: 0 });
+          Store.addStars(1, 'm-trm-' + m.seq[0] + '-' + m.step);
+          this.trFeedback = `🏆 Xuất sắc! Cả 3 toa tàu đều đúng quy luật ${m.desc ? 'giảm' : 'tăng'} ${m.step}!`;
+          MATH_SPEECH.speak('Xuất sắc! Con đã điền đúng hết cả ba toa tàu!', 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.trFeedback = `💡 Có ô chưa đúng! Con quan sát khoảng cách giữa các số cho sẵn (${m.desc ? 'giảm' : 'tăng'} ${m.step} mỗi toa) rồi sửa lại nhé!`;
+          MATH_SPEECH.speak('Có toa tàu chưa đúng, con kiểm tra lại quy luật tăng giảm nhé!', 'encourage');
+        }
+        App.render();
+      },
+
+      initTrainSort(dir = 'asc') {
+        this.trSortDir = dir;
+        const maxR = this.getLevel() >= 2 ? 99 : 20;
+        const set = new Set();
+        while (set.size < 4) set.add(MATH_GENERATOR.randInt(1, maxR));
+        this.trSortNums = Array.from(set);
+        this.trSortPicked = [];
+        this.trSortFeedback = '';
+      },
+
+      pickTrainSort(n) {
+        if (this.trSortPicked.includes(n)) return;
+        AudioFX.tap();
+        this.trSortPicked.push(n);
+        if (this.trSortPicked.length === this.trSortNums.length) {
+          const expected = this.trSortNums.slice().sort((a, b) => this.trSortDir === 'asc' ? a - b : b - a);
+          const ok = expected.every((v, i) => v === this.trSortPicked[i]);
+          if (ok) {
+            AudioFX.chimeSuccess();
+            MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'train', skillId: 'tr_100_multi', format: 'train_sort_' + this.trSortDir, firstAttemptOk: true, finalOk: true, hintsUsed: 0 });
+            Store.addStars(1, 'm-trsort-' + expected.join('-'));
+            this.trSortFeedback = `🎉 Chính xác! Thứ tự ${this.trSortDir === 'asc' ? 'từ bé đến lớn' : 'từ lớn đến bé'}: ${expected.join(' → ')}!`;
+            MATH_SPEECH.speak('Giỏi quá! Con sắp xếp thứ tự các số rất chuẩn!', 'praise');
+          } else {
+            AudioFX.gentleRetry();
+            this.trSortPicked = [];
+            this.trSortFeedback = `💡 Chưa đúng thứ tự rồi! Con tìm số ${this.trSortDir === 'asc' ? 'BÉ NHẤT' : 'LỚN NHẤT'} để chọn đầu tiên nhé!`;
+            MATH_SPEECH.speak('Chưa đúng thứ tự, con thử xếp lại nhé!', 'encourage');
+          }
+        }
+        App.render();
+      },
+
+      renderTrainV2() {
+        if (!this.trMulti) this.initTrainMulti(this.getLevel() >= 2 ? 10 : 1, this.getLevel() >= 2 ? 100 : 20);
+        if (!this.trSortNums.length) this.initTrainSort('asc');
+        const m = this.trMulti;
+        return `
+          <div class="grid grid-cols-1 gap-4">
+            <div style="background:#FFFDF8;border:2.5px solid #BAE6FD;border-radius:20px;padding:14px;">
+              <div class="flex flex-wrap justify-center gap-2 mb-3">
+                <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="MATH_V2_LABS.initTrainMulti(1,20);App.render();">Bước ±1 (0–20)</button>
+                <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_V2_LABS.initTrainMulti(2,20);App.render();">Bước ±2</button>
+                <button class="btn-clay btn-clay-sm btn-clay-pink" onclick="MATH_V2_LABS.initTrainMulti(5,50);App.render();">Bước ±5</button>
+                <button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.initTrainMulti(10,100);App.render();">Bước ±10 (0–100)</button>
+              </div>
+              <p style="font-weight:900;font-size:16.5px;margin-bottom:10px;">Điền đủ 3 ô trống (chạm vào ô cần điền rồi gõ số bên dưới):</p>
+              <div class="flex flex-wrap justify-center gap-2 mb-3">
+                ${m.seq.map((val, idx) => {
+                  const isGap = m.hiddenIdx.includes(idx);
+                  if (!isGap) return `<div style="min-width:60px;height:60px;border-radius:16px;background:#E0F2FE;border:2.5px solid #38BDF8;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#0369A1;">${val}</div>`;
+                  const active = this.trActiveSlot === idx;
+                  return `<button type="button" onclick="MATH_V2_LABS.trActiveSlot=${idx};AudioFX.tap();App.render();"
+                    style="min-width:64px;height:60px;border-radius:16px;background:${m.solved ? '#DCFCE7' : '#FFF'};border:3px solid ${active ? '#2563EB' : (m.solved ? '#22C55E' : '#F59E0B')};font-size:24px;font-weight:900;color:#0F172A;cursor:pointer;">
+                    ${m.inputs[idx] || '?'}
+                  </button>`;
+                }).join('')}
+              </div>
+              ${this.numPadHTML("MATH_V2_LABS.trMultiType(__D__)", "MATH_V2_LABS.trMulti.inputs[MATH_V2_LABS.trActiveSlot]=(MATH_V2_LABS.trMulti.inputs[MATH_V2_LABS.trActiveSlot]||'').slice(0,-1);App.render();", "MATH_V2_LABS.trMultiCheck()")}
+              ${this.trFeedback ? `<div class="math-feedback-banner ${m.solved ? 'ok' : 'hint'} mt-2">${this.trFeedback}</div>` : ''}
+            </div>
+
+            <div style="background:#F0FDF4;border:2.5px solid #86EFAC;border-radius:20px;padding:14px;">
+              <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+                <span style="font-weight:900;font-size:16px;">Sắp xếp 4 số:</span>
+                <button class="btn-clay btn-clay-sm ${this.trSortDir === 'asc' ? 'btn-clay-green' : ''}" onclick="MATH_V2_LABS.initTrainSort('asc');App.render();">Bé → Lớn</button>
+                <button class="btn-clay btn-clay-sm ${this.trSortDir === 'desc' ? 'btn-clay-pink' : ''}" onclick="MATH_V2_LABS.initTrainSort('desc');App.render();">Lớn → Bé</button>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 mb-2">
+                ${this.trSortNums.map(n => {
+                  const pos = this.trSortPicked.indexOf(n);
+                  return `<button class="btn-clay ${pos >= 0 ? 'btn-clay-green' : 'btn-clay-amber'}" style="min-width:68px;min-height:58px;font-size:24px;" onclick="MATH_V2_LABS.pickTrainSort(${n})">${n}${pos >= 0 ? ` (#${pos + 1})` : ''}</button>`;
+                }).join('')}
+              </div>
+              ${this.trSortFeedback ? `<div class="math-feedback-banner ok mt-2">${this.trSortFeedback}</div>` : ''}
+            </div>
+          </div>
+        `;
+      },
+
+      /* =====================================================================
+         4. THUNG LŨNG SO SÁNH V2: CHÊNH LỆCH + SO SÁNH 2 CHỮ SỐ (0–100)
+      ===================================================================== */
+      cmp100: null,
+      cmp100Feedback: '',
+      initCompare100() {
+        const a = MATH_GENERATOR.randInt(12, 95);
+        let b = MATH_GENERATOR.randInt(12, 95);
+        if (Math.random() > 0.5) b = Math.floor(a / 10) * 10 + MATH_GENERATOR.randInt(0, 9); // Cùng hàng chục để luyện so hàng đơn vị!
+        const ans = a > b ? '>' : (a < b ? '<' : '=');
+        this.cmp100 = { a, b, ans, solved: false, tries: 0 };
+        this.cmp100Feedback = '';
+        MATH_SPEECH.speak(`So sánh số ${a} và số ${b}. Con so sánh số bó chục trước nhé!`, 'guide');
+      },
+
+      answerCompare100(sym) {
+        const c = this.cmp100;
+        if (!c || c.solved) return;
+        c.tries++;
+        if (sym === c.ans) {
+          c.solved = true;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'compare', skillId: 'cmp_diff_100', format: 'cmp_2digit', firstAttemptOk: c.tries === 1, finalOk: true, hintsUsed: 0 });
+          Store.addStars(1, `m-cmp100-${c.a}-${c.b}`);
+          const tA = Math.floor(c.a / 10), tB = Math.floor(c.b / 10);
+          const why = tA !== tB
+            ? `vì ${tA} chục ${tA > tB ? 'lớn hơn' : 'bé hơn'} ${tB} chục`
+            : (c.a === c.b ? 'vì cả hàng chục và hàng đơn vị đều bằng nhau' : `vì cùng có ${tA} chục nhưng ${c.a % 10} đơn vị ${c.a % 10 > c.b % 10 ? 'lớn hơn' : 'bé hơn'} ${c.b % 10} đơn vị`);
+          this.cmp100Feedback = `🎉 Chính xác! ${c.a} ${c.ans} ${c.b} (${why})!`;
+          MATH_SPEECH.speak(`Chính xác! ${c.a} ${c.ans === '>' ? 'lớn hơn' : c.ans === '<' ? 'bé hơn' : 'bằng'} ${c.b}!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.recordError('cmp_diff_100', 'cmp_sign');
+          this.cmp100Feedback = `💡 ${this.ERROR_TIPS.cmp_sign.tip}`;
+          MATH_SPEECH.speak(this.ERROR_TIPS.cmp_sign.tip, 'encourage');
+        }
+        App.render();
+      },
+
+      renderCompare100() {
+        if (!this.cmp100) this.initCompare100();
+        const c = this.cmp100;
+        return `
+          <div style="background:#FFFDF8;border:2.5px solid #BAE6FD;border-radius:22px;padding:16px;">
+            <p style="font-size:18px;font-weight:900;margin-bottom:10px;">🎓 So sánh số 2 chữ số (Nhìn bó chục trước, đơn vị sau):</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center mb-4">
+              <div style="background:#F0F9FF;border:2px solid #7DD3FC;border-radius:18px;padding:10px;">
+                <div style="font-size:40px;font-weight:900;color:#0369A1;">${c.a}</div>
+                <div style="font-size:12px;font-weight:800;margin-bottom:6px;">${Math.floor(c.a / 10)} chục • ${c.a % 10} đơn vị</div>
+                ${this.bundlesHTML(c.a, true)}
+              </div>
+              <div class="flex flex-col items-center gap-2">
+                <div style="width:74px;height:74px;border-radius:20px;border:3.5px dashed #F59E0B;background:#FFFBEB;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#B45309;">${c.solved ? c.ans : '?'}</div>
+                <div class="flex gap-2">
+                  ${['>', '<', '='].map(sym => `<button class="btn-clay btn-clay-pink" style="min-width:56px;min-height:56px;font-size:28px;" onclick="MATH_V2_LABS.answerCompare100('${sym}')">${sym}</button>`).join('')}
+                </div>
+              </div>
+              <div style="background:#FDF2F8;border:2px solid #F9A8D4;border-radius:18px;padding:10px;">
+                <div style="font-size:40px;font-weight:900;color:#BE185D;">${c.b}</div>
+                <div style="font-size:12px;font-weight:800;margin-bottom:6px;">${Math.floor(c.b / 10)} chục • ${c.b % 10} đơn vị</div>
+                ${this.bundlesHTML(c.b, true)}
+              </div>
+            </div>
+            ${this.cmp100Feedback ? `<div class="math-feedback-banner ${c.solved ? 'ok' : 'hint'}">${this.cmp100Feedback}</div>` : ''}
+            <div class="mt-3"><button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.initCompare100();App.render();">Cặp số 2 chữ số mới →</button></div>
+          </div>
+        `;
+      },
+
+      /* =====================================================================
+         5. XƯỞNG TÁCH GỘP V2: BỘ 4 PHÉP TÍNH HỌ HÀNG + TÌM TẤT CẢ CÁCH TÁCH
+      ===================================================================== */
+      ffTotal: 8,
+      ffLeft: 3,
+      ffAnswers: { p1: '', p2: '', m1: '', m2: '' },
+      ffActive: 'p1',
+      ffSolved: false,
+      ffFeedback: '',
+
+      setFactFamily(total, left) {
+        this.ffTotal = total;
+        this.ffLeft = Math.max(0, Math.min(total, left));
+        this.ffAnswers = { p1: '', p2: '', m1: '', m2: '' };
+        this.ffActive = 'p1';
+        this.ffSolved = false;
+        this.ffFeedback = '';
+        App.render();
+      },
+
+      checkFactFamily() {
+        const a = this.ffLeft, b = this.ffTotal - this.ffLeft, c = this.ffTotal;
+        const ok = Number(this.ffAnswers.p1) === c && Number(this.ffAnswers.p2) === c && Number(this.ffAnswers.m1) === b && Number(this.ffAnswers.m2) === a;
+        if (ok) {
+          this.ffSolved = true;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'bonds', skillId: 'bnd_fact_family', format: 'fact_family_4', firstAttemptOk: true, finalOk: true, hintsUsed: 0 });
+          Store.addStars(2, `m-ff-${c}-${a}`);
+          this.ffFeedback = `🏆 Tuyệt vời! Từ sơ đồ ${c} gồm ${a} và ${b}, con đã tự khám phá đủ cả 4 phép tính họ hàng!`;
+          MATH_SPEECH.speak(`Tuyệt vời! ${a} cộng ${b} bằng ${c}, ${b} cộng ${a} bằng ${c}, ${c} trừ ${a} bằng ${b}, và ${c} trừ ${b} bằng ${a}!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.recordError('bnd_fact_family', 'bond_struct');
+          this.ffFeedback = `💡 Chưa khớp cả 4 ô! Gợi ý: gộp ${a} và ${b} luôn được tổng ${c}; lấy tổng ${c} bớt đi 1 phần sẽ còn lại phần kia!`;
+          MATH_SPEECH.speak(this.ERROR_TIPS.bond_struct.tip, 'encourage');
+        }
+        App.render();
+      },
+
+      renderFactFamily() {
+        const a = this.ffLeft, b = this.ffTotal - this.ffLeft, c = this.ffTotal;
+        const rows = [
+          { k: 'p1', eq: `${a} + ${b} = ` },
+          { k: 'p2', eq: `${b} + ${a} = ` },
+          { k: 'm1', eq: `${c} − ${a} = ` },
+          { k: 'm2', eq: `${c} − ${b} = ` }
+        ];
+        return `
+          <div style="background:#FFFDF8;border:2.5px solid #F9A8D4;border-radius:22px;padding:16px;">
+            <p style="font-size:18px;font-weight:900;color:#9D174D;margin-bottom:8px;">🔗 Khám phá Quan Hệ 4 Phép Tính từ Tách–Gộp</p>
+            <div class="flex flex-wrap justify-center gap-1.5 mb-3">
+              ${[5,6,7,8,9,10].map(t => `<button class="btn-clay btn-clay-sm ${this.ffTotal === t ? 'btn-clay-pink' : ''}" onclick="MATH_V2_LABS.setFactFamily(${t}, Math.min(${t}-1,3))">Tổng ${t}</button>`).join('')}
+              <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_V2_LABS.setFactFamily(MATH_V2_LABS.ffTotal, (MATH_V2_LABS.ffLeft + 1) % (MATH_V2_LABS.ffTotal + 1))">🔀 Đổi cách tách</button>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:14px;background:#FDF2F8;border:2px solid #FBCFE8;border-radius:18px;padding:10px 18px;margin-bottom:12px;">
+              <div style="text-align:center;"><div style="font-size:12px;font-weight:800;">Phần 1</div><div style="font-size:30px;font-weight:900;color:#0284C7;">${a}</div></div>
+              <div style="font-size:22px;font-weight:900;">➕</div>
+              <div style="text-align:center;"><div style="font-size:12px;font-weight:800;">Phần 2</div><div style="font-size:30px;font-weight:900;color:#16A34A;">${b}</div></div>
+              <div style="font-size:22px;font-weight:900;">=</div>
+              <div style="text-align:center;"><div style="font-size:12px;font-weight:800;">Tổng</div><div style="font-size:34px;font-weight:900;color:#DB2777;">${c}</div></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-lg mx-auto mb-2">
+              ${rows.map(r => `
+                <button type="button" onclick="MATH_V2_LABS.ffActive='${r.k}';AudioFX.tap();App.render();"
+                  style="padding:10px 14px;border-radius:16px;border:3px solid ${this.ffActive === r.k ? '#2563EB' : '#CBD5E1'};background:${this.ffSolved ? '#DCFCE7' : '#FFF'};font-size:24px;font-weight:900;color:#0F172A;cursor:pointer;">
+                  ${r.eq}<span style="color:#E11D48;text-decoration:underline;">${this.ffAnswers[r.k] !== '' ? this.ffAnswers[r.k] : '?'}</span>
+                </button>
+              `).join('')}
+            </div>
+            ${this.numPadHTML("if((MATH_V2_LABS.ffAnswers[MATH_V2_LABS.ffActive]||'').length<2){MATH_V2_LABS.ffAnswers[MATH_V2_LABS.ffActive]+=String(__D__);AudioFX.tap();App.render();}", "MATH_V2_LABS.ffAnswers[MATH_V2_LABS.ffActive]='';App.render();", "MATH_V2_LABS.checkFactFamily()", "✅ Kiểm tra 4 phép tính")}
+            ${this.ffFeedback ? `<div class="math-feedback-banner ${this.ffSolved ? 'ok' : 'hint'} mt-3">${this.ffFeedback}</div>` : ''}
+          </div>
+        `;
+      },
+
+      /* =====================================================================
+         6 & 7. ĐẶT TÍNH DỌC KHÔNG NHỚ PHẠM VI 100 (CỘNG & TRỪ LỚP 1) + 2 DẤU
+      ===================================================================== */
+      vertTask: null, // { op: '+'|'-', a, b, ans, onesIn, tensIn, activeCol: 'ones'|'tens', solved, tries }
+      vertFeedback: '',
+      subMeaningMode: 'missing', // missing | diff | vertical
+      subExtraTask: null,
+      subExtraInput: '',
+      subExtraFeedback: '',
+
+      initVertical(op = '+') {
+        let a, b;
+        if (op === '+') {
+          const t1 = MATH_GENERATOR.randInt(1, 6), u1 = MATH_GENERATOR.randInt(0, 7);
+          const t2 = MATH_GENERATOR.randInt(1, 9 - t1), u2 = MATH_GENERATOR.randInt(0, 9 - u1); // Không nhớ!
+          a = t1 * 10 + u1; b = t2 * 10 + u2;
+        } else {
+          const t1 = MATH_GENERATOR.randInt(2, 9), u1 = MATH_GENERATOR.randInt(2, 9);
+          const t2 = MATH_GENERATOR.randInt(1, t1), u2 = MATH_GENERATOR.randInt(0, u1); // Không nhớ, không âm!
+          a = t1 * 10 + u1; b = t2 * 10 + u2;
+        }
+        this.vertTask = { op, a, b, ans: op === '+' ? a + b : a - b, onesIn: '', tensIn: '', activeCol: 'ones', solved: false, tries: 0 };
+        this.vertFeedback = '';
+        MATH_SPEECH.speak(`Đặt tính dọc: ${a} ${op === '+' ? 'cộng' : 'trừ'} ${b}. Con tính cột HÀNG ĐƠN VỊ bên phải trước nhé!`, 'guide');
+      },
+
+      vertType(d) {
+        const t = this.vertTask;
+        if (!t || t.solved) return;
+        AudioFX.tap();
+        if (t.activeCol === 'ones') {
+          t.onesIn = String(d);
+          t.activeCol = 'tens'; // Tự chuyển sang cột hàng chục!
+        } else {
+          t.tensIn = String(d);
+        }
+        App.render();
+      },
+
+      vertCheck() {
+        const t = this.vertTask;
+        if (!t || t.solved) return;
+        t.tries++;
+        const expOnes = t.ans % 10, expTens = Math.floor(t.ans / 10);
+        const gotOnes = t.onesIn === '' ? -1 : Number(t.onesIn);
+        const gotTens = t.tensIn === '' ? 0 : Number(t.tensIn);
+        if (gotOnes === expOnes && gotTens === expTens) {
+          t.solved = true;
+          AudioFX.chimeSuccess();
+          const skId = t.op === '+' ? 'add_vertical_100' : 'sub_vertical_100';
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: t.op === '+' ? 'add' : 'sub', skillId: skId, format: 'vertical_100', firstAttemptOk: t.tries === 1, finalOk: true, hintsUsed: 0 });
+          Store.addStars(1, `m-vert-${t.op}-${t.a}-${t.b}`);
+          this.vertFeedback = `🏆 Chuẩn xác! ${t.a} ${t.op === '+' ? '+' : '−'} ${t.b} = ${t.ans}!`;
+          MATH_SPEECH.speak(`Chính xác! ${t.a} ${t.op === '+' ? 'cộng' : 'trừ'} ${t.b} bằng ${t.ans}!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.recordError(t.op === '+' ? 'add_vertical_100' : 'sub_vertical_100', 'place_value');
+          const u1 = t.a % 10, u2 = t.b % 10, d1 = Math.floor(t.a / 10), d2 = Math.floor(t.b / 10);
+          this.vertFeedback = gotOnes !== expOnes
+            ? `💡 Kiểm tra lại cột HÀNG ĐƠN VỊ (phải): ${u1} ${t.op === '+' ? '+' : '−'} ${u2} bằng mấy con nhỉ?`
+            : `💡 Cột đơn vị đúng rồi! Kiểm tra lại cột HÀNG CHỤC (trái): ${d1} ${t.op === '+' ? '+' : '−'} ${d2} bằng mấy nhé!`;
+          MATH_SPEECH.speak(this.vertFeedback.replace('💡 ', ''), 'encourage');
+        }
+        App.render();
+      },
+
+      renderVertical(op = '+') {
+        if (!this.vertTask || this.vertTask.op !== op) this.initVertical(op);
+        const t = this.vertTask;
+        const t1 = Math.floor(t.a / 10), u1 = t.a % 10, t2 = Math.floor(t.b / 10), u2 = t.b % 10;
+        return `
+          <div style="background:#FFFDF8;border:2.5px solid #BAE6FD;border-radius:22px;padding:16px;">
+            <p style="font-size:18px;font-weight:900;color:#0369A1;margin-bottom:8px;">📐 Đặt Tính Dọc (${op === '+' ? 'Cộng' : 'Trừ'} Không Nhớ Phạm Vi 100 — Lớp 1)</p>
+            <div style="font-size:13px;font-weight:800;color:#475569;margin-bottom:12px;">Nguyên tắc: Viết thẳng cột • Tính cột <b>Đơn vị</b> (bên phải) trước → cột <b>Chục</b> (bên trái) sau!</div>
+
+            <div style="display:inline-block;background:#F8FAFC;border:3px solid #94A3B8;border-radius:20px;padding:14px 26px;margin-bottom:10px;">
+              <div style="display:grid;grid-template-columns:36px 56px 56px;gap:6px;text-align:center;font-size:12px;font-weight:900;color:#64748B;margin-bottom:4px;">
+                <span></span><span style="color:#15803D;">Chục</span><span style="color:#B45309;">Đơn vị</span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 56px 56px;gap:6px;text-align:center;font-size:36px;font-weight:900;">
+                <span></span><span style="color:#15803D;">${t1}</span><span style="color:#B45309;">${u1}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 56px 56px;gap:6px;text-align:center;font-size:36px;font-weight:900;border-bottom:4px solid #0F172A;padding-bottom:6px;margin-bottom:8px;">
+                <span style="color:#E11D48;">${op === '+' ? '+' : '−'}</span><span style="color:#15803D;">${t2}</span><span style="color:#B45309;">${u2}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:36px 56px 56px;gap:6px;text-align:center;">
+                <span></span>
+                <button type="button" onclick="MATH_V2_LABS.vertTask.activeCol='tens';App.render();"
+                  style="height:56px;border-radius:14px;border:3px solid ${t.activeCol === 'tens' ? '#2563EB' : '#86EFAC'};background:#FFF;font-size:32px;font-weight:900;color:#15803D;cursor:pointer;">${t.tensIn !== '' ? t.tensIn : '?'}</button>
+                <button type="button" onclick="MATH_V2_LABS.vertTask.activeCol='ones';App.render();"
+                  style="height:56px;border-radius:14px;border:3px solid ${t.activeCol === 'ones' ? '#2563EB' : '#FDE047'};background:#FFF;font-size:32px;font-weight:900;color:#B45309;cursor:pointer;">${t.onesIn !== '' ? t.onesIn : '?'}</button>
+              </div>
+            </div>
+
+            ${this.numPadHTML("MATH_V2_LABS.vertType(__D__)", "if(MATH_V2_LABS.vertTask.activeCol==='tens'){MATH_V2_LABS.vertTask.tensIn='';}else{MATH_V2_LABS.vertTask.onesIn='';}App.render();", "MATH_V2_LABS.vertCheck()")}
+            ${this.vertFeedback ? `<div class="math-feedback-banner ${t.solved ? 'ok' : 'hint'} mt-2">${this.vertFeedback}</div>` : ''}
+            <div class="mt-3"><button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.initVertical('${op}');App.render();">Phép tính dọc mới →</button></div>
+          </div>
+        `;
+      },
+
+      initSubMeaning(kind = 'missing') {
+        this.subMeaningMode = kind;
+        const total = MATH_GENERATOR.randInt(5, 10);
+        const part = MATH_GENERATOR.randInt(1, total - 1);
+        this.subExtraTask = { kind, total, part, ans: total - part, solved: false, tries: 0 };
+        this.subExtraInput = '';
+        this.subExtraFeedback = '';
+      },
+
+      checkSubMeaning() {
+        const t = this.subExtraTask;
+        if (!t || t.solved) return;
+        t.tries++;
+        if (this.subExtraInput !== '' && Number(this.subExtraInput) === t.ans) {
+          t.solved = true;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'sub', skillId: 'sub_three_meanings', format: 'sub_' + t.kind, firstAttemptOk: t.tries === 1, finalOk: true, hintsUsed: 0 });
+          Store.addStars(1, `m-subm-${t.kind}-${t.total}-${t.part}`);
+          this.subExtraFeedback = t.kind === 'missing'
+            ? `🎉 Chính xác! ${t.part} + ${t.ans} = ${t.total}, cũng chính là ${t.total} − ${t.part} = ${t.ans}!`
+            : `🎉 Chính xác! Hàng trên nhiều hơn hàng dưới ${t.ans} chú cá (${t.total} − ${t.part} = ${t.ans})!`;
+          MATH_SPEECH.speak(this.subExtraFeedback.replace('🎉 ', ''), 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.recordError('sub_three_meanings', 'op_confuse');
+          this.subExtraFeedback = t.kind === 'missing'
+            ? `💡 Con đếm thêm từ ${t.part} đến ${t.total} xem cần thêm mấy chú cá nữa nhé!`
+            : `💡 Con nhìn các chú cá KHÔNG có cặp ở hàng trên xem dư ra bao nhiêu con nhé!`;
+          MATH_SPEECH.speak(this.subExtraFeedback.replace('💡 ', ''), 'encourage');
+        }
+        App.render();
+      },
+
+      renderSubMeanings() {
+        if (!this.subExtraTask) this.initSubMeaning('missing');
+        const t = this.subExtraTask;
+        return `
+          <div style="background:#FFFDF8;border:2.5px solid #BAE6FD;border-radius:22px;padding:16px;">
+            <div class="flex flex-wrap justify-center gap-2 mb-3">
+              <button class="btn-clay btn-clay-sm ${this.subMeaningMode === 'missing' ? 'btn-clay-blue' : ''}" onclick="MATH_V2_LABS.initSubMeaning('missing');App.render();">❓ Tìm phần còn thiếu</button>
+              <button class="btn-clay btn-clay-sm ${this.subMeaningMode === 'diff' ? 'btn-clay-pink' : ''}" onclick="MATH_V2_LABS.initSubMeaning('diff');App.render();">⚖️ So sánh chênh lệch</button>
+            </div>
+            ${t.kind === 'missing' ? `
+              <p style="font-size:18px;font-weight:900;margin-bottom:8px;">Bể cần đủ <b>${t.total}</b> chú cá. Đã có <b>${t.part}</b> chú cá. Cần thêm mấy chú cá nữa?</p>
+              <div style="font-size:24px;font-weight:900;color:#0369A1;margin-bottom:8px;">${t.part} + <span style="color:#E11D48;">?</span> = ${t.total} &nbsp;↔&nbsp; ${t.total} − ${t.part} = <span style="color:#E11D48;">${this.subExtraInput || '?'}</span></div>
+              <div class="flex flex-wrap justify-center gap-1.5 mb-3">
+                ${Array.from({ length: t.total }, (_, i) => `<div style="width:44px;height:44px;border-radius:12px;border:2px ${i < t.part ? 'solid #38BDF8' : 'dashed #F59E0B'};background:${i < t.part ? '#E0F2FE' : '#FFFBEB'};display:flex;align-items:center;justify-content:center;font-size:22px;">${i < t.part ? '🐟' : (t.solved ? '🐠' : '?')}</div>`).join('')}
+              </div>
+            ` : `
+              <p style="font-size:18px;font-weight:900;margin-bottom:8px;">Hàng trên có <b>${t.total}</b> chú cá cam, hàng dưới có <b>${t.part}</b> chú cá xanh. Hàng trên nhiều hơn hàng dưới mấy chú cá?</p>
+              <div style="display:inline-block;text-align:left;background:#F0F9FF;border:2px solid #7DD3FC;border-radius:16px;padding:10px 14px;margin-bottom:10px;">
+                <div style="display:flex;gap:6px;margin-bottom:6px;">
+                  ${Array.from({ length: t.total }, (_, i) => `<span style="font-size:26px;padding:2px 4px;border-radius:8px;background:${i >= t.part ? '#FEF08A' : 'transparent'};">🐠</span>`).join('')}
+                </div>
+                <div style="display:flex;gap:6px;">
+                  ${Array.from({ length: t.part }, () => `<span style="font-size:26px;padding:2px 4px;">🐟</span>`).join('')}
+                </div>
+              </div>
+              <div style="font-size:22px;font-weight:900;color:#BE185D;margin-bottom:6px;">${t.total} − ${t.part} = ${this.subExtraInput || '?'}</div>
+            `}
+            ${this.numPadHTML("if(MATH_V2_LABS.subExtraInput.length<2){MATH_V2_LABS.subExtraInput+='__D__';AudioFX.tap();App.render();}", "MATH_V2_LABS.subExtraInput='';App.render();", "MATH_V2_LABS.checkSubMeaning()")}
+            ${this.subExtraFeedback ? `<div class="math-feedback-banner ${t.solved ? 'ok' : 'hint'} mt-2">${this.subExtraFeedback}</div>` : ''}
+            <div class="mt-3"><button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.initSubMeaning(MATH_V2_LABS.subMeaningMode);App.render();">Bài mới →</button></div>
+          </div>
+        `;
+      },
+
+      /* =====================================================================
+         10. THẾ GIỚI QUANH EM V2: THƯỚC KẺ CM (VẠCH 0) + ĐỒNG HỒ CHỈNH KIM + LỊCH
+      ===================================================================== */
+      rulerOffset: 2, // Cố tình đặt lệch vạch 0 để bé kéo về vạch 0!
+      rulerLen: 7,
+      rulerItemName: 'Bút chì màu',
+      rulerInput: '',
+      rulerFeedback: '',
+      rulerSolved: false,
+      clockHour: 3,
+      clockTargetIdx: 0,
+      clockFeedback: '',
+      calTodayIdx: 2, // Thứ Tư
+      calQKind: 'tomorrow', // yesterday | tomorrow
+      calFeedback: '',
+
+      CLOCK_CHALLENGES: [
+        { h: 7,  text: '7 giờ sáng — Minh Hoàng đeo cặp đến trường 🎒' },
+        { h: 11, text: '11 giờ trưa — Cả lớp ăn cơm trưa ngon miệng 🍚' },
+        { h: 5,  text: '5 giờ chiều — Bố đón bé về nhà 🚲' },
+        { h: 8,  text: '8 giờ tối — Bé đọc truyện cùng Cô Linh 📖' },
+        { h: 9,  text: '9 giờ tối — Bé đánh răng và đi ngủ đúng giờ 🌙' }
+      ],
+      WEEKDAYS: ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'],
+
+      initRulerCm() {
+        const items = [
+          { name: 'Cục tẩy nhỏ', len: 4 }, { name: 'Chiếc kẹp giấy', len: 5 },
+          { name: 'Bút chì màu', len: 7 }, { name: 'Cây bút sáp', len: 6 },
+          { name: 'Chiếc thìa nhỏ', len: 9 }, { name: 'Quyển sổ mini', len: 10 }
+        ];
+        const pick = items[MATH_GENERATOR.randInt(0, items.length - 1)];
+        this.rulerItemName = pick.name;
+        this.rulerLen = pick.len;
+        this.rulerOffset = MATH_GENERATOR.randInt(1, 3); // Lệch vạch 0 để rèn kỹ năng đặt vạch 0!
+        this.rulerInput = '';
+        this.rulerFeedback = '';
+        this.rulerSolved = false;
+        MATH_SPEECH.speak(`Con kéo ${pick.name} về đúng vạch 0 xăng-ti-mét rồi đọc chiều dài nhé!`, 'guide');
+      },
+
+      checkRulerCm() {
+        if (this.rulerOffset !== 0) {
+          AudioFX.gentleRetry();
+          this.recordError('wld_ruler_cm', 'ruler_zero');
+          this.rulerFeedback = `⚠️ Khoan đã! Đầu bên trái của "${this.rulerItemName}" đang ở vạch ${this.rulerOffset} cm (bị lệch!). Con bấm "◀ Đặt về vạch 0 cm" trước rồi mới đo nhé!`;
+          MATH_SPEECH.speak(this.ERROR_TIPS.ruler_zero.tip, 'encourage');
+          App.render();
+          return;
+        }
+        if (this.rulerInput !== '' && Number(this.rulerInput) === this.rulerLen) {
+          this.rulerSolved = true;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'world', skillId: 'wld_ruler_cm', format: 'ruler_cm_zero', firstAttemptOk: true, finalOk: true, hintsUsed: 0 });
+          Store.addStars(1, 'm-cm-' + this.rulerLen);
+          this.rulerFeedback = `🎉 Chính xác! ${this.rulerItemName} dài đúng ${this.rulerLen} cm!`;
+          MATH_SPEECH.speak(`Chính xác! ${this.rulerItemName} dài ${this.rulerLen} xăng-ti-mét!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.rulerFeedback = `💡 Đầu trái đã ở vạch 0 cm rồi! Con nhìn xem đầu bên phải của ${this.rulerItemName} chỉ thẳng vào số mấy trên thước nhé!`;
+          MATH_SPEECH.speak('Con nhìn thẳng vào đầu bên phải trên thước để đọc đúng số xăng-ti-mét nhé!', 'encourage');
+        }
+        App.render();
+      },
+
+      renderRulerCm() {
+        const pxPerCm = 36;
+        return `
+          <div style="background:#FFFDF8;border:2.5px solid #BAE6FD;border-radius:22px;padding:16px;max-width:680px;margin:0 auto;">
+            <p style="font-size:18px;font-weight:900;color:#0369A1;margin-bottom:6px;">📏 Thước Kẻ Xăng-ti-mét (cm) — Lớp 1</p>
+            <p style="font-size:14px;font-weight:800;color:#475569;margin-bottom:10px;">
+              Bước 1: Chỉnh đầu bên trái của <b>${this.rulerItemName}</b> khớp đúng vạch <b>0 cm</b>. Bước 2: Đọc chiều dài (cm)!
+            </p>
+            <div style="overflow-x:auto;padding:12px 8px;background:#F8FAFC;border:2px solid #CBD5E1;border-radius:16px;text-align:left;">
+              <!-- Đồ vật cần đo -->
+              <div style="height:34px;margin-left:${16 + this.rulerOffset * pxPerCm}px;width:${this.rulerLen * pxPerCm}px;background:linear-gradient(90deg,#FB923C,#FACC15);border:2.5px solid #EA580C;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#7C2D12;transition:margin-left 0.25s;">
+                ✏️ ${this.rulerItemName}
+              </div>
+              <!-- Thước kẻ cm 0..14 -->
+              <div style="position:relative;margin-top:6px;margin-left:16px;width:${14 * pxPerCm + 16}px;height:50px;background:#FEF9C3;border:2px solid #CA8A04;border-radius:8px;">
+                ${Array.from({ length: 15 }, (_, cm) => `
+                  <div style="position:absolute;left:${cm * pxPerCm}px;top:0;width:2px;height:${cm === 0 ? 24 : 18}px;background:${cm === 0 ? '#DC2626' : '#713F12'};"></div>
+                  <div style="position:absolute;left:${cm * pxPerCm - 10}px;top:24px;width:22px;text-align:center;font-size:12px;font-weight:900;color:${cm === 0 ? '#DC2626' : '#713F12'};">${cm}</div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 my-3">
+              <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="if(MATH_V2_LABS.rulerOffset>0){MATH_V2_LABS.rulerOffset--;AudioFX.tap();App.render();}">◀ Dịch trái 1 cm</button>
+              <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_V2_LABS.rulerOffset=0;AudioFX.tap();MATH_SPEECH.speak('Tốt lắm! Đầu vật đã khớp đúng vạch 0 xăng-ti-mét!','praise');App.render();">🎯 Đặt về vạch 0 cm</button>
+              <button class="btn-clay btn-clay-sm" onclick="if(MATH_V2_LABS.rulerOffset<3){MATH_V2_LABS.rulerOffset++;AudioFX.tap();App.render();}">Dịch phải 1 cm ▶</button>
+            </div>
+            <div style="font-size:20px;font-weight:900;margin-bottom:4px;">Chiều dài: <span style="color:#E11D48;">${this.rulerInput || '?'}</span> cm</div>
+            ${this.numPadHTML("if(MATH_V2_LABS.rulerInput.length<2){MATH_V2_LABS.rulerInput+='__D__';AudioFX.tap();App.render();}", "MATH_V2_LABS.rulerInput='';App.render();", "MATH_V2_LABS.checkRulerCm()")}
+            ${this.rulerFeedback ? `<div class="math-feedback-banner ${this.rulerSolved ? 'ok' : 'hint'} mt-2">${this.rulerFeedback}</div>` : ''}
+            <div class="mt-2"><button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.initRulerCm();App.render();">Đo đồ vật khác →</button></div>
+          </div>
+        `;
+      },
+
+      renderClockCalendar() {
+        const ch = this.CLOCK_CHALLENGES[this.clockTargetIdx % this.CLOCK_CHALLENGES.length];
+        const todayName = this.WEEKDAYS[this.calTodayIdx];
+        const expectedDay = this.WEEKDAYS[(this.calTodayIdx + (this.calQKind === 'tomorrow' ? 1 : 6)) % 7];
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Đồng hồ kim giờ đúng điều chỉnh được -->
+            <div style="background:#FFFDF8;border:2.5px solid #BAE6FD;border-radius:22px;padding:14px;text-align:center;">
+              <div style="font-weight:900;font-size:17px;color:#0369A1;margin-bottom:6px;">⏰ Đồng Hồ Giờ Đúng (Chỉnh Kim Giờ)</div>
+              <div style="background:#EFF8FF;border-radius:14px;padding:8px 10px;font-size:14px;font-weight:900;color:#1E3A8A;margin-bottom:8px;">Mục tiêu: ${ch.text}</div>
+              <div>${MATH_BANK_500._clockSVG(this.clockHour)}</div>
+              <div style="font-size:22px;font-weight:900;color:#E11D48;margin:4px 0 8px;">${this.clockHour} giờ đúng</div>
+              <div class="flex flex-wrap justify-center gap-2 mb-2">
+                <button class="btn-clay btn-clay-sm" onclick="MATH_V2_LABS.clockHour=MATH_V2_LABS.clockHour===1?12:MATH_V2_LABS.clockHour-1;AudioFX.tap();App.render();">◀ −1 giờ</button>
+                <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="MATH_V2_LABS.clockHour=MATH_V2_LABS.clockHour===12?1:MATH_V2_LABS.clockHour+1;AudioFX.tap();App.render();">+1 giờ ▶</button>
+                <button class="btn-clay btn-clay-sm btn-clay-green" onclick="if(MATH_V2_LABS.clockHour===${ch.h}){AudioFX.chimeSuccess();MATH_ASSESSMENT.recordTaskAttempt({zoneId:'world',skillId:'wld_clock_calendar',format:'clock_exact',firstAttemptOk:true,finalOk:true,hintsUsed:0});Store.addStars(1,'m-clk-${ch.h}');MATH_V2_LABS.clockFeedback='🎉 Chính xác! Đồng hồ đã chỉ đúng ${ch.h} giờ!';MATH_SPEECH.speak('Chính xác! Đúng ${ch.h} giờ rồi!','praise');}else{AudioFX.gentleRetry();MATH_V2_LABS.clockFeedback='💡 Kim ngắn (đỏ) đang chỉ số '+MATH_V2_LABS.clockHour+'. Con xoay kim đỏ về số ${ch.h} nhé!';MATH_SPEECH.speak('Con xoay kim ngắn màu đỏ về đúng số ${ch.h} nhé!','encourage');}App.render();">✅ Kiểm tra giờ</button>
+              </div>
+              ${this.clockFeedback ? `<div class="math-feedback-banner ok mt-2">${this.clockFeedback}</div>` : ''}
+              <button class="btn-clay btn-clay-sm btn-clay-amber mt-2" onclick="MATH_V2_LABS.clockTargetIdx++;MATH_V2_LABS.clockFeedback='';App.render();">Hoạt động giờ khác →</button>
+            </div>
+
+            <!-- Lịch 7 thứ trong tuần -->
+            <div style="background:#F0FDF4;border:2.5px solid #86EFAC;border-radius:22px;padding:14px;text-align:center;">
+              <div style="font-weight:900;font-size:17px;color:#166534;margin-bottom:6px;">📅 Lịch & 7 Thứ Trong Tuần</div>
+              <div class="grid grid-cols-7 gap-1 mb-3">
+                ${this.WEEKDAYS.map((d, i) => `
+                  <div style="padding:6px 2px;border-radius:10px;font-size:11px;font-weight:900;background:${i === this.calTodayIdx ? '#22C55E' : '#FFF'};color:${i === this.calTodayIdx ? '#FFF' : '#1E293B'};border:1.5px solid ${i === this.calTodayIdx ? '#15803D' : '#CBD5E1'};">
+                    ${d.replace('Thứ ', 'T').replace('Chủ Nhật', 'CN')}
+                  </div>
+                `).join('')}
+              </div>
+              <div style="font-size:16px;font-weight:900;color:#0F172A;margin-bottom:10px;">
+                Hôm nay là <span style="color:#15803D;">${todayName}</span>.<br/>
+                Hỏi <b>${this.calQKind === 'tomorrow' ? 'NGÀY MAI' : 'HÔM QUA'}</b> là thứ mấy?
+              </div>
+              <div class="flex flex-wrap justify-center gap-1.5 mb-2">
+                ${this.WEEKDAYS.map(d => `
+                  <button class="btn-clay btn-clay-sm" style="font-size:12.5px;padding:6px 10px;" onclick="if('${d}'==='${expectedDay}'){AudioFX.chimeSuccess();MATH_ASSESSMENT.recordTaskAttempt({zoneId:'world',skillId:'wld_clock_calendar',format:'calendar_week',firstAttemptOk:true,finalOk:true,hintsUsed:0});MATH_V2_LABS.calFeedback='🎉 Chính xác! ${this.calQKind==='tomorrow'?'Ngày mai':'Hôm qua'} là ${expectedDay}!';MATH_SPEECH.speak('Chính xác! ${expectedDay}!','praise');}else{AudioFX.gentleRetry();MATH_V2_LABS.calFeedback='💡 Nhìn lên dãy 7 ngày ở trên: ${this.calQKind==='tomorrow'?'ngày mai ở ngay bên phải':'hôm qua ở ngay bên trái'} ${todayName} nhé!';}App.render();">${d}</button>
+                `).join('')}
+              </div>
+              ${this.calFeedback ? `<div class="math-feedback-banner ok mt-2">${this.calFeedback}</div>` : ''}
+              <button class="btn-clay btn-clay-sm btn-clay-amber mt-2" onclick="MATH_V2_LABS.calTodayIdx=(MATH_V2_LABS.calTodayIdx+1)%7;MATH_V2_LABS.calQKind=MATH_V2_LABS.calQKind==='tomorrow'?'yesterday':'tomorrow';MATH_V2_LABS.calFeedback='';App.render();">Câu đố lịch mới →</button>
+            </div>
+          </div>
+        `;
+      },
+
+      /* =====================================================================
+         KHU CHUYÊN BIỆT: 📖 TOÁN CÓ LỜI VĂN (8 BƯỚC TƯ DUY — KHÔNG DÙNG MẸO!)
+      ===================================================================== */
+      WORD_PROBLEMS: [
+        { id:'wp-1', lv:1, kind:'add', emoji:'🍎', story:'Trong giỏ có 4 quả táo đỏ. Mẹ hái thêm 3 quả táo nữa bỏ vào giỏ. Hỏi trong giỏ có tất cả bao nhiêu quả táo?', known:'Có 4 quả táo, thêm 3 quả táo', ask:'Tìm tổng số quả táo trong giỏ', a:4, b:3, op:'+', ans:7, trapNote:'Gộp thêm vào giỏ để tìm TẤT CẢ → dùng phép CỘNG (+).' },
+        { id:'wp-2', lv:1, kind:'sub', emoji:'🐟', story:'Trong hồ có 8 chú cá vàng. Có 3 chú cá bơi đi chơi chỗ khác. Hỏi trong hồ còn lại bao nhiêu chú cá?', known:'Có 8 chú cá, bơi đi 3 chú', ask:'Tìm số chú cá còn lại trong hồ', a:8, b:3, op:'-', ans:5, trapNote:'Tách bớt ra khỏi hồ để tìm CÒN LẠI → dùng phép TRỪ (−).' },
+        { id:'wp-3', lv:2, kind:'missing_start', emoji:'🌸', story:'Lan có một số bông hoa. Mẹ tặng thêm 3 bông thì Lan có tất cả 8 bông hoa. Hỏi lúc đầu Lan có mấy bông hoa?', known:'Thêm 3 bông thì được tất cả 8 bông', ask:'Tìm số bông hoa LÚC ĐẦU của Lan', a:8, b:3, op:'-', ans:5, trapNote:'Cẩn thận! Tuy có chữ "thêm" nhưng ta đã biết TẤT CẢ (8) và phần thêm (3), cần tìm phần lúc đầu → dùng phép TRỪ (8 − 3 = 5)!' },
+        { id:'wp-4', lv:2, kind:'diff_more', emoji:'⚽', story:'Minh Hoàng có 9 quả bóng, bạn Bi có 5 quả bóng. Hỏi Minh Hoàng có NHIỀU HƠN bạn Bi bao nhiêu quả bóng?', known:'Minh Hoàng có 9 quả, Bi có 5 quả', ask:'Tìm số quả bóng chênh lệch (nhiều hơn mấy quả)', a:9, b:5, op:'-', ans:4, trapNote:'Cẩn thận! Hỏi "nhiều hơn bao nhiêu" là SO SÁNH CHÊNH LỆCH giữa hai nhóm → dùng phép TRỪ (9 − 5 = 4)!' },
+        { id:'wp-5', lv:1, kind:'add', emoji:'🦆', story:'Dưới ao có 5 chú vịt đang bơi và 4 chú vịt đứng trên bờ. Hỏi có tất cả bao nhiêu chú vịt?', known:'5 chú dưới ao và 4 chú trên bờ', ask:'Tìm tổng số chú vịt ở cả hai nơi', a:5, b:4, op:'+', ans:9, trapNote:'Gộp hai nhóm lại thành tất cả → dùng phép CỘNG (5 + 4 = 9).' },
+        { id:'wp-6', lv:2, kind:'sub_100', emoji:'📚', story:'Trên giá sách có 26 quyển truyện. Cô Linh cho các bạn mượn 12 quyển. Hỏi trên giá còn lại bao nhiêu quyển truyện?', known:'Có 26 quyển, cho mượn 12 quyển', ask:'Tìm số quyển truyện còn lại', a:26, b:12, op:'-', ans:14, trapNote:'Tính theo hàng đơn vị (6−2=4) và hàng chục (2−1=1) → 26 − 12 = 14.' },
+        { id:'wp-7', lv:2, kind:'add_100', emoji:'⭐', story:'Tuần trước bé được 23 ngôi sao. Tuần này bé chăm ngoan được thêm 15 ngôi sao nữa. Hỏi cả hai tuần bé có tất cả bao nhiêu ngôi sao?', known:'Tuần trước 23 sao, tuần này thêm 15 sao', ask:'Tìm tổng số sao của cả hai tuần', a:23, b:15, op:'+', ans:38, trapNote:'Gộp hai tuần: hàng đơn vị 3+5=8, hàng chục 2+1=3 → 23 + 15 = 38.' },
+        { id:'wp-8', lv:2, kind:'missing_addend', emoji:'✏️', story:'Hộp bút của bé cần đủ 10 cây bút màu. Hiện trong hộp mới có 6 cây. Hỏi bé cần mua thêm mấy cây bút màu nữa cho đủ 10 cây?', known:'Cần đủ 10 cây, đã có sẵn 6 cây', ask:'Tìm số cây bút còn thiếu', a:10, b:6, op:'-', ans:4, trapNote:'Tuy có chữ "mua thêm" nhưng ta tìm phần CÒN THIẾU so với 10 → 10 − 6 = 4!' }
+      ],
+      wpIdx: 0,
+      wpStep: 1, // 1=Đọc & hiểu đề, 2=Chọn phép tính (+ hay -), 3=Nhập số & kết quả, 4=Tổng kết
+      wpPickedOp: '',
+      wpInA: '', wpInB: '', wpInAns: '', wpActiveField: 'a',
+      wpFeedback: '',
+      wpSolved: false,
+
+      wpOpen(idx = 0) {
+        this.wpIdx = (idx + this.WORD_PROBLEMS.length) % this.WORD_PROBLEMS.length;
+        this.wpStep = 1;
+        this.wpPickedOp = '';
+        this.wpInA = ''; this.wpInB = ''; this.wpInAns = '';
+        this.wpActiveField = 'a';
+        this.wpFeedback = '';
+        this.wpSolved = false;
+        const p = this.WORD_PROBLEMS[this.wpIdx];
+        MATH_SPEECH.speak(p.story, 'teach');
+      },
+
+      wpChooseOp(op) {
+        const p = this.WORD_PROBLEMS[this.wpIdx];
+        if (op === p.op) {
+          AudioFX.chimeSuccess();
+          this.wpPickedOp = op;
+          this.wpStep = 3;
+          this.wpFeedback = `🎉 Chọn đúng phép ${op === '+' ? 'CỘNG (+)' : 'TRỪ (−)'}! ${p.trapNote}`;
+          MATH_SPEECH.speak(`Đúng rồi! Bây giờ con tự điền hai số và kết quả phép tính nhé!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.recordError('wp_word_problems', 'op_confuse');
+          this.wpFeedback = `💡 Chưa đúng phép tính rồi! ${p.trapNote}`;
+          MATH_SPEECH.speak(p.trapNote, 'encourage');
+        }
+        App.render();
+      },
+
+      wpTypeDigit(d) {
+        const key = this.wpActiveField === 'a' ? 'wpInA' : (this.wpActiveField === 'b' ? 'wpInB' : 'wpInAns');
+        if (this[key].length < 2) { this[key] += String(d); AudioFX.tap(); App.render(); }
+      },
+
+      wpCheckEq() {
+        const p = this.WORD_PROBLEMS[this.wpIdx];
+        const a = Number(this.wpInA), b = Number(this.wpInB), ans = Number(this.wpInAns);
+        const eqMatch = (p.op === '+')
+          ? ((a === p.a && b === p.b) || (a === p.b && b === p.a))
+          : (a === p.a && b === p.b);
+        if (this.wpInA !== '' && this.wpInB !== '' && this.wpInAns !== '' && eqMatch && ans === p.ans) {
+          this.wpSolved = true;
+          this.wpStep = 4;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'world', skillId: 'wp_word_problems', format: 'wp_' + p.kind, firstAttemptOk: true, finalOk: true, hintsUsed: 0 });
+          Store.addStars(2, 'm-wp-' + p.id);
+          this.wpFeedback = `🏆 Xuất sắc! Phép tính chuẩn: ${a} ${p.op === '+' ? '+' : '−'} ${b} = ${ans}!`;
+          MATH_SPEECH.speak(`Xuất sắc! Đáp số là ${ans}!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.wpFeedback = !eqMatch
+            ? `💡 Kiểm tra lại hai số trong phép tính! Phép ${p.op === '+' ? 'cộng' : 'trừ'} cần dùng đúng hai số ${p.a} và ${p.b} (trong phép trừ số lớn đứng trước nhé!).`
+            : `💡 Phép tính ${a} ${p.op === '+' ? '+' : '−'} ${b} đúng rồi, con tính lại kết quả nhé!`;
+          MATH_SPEECH.speak(this.wpFeedback.replace('💡 ', ''), 'encourage');
+        }
+        App.render();
+      },
+
+      renderWordProblems() {
+        const p = this.WORD_PROBLEMS[this.wpIdx];
+        return `
+          <div style="background:#FFFDF8;border:3px solid #7DD3FC;border-radius:26px;padding:18px;max-width:860px;margin:0 auto;">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 style="font-size:21px;font-weight:900;margin:0;color:#0369A1;">📖 Khu Toán Có Lời Văn (Tư Duy Đọc Hiểu Đề — Không Dùng Mẹo)</h3>
+                <div style="font-size:12.5px;font-weight:700;color:var(--ink-soft);">Bài ${this.wpIdx + 1}/${this.WORD_PROBLEMS.length} · Cấp độ ${p.lv} · Hiểu đề → Chọn phép tính → Tự lập & giải</div>
+              </div>
+              <div class="flex gap-2">
+                <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="MATH_SPEECH.speak(${JSON.stringify(p.story).replace(/"/g,'&quot;')},'teach')">🔊 Nghe Cô Linh đọc đề</button>
+                <button class="btn-clay btn-clay-sm" onclick="MATH_V2_LABS.wpOpen(MATH_V2_LABS.wpIdx + 1);App.render();">Đổi bài khác →</button>
+              </div>
+            </div>
+
+            <!-- Đề bài + minh họa trực quan -->
+            <div style="background:linear-gradient(135deg,#F0F9FF,#FFFBEB);border:2.5px solid #BAE6FD;border-radius:20px;padding:16px;margin-bottom:14px;">
+              <div style="font-size:19px;font-weight:900;color:#0F172A;line-height:1.5;margin-bottom:10px;">${p.emoji} ${p.story}</div>
+              ${p.a <= 12 ? `
+                <div class="flex flex-wrap justify-center gap-1.5">
+                  ${Array.from({ length: p.a }, () => `<span style="font-size:26px;">${p.emoji}</span>`).join('')}
+                  ${p.op === '+' ? `<span style="font-size:22px;font-weight:900;margin:0 8px;">|</span>` + Array.from({ length: p.b }, () => `<span style="font-size:26px;">${p.emoji}</span>`).join('') : ''}
+                </div>
+              ` : this.bundlesHTML(p.a, true)}
+            </div>
+
+            <!-- Tiến trình 4 bước giải toán có lời văn -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <div style="background:#ECFDF5;border:2px solid #86EFAC;border-radius:16px;padding:10px 12px;">
+                <div style="font-size:12px;font-weight:900;color:#15803D;">1. Đề bài CHO BIẾT gì?</div>
+                <div style="font-size:14.5px;font-weight:800;color:#0F172A;">${p.known}</div>
+              </div>
+              <div style="background:#FEF3C7;border:2px solid #FCD34D;border-radius:16px;padding:10px 12px;">
+                <div style="font-size:12px;font-weight:900;color:#92400E;">2. Đề bài HỎI gì?</div>
+                <div style="font-size:14.5px;font-weight:800;color:#0F172A;">${p.ask}</div>
+              </div>
+            </div>
+
+            ${this.wpStep <= 2 ? `
+              <div class="text-center">
+                <div style="font-size:17px;font-weight:900;color:#9D174D;margin-bottom:10px;">Bước 3: Theo con, tình huống này cần dùng phép tính nào?</div>
+                <div class="flex flex-wrap justify-center gap-4">
+                  <button class="btn-clay btn-clay-green" style="min-width:170px;min-height:64px;font-size:22px;" onclick="MATH_V2_LABS.wpChooseOp('+')">➕ Phép CỘNG (+)</button>
+                  <button class="btn-clay btn-clay-pink" style="min-width:170px;min-height:64px;font-size:22px;" onclick="MATH_V2_LABS.wpChooseOp('-')">➖ Phép TRỪ (−)</button>
+                </div>
+              </div>
+            ` : `
+              <div class="text-center">
+                <div style="font-size:17px;font-weight:900;color:#0369A1;margin-bottom:8px;">Bước 4: Tự điền các số vào phép tính và tính kết quả:</div>
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+                  <button type="button" onclick="MATH_V2_LABS.wpActiveField='a';App.render();" style="min-width:66px;height:58px;border-radius:14px;border:3px solid ${this.wpActiveField==='a'?'#2563EB':'#CBD5E1'};background:#FFF;font-size:26px;font-weight:900;">${this.wpInA || '?'}</button>
+                  <span style="font-size:28px;font-weight:900;color:#E11D48;">${this.wpPickedOp === '+' ? '+' : '−'}</span>
+                  <button type="button" onclick="MATH_V2_LABS.wpActiveField='b';App.render();" style="min-width:66px;height:58px;border-radius:14px;border:3px solid ${this.wpActiveField==='b'?'#2563EB':'#CBD5E1'};background:#FFF;font-size:26px;font-weight:900;">${this.wpInB || '?'}</button>
+                  <span style="font-size:28px;font-weight:900;">=</span>
+                  <button type="button" onclick="MATH_V2_LABS.wpActiveField='ans';App.render();" style="min-width:74px;height:58px;border-radius:14px;border:3px solid ${this.wpActiveField==='ans'?'#2563EB':'#22C55E'};background:${this.wpSolved?'#DCFCE7':'#FFF'};font-size:26px;font-weight:900;color:#15803D;">${this.wpInAns || '?'}</button>
+                </div>
+                ${!this.wpSolved ? this.numPadHTML("MATH_V2_LABS.wpTypeDigit(__D__)", "const k=MATH_V2_LABS.wpActiveField==='a'?'wpInA':MATH_V2_LABS.wpActiveField==='b'?'wpInB':'wpInAns';MATH_V2_LABS[k]='';App.render();", "MATH_V2_LABS.wpCheckEq()", "✅ Chấm phép tính") : `<button class="btn-clay btn-clay-green mt-2" onclick="MATH_V2_LABS.wpOpen(MATH_V2_LABS.wpIdx + 1);App.render();">▶ Bài toán lời văn tiếp theo →</button>`}
+              </div>
+            `}
+            ${this.wpFeedback ? `<div class="math-feedback-banner ${this.wpSolved ? 'ok' : 'hint'} mt-3">${this.wpFeedback}</div>` : ''}
+          </div>
+        `;
+      },
+
+      /* =====================================================================
+         CẤP ĐỘ 3: 🧠 TOÁN TƯ DUY NÂNG CAO (SUY LUẬN HÌNH ẢNH, TẠO TRÒN 10, SỐ BÍ ẨN)
+      ===================================================================== */
+      l3Tab: 'visual_logic', // visual_logic | make10 | multi_way
+      l3Idx: 0,
+      l3Input: '',
+      l3Feedback: '',
+      l3Solved: false,
+      L3_PUZZLES: [
+        { q1:'🍎 + 🍎 = 6', q2:'🍎 + 🍌 = 5', ask:'🍌 = ?', ans:2, hint:'Hai quả táo bằng 6 nên 1 quả táo = 3. Vậy 3 + 🍌 = 5 → 🍌 = 2!' },
+        { q1:'⭐ + ⭐ = 8', q2:'⭐ + 🎈 = 10', ask:'🎈 = ?', ans:6, hint:'Hai ngôi sao bằng 8 nên 1 ngôi sao = 4. Vậy 4 + 🎈 = 10 → 🎈 = 6!' },
+        { q1:'🐟 + 🐟 = 10', q2:'🐟 − 🦀 = 2', ask:'🦀 = ?', ans:3, hint:'Hai chú cá bằng 10 nên 1 chú cá = 5. Vậy 5 − 🦀 = 2 → 🦀 = 3!' },
+        { q1:'🚗 + 🚗 = 4', q2:'🚗 + 🚲 + 🚲 = 10', ask:'🚲 = ?', ans:4, hint:'1 ô tô = 2. Hai xe đạp = 10 − 2 = 8 → 1 xe đạp = 4!' }
+      ],
+      m10A: 8, m10B: 5, m10Split: 0, m10Feedback: '',
+
+      /* === BIỂU THỨC 2 DẤU LỚP 1 (a + b + c, a + b − c) === */
+      twoStep: null,
+      twoStepIn1: '', twoStepIn2: '', twoStepCol: 1, twoStepSolved: false, twoStepFeedback: '',
+
+      initTwoStep() {
+        const isMinus = Math.random() > 0.5;
+        const a = MATH_GENERATOR.randInt(2, 6), b = MATH_GENERATOR.randInt(2, 5);
+        const mid = a + b;
+        const c = isMinus ? MATH_GENERATOR.randInt(1, Math.min(5, mid)) : MATH_GENERATOR.randInt(1, 5);
+        const ans = isMinus ? mid - c : mid + c;
+        this.twoStep = { a, b, c, op2: isMinus ? '−' : '+', mid, ans };
+        this.twoStepIn1 = ''; this.twoStepIn2 = ''; this.twoStepCol = 1; this.twoStepSolved = false; this.twoStepFeedback = '';
+      },
+
+      checkTwoStep() {
+        const t = this.twoStep;
+        if (!t || this.twoStepSolved) return;
+        const ok = Number(this.twoStepIn1) === t.mid && Number(this.twoStepIn2) === t.ans;
+        if (ok) {
+          this.twoStepSolved = true;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'add', skillId: 'add_two_step', format: 'two_step_expr', firstAttemptOk: true, finalOk: true, hintsUsed: 0 });
+          Store.addStars(1, `m-2s-${t.a}-${t.b}-${t.c}`);
+          this.twoStepFeedback = `🎉 Chính xác! Tính từ trái sang phải: ${t.a} + ${t.b} = ${t.mid}, rồi ${t.mid} ${t.op2} ${t.c} = ${t.ans}!`;
+          MATH_SPEECH.speak(`Chính xác! Kết quả cuối cùng là ${t.ans}!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.twoStepFeedback = Number(this.twoStepIn1) !== t.mid
+            ? `💡 Kiểm tra lại Bước 1 (từ trái sang phải): ${t.a} + ${t.b} bằng mấy trước nhé!`
+            : `💡 Bước 1 (${t.mid}) đúng rồi! Kiểm tra lại Bước 2: ${t.mid} ${t.op2} ${t.c} bằng mấy nhé!`;
+          MATH_SPEECH.speak(this.twoStepFeedback.replace('💡 ', ''), 'encourage');
+        }
+        App.render();
+      },
+
+      renderTwoStepExpr() {
+        if (!this.twoStep) this.initTwoStep();
+        const t = this.twoStep;
+        return `
+          <div style="background:#FFFDF8;border:2.5px solid #86EFAC;border-radius:22px;padding:16px;">
+            <p style="font-size:18px;font-weight:900;color:#15803D;margin-bottom:6px;">✨ Biểu Thức 2 Dấu (Toán Lớp 1 — Tính từ trái sang phải)</p>
+            <div style="font-size:34px;font-weight:900;color:#0F172A;margin:8px 0;">${t.a} + ${t.b} ${t.op2} ${t.c} = ?</div>
+            <div class="flex flex-wrap justify-center items-center gap-3 mb-2">
+              <button type="button" onclick="MATH_V2_LABS.twoStepCol=1;App.render();" style="padding:8px 14px;border-radius:14px;border:3px solid ${this.twoStepCol===1?'#2563EB':'#CBD5E1'};background:#FFF;font-size:18px;font-weight:900;">
+                Bước 1: ${t.a} + ${t.b} = <span style="color:#E11D48;">${this.twoStepIn1 || '?'}</span>
+              </button>
+              <span style="font-weight:900;">→</span>
+              <button type="button" onclick="MATH_V2_LABS.twoStepCol=2;App.render();" style="padding:8px 14px;border-radius:14px;border:3px solid ${this.twoStepCol===2?'#2563EB':'#22C55E'};background:${this.twoStepSolved?'#DCFCE7':'#FFF'};font-size:18px;font-weight:900;">
+                Bước 2: ${this.twoStepIn1 || '?'} ${t.op2} ${t.c} = <span style="color:#15803D;">${this.twoStepIn2 || '?'}</span>
+              </button>
+            </div>
+            ${this.numPadHTML("if(MATH_V2_LABS.twoStepCol===1){if(MATH_V2_LABS.twoStepIn1.length<2)MATH_V2_LABS.twoStepIn1+='__D__';}else{if(MATH_V2_LABS.twoStepIn2.length<2)MATH_V2_LABS.twoStepIn2+='__D__';}AudioFX.tap();App.render();", "if(MATH_V2_LABS.twoStepCol===1)MATH_V2_LABS.twoStepIn1='';else MATH_V2_LABS.twoStepIn2='';App.render();", "MATH_V2_LABS.checkTwoStep()")}
+            ${this.twoStepFeedback ? `<div class="math-feedback-banner ${this.twoStepSolved ? 'ok' : 'hint'} mt-2">${this.twoStepFeedback}</div>` : ''}
+            <div class="mt-2"><button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.initTwoStep();App.render();">Biểu thức mới →</button></div>
+          </div>
+        `;
+      },
+
+      /* === RỪNG QUY LUẬT V2: TĂNG/GIẢM SỐ LƯỢNG + 2 THUỘC TÍNH + GIẢI THÍCH VÌ SAO === */
+      patV2Idx: 0,
+      patV2Step: 1, // 1=chọn đáp án, 2=chọn quy tắc "Vì sao?"
+      patV2Feedback: '',
+      PAT_V2_TASKS: [
+        { seq:['🍎','🍎🍎','🍎🍎🍎','?'], opts:['🍎🍎🍎🍎','🍎🍎','🍎'], ans:'🍎🍎🍎🍎', whyOpts:['Mỗi bước tăng thêm 1 quả táo','Mỗi bước giảm đi 1 quả táo','Lặp lại 1 rồi 2'], whyAns:'Mỗi bước tăng thêm 1 quả táo' },
+        { seq:['🔴▲','🔵●','🔴▲','🔵●','?'], opts:['🔴▲','🔵▲','🔴●'], ans:'🔴▲', whyOpts:['Xen kẽ Đỏ-Tam giác rồi Xanh-Tròn (2 thuộc tính)','Chỉ đổi màu không đổi hình','Tăng thêm số lượng'], whyAns:'Xen kẽ Đỏ-Tam giác rồi Xanh-Tròn (2 thuộc tính)' },
+        { seq:['2','4','6','?','10'], opts:['8','7','9'], ans:'8', whyOpts:['Mỗi số sau lớn hơn số trước 2 đơn vị (+2)','Mỗi số sau tăng thêm 1','Giảm dần đi 2'], whyAns:'Mỗi số sau lớn hơn số trước 2 đơn vị (+2)' },
+        { seq:['10','8','6','?','2'], opts:['4','5','3'], ans:'4', whyOpts:['Mỗi số sau giảm đi 2 đơn vị (−2)','Mỗi số sau tăng thêm 2','Giảm dần đi 1'], whyAns:'Mỗi số sau giảm đi 2 đơn vị (−2)' }
+      ],
+
+      renderPatternV2() {
+        const t = this.PAT_V2_TASKS[this.patV2Idx % this.PAT_V2_TASKS.length];
+        return `
+          <div style="background:#FFFDF8;border:2.5px solid #C4B5FD;border-radius:22px;padding:16px;">
+            <p style="font-size:18px;font-weight:900;color:#6D28D9;margin-bottom:8px;">🧠 Quy Luật Tăng/Giảm & Nhiều Thuộc Tính (Kèm giải thích "Vì sao?")</p>
+            <div class="flex flex-wrap justify-center gap-2 mb-4">
+              ${t.seq.map(x => `<div style="min-width:68px;padding:10px 12px;border-radius:16px;border:2.5px solid ${x==='?'?'#F59E0B':'#CBD5E1'};background:${x==='?'?'#FFFBEB':'#FFF'};font-size:22px;font-weight:900;">${x === '?' && this.patV2Step >= 2 ? t.ans : x}</div>`).join('')}
+            </div>
+            ${this.patV2Step === 1 ? `
+              <p style="font-weight:900;margin-bottom:8px;">Bước 1: Chọn phần đúng điền vào dấu hỏi (?):</p>
+              <div class="flex flex-wrap justify-center gap-3">
+                ${t.opts.map(o => `<button class="btn-clay btn-clay-blue" style="min-width:96px;min-height:56px;font-size:20px;" onclick="if('${o}'==='${t.ans}'){AudioFX.chimeSuccess();MATH_V2_LABS.patV2Step=2;MATH_V2_LABS.patV2Feedback='🎉 Chọn đúng rồi! Bây giờ con giải thích VÌ SAO lại là ${t.ans} nhé!';MATH_SPEECH.speak('Đúng rồi! Vì sao con chọn đáp án này?','praise');}else{AudioFX.gentleRetry();MATH_V2_LABS.patV2Feedback='💡 Chưa đúng, con quan sát sự thay đổi từ ô trước sang ô sau nhé!';}App.render();">${o}</button>`).join('')}
+              </div>
+            ` : `
+              <p style="font-weight:900;color:#9D174D;margin-bottom:8px;">Bước 2 (Tư duy): Vì sao ô dấu hỏi lại là <b>${t.ans}</b>?</p>
+              <div class="grid grid-cols-1 gap-2 max-w-lg mx-auto">
+                ${t.whyOpts.map(w => `<button class="btn-clay btn-clay-sm ${this.patV2Step===3 && w===t.whyAns?'btn-clay-green':''}" onclick="if('${w}'==='${t.whyAns}'){AudioFX.chimeSuccess();MATH_V2_LABS.patV2Step=3;MATH_ASSESSMENT.recordTaskAttempt({zoneId:'patterns',skillId:'pat_multi_attr',format:'pattern_explain',firstAttemptOk:true,finalOk:true,hintsUsed:0});Store.addStars(1,'m-pv2-'+MATH_V2_LABS.patV2Idx);MATH_V2_LABS.patV2Feedback='🏆 Tuyệt vời! Con không chỉ làm đúng mà còn giải thích được bản chất quy luật!';MATH_SPEECH.speak('Tuyệt vời! Con hiểu rõ bản chất quy luật rồi!','praise');}else{AudioFX.gentleRetry();MATH_V2_LABS.patV2Feedback='💡 Chưa đúng lý do rồi, con nhìn lại chuỗi rồi chọn lời giải thích đúng nhất nhé!';}App.render();">${w}</button>`).join('')}
+              </div>
+            `}
+            ${this.patV2Feedback ? `<div class="math-feedback-banner ${this.patV2Step>=2?'ok':'hint'} mt-3">${this.patV2Feedback}</div>` : ''}
+            <div class="mt-3"><button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.patV2Idx++;MATH_V2_LABS.patV2Step=1;MATH_V2_LABS.patV2Feedback='';App.render();">Chuỗi quy luật nâng cao mới →</button></div>
+          </div>
+        `;
+      },
+
+      checkL3Puzzle() {
+        const pz = this.L3_PUZZLES[this.l3Idx % this.L3_PUZZLES.length];
+        if (this.l3Input !== '' && Number(this.l3Input) === pz.ans) {
+          this.l3Solved = true;
+          AudioFX.chimeSuccess();
+          MATH_ASSESSMENT.recordTaskAttempt({ zoneId: 'bonds', skillId: 'think_l3_mystery', format: 'visual_logic', firstAttemptOk: true, finalOk: true, hintsUsed: 0 });
+          Store.addStars(2, 'm-l3-' + this.l3Idx);
+          this.l3Feedback = `🏆 Tư duy siêu đỉnh! ${pz.hint}`;
+          MATH_SPEECH.speak(`Chính xác! Đáp án là ${pz.ans}! Tư duy của con thật tuyệt vời!`, 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.l3Feedback = `💡 Gợi ý suy luận từng bước: Từ dòng đầu tiên (${pz.q1}), con tìm xem 1 hình bằng mấy trước nhé!`;
+          MATH_SPEECH.speak('Con nhìn dòng đầu tiên để tìm giá trị của một hình trước nhé!', 'encourage');
+        }
+        App.render();
+      },
+
+      renderThinkingL3() {
+        const pz = this.L3_PUZZLES[this.l3Idx % this.L3_PUZZLES.length];
+        const needTo10 = 10 - this.m10A;
+        const remainAfter10 = this.m10B - needTo10;
+        return `
+          <div style="background:#FFFDF8;border:3px solid #C4B5FD;border-radius:26px;padding:18px;max-width:860px;margin:0 auto;">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 style="font-size:21px;font-weight:900;margin:0;color:#6D28D9;">🧠 Góc Toán Tư Duy Nâng Cao (Cấp độ 3)</h3>
+                <div style="font-size:12.5px;font-weight:700;color:var(--ink-soft);">Dành cho bé đã vững nền tảng: Suy luận hình ảnh • Tách tạo tròn 10 • Nhiều cách giải</div>
+              </div>
+              <div class="flex gap-2">
+                <button class="btn-clay btn-clay-sm ${this.l3Tab === 'visual_logic' ? 'btn-clay-pink' : ''}" onclick="MATH_V2_LABS.l3Tab='visual_logic';App.render();">🔍 Suy luận hình ảnh</button>
+                <button class="btn-clay btn-clay-sm ${this.l3Tab === 'make10' ? 'btn-clay-blue' : ''}" onclick="MATH_V2_LABS.l3Tab='make10';App.render();">🎯 Tách số tạo tròn 10</button>
+              </div>
+            </div>
+
+            ${this.l3Tab === 'visual_logic' ? `
+              <div class="text-center">
+                <div style="background:#F5F3FF;border:2.5px solid #DDD6FE;border-radius:20px;padding:16px;max-width:460px;margin:0 auto 12px;font-size:28px;font-weight:900;color:#4C1D95;">
+                  <div>${pz.q1}</div>
+                  <div style="margin:6px 0;">${pz.q2}</div>
+                  <div style="color:#E11D48;margin-top:6px;">${pz.ask.replace('?', this.l3Input || '?')}</div>
+                </div>
+                ${this.numPadHTML("if(MATH_V2_LABS.l3Input.length<2){MATH_V2_LABS.l3Input+='__D__';AudioFX.tap();App.render();}", "MATH_V2_LABS.l3Input='';App.render();", "MATH_V2_LABS.checkL3Puzzle()")}
+                ${this.l3Feedback ? `<div class="math-feedback-banner ${this.l3Solved ? 'ok' : 'hint'} mt-3">${this.l3Feedback}</div>` : ''}
+                <div class="mt-3"><button class="btn-clay btn-clay-sm btn-clay-green" onclick="MATH_V2_LABS.l3Idx++;MATH_V2_LABS.l3Input='';MATH_V2_LABS.l3Solved=false;MATH_V2_LABS.l3Feedback='';App.render();">Câu suy luận tiếp theo →</button></div>
+              </div>
+            ` : `
+              <div class="text-center">
+                <p style="font-size:18px;font-weight:900;color:#0369A1;margin-bottom:8px;">Chiến lược Tách số tạo tròn 10: <b>${this.m10A} + ${this.m10B} = ?</b></p>
+                <p style="font-size:14px;font-weight:800;color:#475569;margin-bottom:10px;">
+                  Số <b>${this.m10A}</b> cần thêm mấy để tròn <b>10</b>? Hãy tách số <b>${this.m10B}</b> thành 2 phần!
+                </p>
+                <div class="flex flex-wrap justify-center gap-2 mb-3">
+                  ${[[8,5],[9,4],[7,5],[8,6],[9,7]].map(([a,b]) => `<button class="btn-clay btn-clay-sm ${this.m10A===a&&this.m10B===b?'btn-clay-blue':''}" onclick="MATH_V2_LABS.m10A=${a};MATH_V2_LABS.m10B=${b};MATH_V2_LABS.m10Split=0;MATH_V2_LABS.m10Feedback='';App.render();">${a} + ${b}</button>`).join('')}
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 mb-3">
+                  ${[1,2,3,4].map(s => `<button class="btn-clay btn-clay-amber" onclick="MATH_V2_LABS.m10Split=${s};if(${s}===${needTo10}){AudioFX.chimeSuccess();MATH_V2_LABS.m10Feedback='🎉 Chính xác! Tách ${this.m10B} = ${needTo10} + ${remainAfter10} → (${this.m10A} + ${needTo10}) + ${remainAfter10} = 10 + ${remainAfter10} = ${this.m10A+this.m10B}!';MATH_SPEECH.speak('Chuẩn quá! Tạo tròn mười rồi cộng phần còn lại thành ${this.m10A+this.m10B}!','praise');}else{AudioFX.gentleRetry();MATH_V2_LABS.m10Feedback='💡 ${this.m10A} cộng thêm ${s} chỉ được ${this.m10A+s}, chưa tròn 10! Thử số khác nhé!';}App.render();">Tách ${s} để gộp với ${this.m10A}</button>`).join('')}
+                </div>
+                ${this.m10Feedback ? `<div class="math-feedback-banner ${this.m10Split===needTo10?'ok':'hint'}">${this.m10Feedback}</div>` : ''}
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      /* =====================================================================
+         SAO LƯU & KHÔI PHỤC DỮ LIỆU HỌC TẬP OFFLINE (JSON EXPORT / IMPORT)
+      ===================================================================== */
+      exportBackup() {
+        try {
+          const payload = { app: 'BiboAcademy', exportedAt: new Date().toISOString(), storageKey: Store.KEY, data: Store.data };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `bibo-academy-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          notifyToast('💾 Đã xuất tệp sao lưu dữ liệu học tập!');
+        } catch (e) {
+          notifyToast('⚠️ Không thể xuất tệp sao lưu trên trình duyệt này.');
+        }
+      },
+
+      importBackup(fileInput) {
+        const file = fileInput && fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const data = parsed && parsed.data && Array.isArray(parsed.data.profiles) ? parsed.data : null;
+            if (!data) throw new Error('Sai định dạng');
+            Store.data = data;
+            Store.save();
+            notifyToast('✅ Đã khôi phục dữ liệu học tập thành công!');
+            ParentGate.openDashboard();
+          } catch (e) {
+            notifyToast('⚠️ Tệp sao lưu không hợp lệ!');
+          }
+        };
+        reader.readAsText(file);
+      }
+    };
+
 
     /* =========================================================================
        SPEECH MANAGER CHO ĐẢO TOÁN (GIỌNG ĐỌC TỰ NHIÊN, ĐỌC CHẬM, KHÔNG CHỒNG)
@@ -7573,6 +8864,14 @@
       },
 
       /* Ghi nhận luyện viết trung thực (D07: không tuyên bố thành thạo viết nếu chưa đánh giá đường nét chuẩn) */
+      recordTaskAttempt({ zoneId, skillId, format = 'v2', firstAttemptOk = true, finalOk = true, hintsUsed = 0 }) {
+        return this.recordAttempt({
+          zoneId, skillId, taskId: `${skillId}-${format}-${Date.now()}`,
+          firstAttemptOk, tries: firstAttemptOk ? 1 : 2,
+          hintsUsed: hintsUsed ? ['guide'] : [], finalOk, skipped: false, formatKey: format
+        });
+      },
+
       recordWritingPractice(digit) {
         MATH_STORE.touchActivity();
         const p = Store.current();
@@ -9423,7 +10722,9 @@
         { id: 'add_cpa', label: '➕ Phép cộng CPA' },
         { id: 'sub_cpa', label: '➖ Phép trừ CPA' },
         { id: 'find_unknown', label: '❓ Tìm số ẩn' },
-        { id: 'logic_life', label: '🧠 Hình, Giờ & Đố' }
+        { id: 'logic_life', label: '🧠 Hình, Giờ & Đố' },
+        { id: 'grade1_100', label: '🎓 Lớp 1 (0–100 & cm)' },
+        { id: 'word_prob',  label: '📖 Toán lời văn' }
       ],
       _bank: null,
       catFilter: 'all',
@@ -9435,6 +10736,7 @@
       showHint: false,
       currentOpts: [],
       countedSet: [],
+      keypadInput: '',
       _lastPrepId: null,
 
       _numOpts(ans, maxVal, seed) {
@@ -9519,13 +10821,13 @@
         if (this._bank) return this._bank;
         const items = [];
         let seq = 1;
-        const push = (cat, scope, q, speak, renderSpec, ans, opts, hint) => {
+        const push = (cat, scope, q, speak, renderSpec, ans, opts, hint, meta = {}) => {
           const cleanOpts = Array.from(new Set(opts.map(String)));
           if (!cleanOpts.includes(String(ans))) cleanOpts[0] = String(ans);
           items.push({
             id: 'math500-' + String(seq++).padStart(3, '0'),
             cat, scope, q, speak, renderSpec,
-            ans: String(ans), opts: cleanOpts, hint
+            ans: String(ans), opts: cleanOpts, hint, ...meta
           });
         };
 
@@ -9951,6 +11253,68 @@
           push('logic_life', 10, q, q, { type: 'textvis', text: vis }, ans, opts, h);
         });
 
+        /* 11. BỔ SUNG V2: TOÁN LỚP 1 (0–100 CHỤC–ĐƠN VỊ, CỘNG/TRỪ KHÔNG NHỚ 100) — 60 BÀI NHẬP PHÍM SỐ! */
+        for (let i = 0; i < 20; i++) {
+          const tens = 1 + (i % 8), ones = (i * 3 + 2) % 10;
+          const n = tens * 10 + ones;
+          push('grade1_100', 100, `Số gồm ${tens} chục và ${ones} đơn vị là số nào?`, `Số gồm ${tens} chục và ${ones} đơn vị là số mấy?`,
+            { type: 'textvis', text: `📦 ${tens} chục  +  🔸 ${ones} đơn vị  =  ?` }, String(n), this._numOpts(n, 99, i + 7),
+            `Hàng chục viết trước (${tens}), hàng đơn vị viết sau (${ones})!`, { level: 2, skillId: 'num_100', inputType: 'keypad' });
+        }
+        for (let i = 0; i < 20; i++) {
+          const t1 = 1 + (i % 5), u1 = (i * 2) % 5;
+          const t2 = 1 + ((i + 2) % (9 - t1)), u2 = (i + 1) % (9 - u1);
+          const a = t1 * 10 + u1, b = t2 * 10 + u2, s = a + b;
+          push('grade1_100', 100, `Tính cộng không nhớ phạm vi 100: ${a} + ${b} = ?`, `${a} cộng ${b} bằng mấy?`,
+            { type: 'textvis', text: `📐 ${a} + ${b} = ?` }, String(s), this._numOpts(s, 99, i + 31),
+            `Cộng hàng đơn vị (${u1}+${u2}=${u1+u2}) rồi cộng hàng chục (${t1}+${t2}=${t1+t2})!`, { level: 2, skillId: 'add_vertical_100', inputType: 'keypad' });
+        }
+        for (let i = 0; i < 20; i++) {
+          const t1 = 3 + (i % 6), u1 = 3 + (i % 6);
+          const t2 = 1 + (i % (t1 - 1)), u2 = i % (u1 + 1);
+          const a = t1 * 10 + u1, b = t2 * 10 + u2, d = a - b;
+          push('grade1_100', 100, `Tính trừ không nhớ phạm vi 100: ${a} − ${b} = ?`, `${a} trừ ${b} bằng mấy?`,
+            { type: 'textvis', text: `📐 ${a} − ${b} = ?` }, String(d), this._numOpts(d, 99, i + 53),
+            `Trừ hàng đơn vị (${u1}−${u2}=${u1-u2}) rồi trừ hàng chục (${t1}−${t2}=${t1-t2})!`, { level: 2, skillId: 'sub_vertical_100', inputType: 'keypad' });
+        }
+
+        /* 12. BỔ SUNG V2: TOÁN CÓ LỜI VĂN & CHÊNH LỆCH (20 BÀI NHẬP PHÍM SỐ!) */
+        const wpMini = [
+          ['An có 5 quyển vở, mẹ mua thêm 4 quyển. An có tất cả mấy quyển?', 9, '5 + 4 = 9'],
+          ['Có 9 quả bóng bay, 3 quả bay lên trời. Còn lại mấy quả?', 6, '9 − 3 = 6'],
+          ['Lan có 8 bông hoa, Mai có 5 bông hoa. Lan nhiều hơn Mai mấy bông?', 3, 'So sánh chênh lệch: 8 − 5 = 3'],
+          ['Hộp cần 10 viên bi, đã có 6 viên. Cần thêm mấy viên cho đủ?', 4, 'Tìm phần còn thiếu: 10 − 6 = 4'],
+          ['Đoạn dây dài 12 cm, cắt bớt 2 cm. Đoạn dây còn lại dài mấy cm?', 10, '12 cm − 2 cm = 10 cm'],
+          ['Trên cây có 14 con chim, bay đến thêm 5 con. Có tất cả mấy con?', 19, '14 + 5 = 19'],
+          ['Lớp có 25 bạn, ra sân 10 bạn. Trong lớp còn mấy bạn?', 15, '25 − 10 = 15'],
+          ['Bút chì dài 8 cm, cục tẩy dài 3 cm. Bút chì dài hơn cục tẩy mấy cm?', 5, '8 − 3 = 5 cm'],
+          ['Bé có một số kẹo, ăn mất 2 cái còn lại 6 cái. Lúc đầu bé có mấy cái?', 8, 'Gộp phần đã ăn và còn lại: 6 + 2 = 8'],
+          ['Có 7 chú gà con và 3 chú vịt con. Có tất cả mấy con vật?', 10, '7 + 3 = 10'],
+          ['Xe buýt có 18 khách, xuống trạm 6 khách. Trên xe còn mấy khách?', 12, '18 − 6 = 12'],
+          ['Nam có 15 nhãn vở, cho bạn 4 nhãn vở. Nam còn mấy nhãn vở?', 11, '15 − 4 = 11'],
+          ['Đĩa thứ nhất có 6 quả cam, đĩa thứ hai có 6 quả cam. Cả hai đĩa có mấy quả?', 12, '6 + 6 = 12'],
+          ['Minh Hoàng gấp được 9 chiếc thuyền giấy, tặng em 2 chiếc. Còn mấy chiếc?', 7, '9 − 2 = 7'],
+          ['Băng giấy xanh dài 7 cm, băng giấy đỏ dài 5 cm. Cả hai băng dài mấy cm?', 12, '7 + 5 = 12 cm'],
+          ['Có 20 bông hoa, chia bớt 10 bông vào lọ xanh. Còn lại mấy bông?', 10, '20 − 10 = 10'],
+          ['Trong tổ có 4 quả trứng, gà mẹ đẻ thêm 5 quả. Có tất cả mấy quả?', 9, '4 + 5 = 9'],
+          ['Sóc có 11 hạt dẻ, Nhím có 7 hạt dẻ. Sóc nhiều hơn Nhím mấy hạt dẻ?', 4, '11 − 7 = 4'],
+          ['Có 30 quyển sách, thư viện tặng thêm 20 quyển. Tất cả có mấy quyển?', 50, '30 + 20 = 50'],
+          ['Đồng hồ chỉ 7 giờ, 2 giờ nữa sẽ là mấy giờ?', 9, '7 + 2 = 9 giờ']
+        ];
+        wpMini.forEach(([q, ans, hint], wi) => {
+          push('word_prob', ans > 20 ? 100 : (ans > 10 ? 20 : 10), q, q,
+            { type: 'textvis', text: '📖 Đọc kỹ đề & tự nhập đáp số' }, String(ans), this._numOpts(ans, Math.max(20, ans + 5), wi + 71),
+            hint, { level: ans > 20 ? 2 : 1, skillId: 'wp_word_problems', inputType: 'keypad' });
+        });
+
+        /* Gắn siêu dữ liệu có cấu trúc cho mọi bài tập trong kho */
+        items.forEach(it => {
+          it.level = it.level || (it.scope >= 100 ? 2 : (it.scope >= 20 ? 2 : 1));
+          it.skillId = it.skillId || it.cat;
+          it.difficulty = it.scope >= 100 ? 3 : (it.scope >= 20 ? 2 : 1);
+          it.repr = (it.renderSpec && it.renderSpec.type) || 'cpa';
+        });
+
         this._bank = items;
         return items;
       },
@@ -9968,6 +11332,7 @@
           if (this.catFilter !== 'all' && x.cat !== this.catFilter) return false;
           if (this.scopeFilter === 's10' && x.scope !== 10) return false;
           if (this.scopeFilter === 's20' && x.scope !== 20) return false;
+          if (this.scopeFilter === 's100' && x.scope !== 100) return false;
           if (this.scopeFilter === 'todo' && done.has(x.id)) return false;
           return true;
         });
@@ -9984,6 +11349,7 @@
           this.feedback = '';
           this.showHint = false;
           this.countedSet = [];
+          this.keypadInput = '';
           const opts = item.opts.slice();
           if (item.cat !== 'compare_num') {
             for (let i = opts.length - 1; i > 0; i--) {
@@ -10083,6 +11449,29 @@
         return '';
       },
 
+      submitKeypad() {
+        const list = this.getFiltered();
+        const item = this.prepareItem(list);
+        if (!item || this.solved || this.keypadInput === '') return;
+        if (this.keypadInput === item.ans) {
+          this.solved = true;
+          AudioFX.chimeSuccess();
+          const done = this.getDoneList();
+          if (!done.includes(item.id)) {
+            done.push(item.id);
+            Store.save();
+            if (done.length % 2 === 0) Store.addStars(1, 'm500-mile-' + done.length);
+          }
+          this.feedback = `🎉 Chính xác! Đáp án là ${item.ans}!`;
+          MATH_SPEECH.speak('Chính xác! Con tự tính rất giỏi!', 'praise');
+        } else {
+          AudioFX.gentleRetry();
+          this.feedback = `💡 Chưa đúng rồi! ${item.hint}`;
+          MATH_SPEECH.speak('Chưa đúng rồi, con xem gợi ý rồi tính lại nhé!', 'encourage');
+        }
+        App.render();
+      },
+
       answer(optIdx) {
         const list = this.getFiltered();
         const item = this.prepareItem(list);
@@ -10146,6 +11535,7 @@
                 <button class="btn-clay btn-clay-sm ${this.scopeFilter === 'all' ? 'btn-clay-blue' : ''}" onclick="MATH_BANK_500.scopeFilter='all';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">Tất cả</button>
                 <button class="btn-clay btn-clay-sm ${this.scopeFilter === 's10' ? 'btn-clay-blue' : ''}" onclick="MATH_BANK_500.scopeFilter='s10';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">Phạm vi 10</button>
                 <button class="btn-clay btn-clay-sm ${this.scopeFilter === 's20' ? 'btn-clay-blue' : ''}" onclick="MATH_BANK_500.scopeFilter='s20';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">Phạm vi 20</button>
+                <button class="btn-clay btn-clay-sm ${this.scopeFilter === 's100' ? 'btn-clay-blue' : ''}" onclick="MATH_BANK_500.scopeFilter='s100';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">Lớp 1 (100)</button>
                 <button class="btn-clay btn-clay-sm ${this.scopeFilter === 'todo' ? 'btn-clay-blue' : ''}" onclick="MATH_BANK_500.scopeFilter='todo';MATH_BANK_500.idx=0;MATH_BANK_500._lastPrepId=null;App.render();">Chưa làm</button>
                 <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_BANK_500.randomItem()">🎲 Bài ngẫu nhiên</button>
               </div>
@@ -10183,13 +11573,22 @@
                 ${this.showHint ? `<div style="background:#FFFBEB;border:2px solid #FDE68A;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:800;color:#92400E;">💡 Gợi ý Cô Linh: ${item.hint}</div>` : ''}
                 ${this.feedback ? `<div style="background:${this.solved ? '#ECFDF5' : '#FEF2F2'};border:2px solid ${this.solved ? '#86EFAC' : '#FECACA'};border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:900;color:${this.solved ? '#15803D' : '#B91C1C'};">${this.feedback}</div>` : ''}
 
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;">
-                  ${this.currentOpts.map((opt, oi) => {
-                    const isRight = opt === item.ans;
-                    const cls = this.picked === oi ? (isRight ? 'btn-clay-green' : 'btn-clay-pink') : (this.solved && isRight ? 'btn-clay-green' : '');
-                    return `<button class="btn-clay ${cls}" style="min-height:66px;font-size:${opt.length <= 3 ? 30 : 18}px;" onclick="MATH_BANK_500.answer(${oi})">${opt}</button>`;
-                  }).join('')}
-                </div>
+                ${item.inputType === 'keypad' ? `
+                  <div class="text-center">
+                    <div style="display:inline-block;min-width:110px;padding:8px 20px;border-radius:16px;border:3px solid ${this.solved ? '#22C55E' : '#38BDF8'};background:${this.solved ? '#DCFCE7' : '#EFF8FF'};font-size:32px;font-weight:900;color:#0369A1;margin-bottom:6px;">
+                      ${this.keypadInput || '?'}
+                    </div>
+                    ${MATH_V2_LABS.numPadHTML("if(MATH_BANK_500.keypadInput.length<3){MATH_BANK_500.keypadInput+='__D__';AudioFX.tap();App.render();}", "MATH_BANK_500.keypadInput=MATH_BANK_500.keypadInput.slice(0,-1);App.render();", "MATH_BANK_500.submitKeypad()")}
+                  </div>
+                ` : `
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;">
+                    ${this.currentOpts.map((opt, oi) => {
+                      const isRight = opt === item.ans;
+                      const cls = this.picked === oi ? (isRight ? 'btn-clay-green' : 'btn-clay-pink') : (this.solved && isRight ? 'btn-clay-green' : '');
+                      return `<button class="btn-clay ${cls}" style="min-height:66px;font-size:${opt.length <= 3 ? 30 : 18}px;" onclick="MATH_BANK_500.answer(${oi})">${opt}</button>`;
+                    }).join('')}
+                  </div>
+                `}
 
                 <div class="flex flex-wrap justify-between items-center gap-3 mt-5">
                   <button class="btn-clay btn-clay-sm" onclick="MATH_BANK_500.goStep(-1)">← Bài trước</button>
@@ -10353,7 +11752,17 @@
         }
         if (newMode === 'bank500') {
           MATH_BANK_500.ensureBank();
-          MATH_SPEECH.setCaption('Kho 550 bài luyện tập Toán CPA theo 10 chủ đề! Con chọn chủ đề yêu thích hoặc bấm Bài ngẫu nhiên nhé!');
+          MATH_SPEECH.setCaption('Kho 630+ bài luyện tập Toán CPA & Toán Lớp 1 có nhập số trực tiếp! Con chọn chủ đề hoặc bấm Bài ngẫu nhiên nhé!');
+          App.render();
+          return;
+        }
+        if (newMode === 'word_problems') {
+          MATH_V2_LABS.wpOpen(MATH_V2_LABS.wpIdx);
+          App.render();
+          return;
+        }
+        if (newMode === 'thinking_l3') {
+          MATH_SPEECH.setCaption('Chào mừng đến Góc Tư Duy Nâng Cao Cấp độ 3! Con hãy suy luận cẩn thận từng bước nhé!');
           App.render();
           return;
         }
@@ -10379,28 +11788,43 @@
             <!-- VÙNG 1: ĐIỀU HƯỚNG NHẤT QUÁN -->
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div class="flex items-center gap-2 flex-wrap">
-                <button class="btn-clay btn-clay-sm" style="min-height:48px;" onclick="${this.mode === 'bank500' ? "MATH_APP.switchMode('explore')" : (this.zone === 'hub' ? "MATH_SPEECH.stop();MATH_STORE.pauseSession();App.go('home')" : "MATH_APP.openZone('hub')")}">${this.mode === 'bank500' ? '← 10 Khu Đảo Toán' : (this.zone === 'hub' ? '← Trang chủ' : '← 10 Khu Đảo Toán')}</button>
-                <h2 style="font-size:23px;font-weight:900;margin:0;">${this.mode === 'bank500' ? 'Kho 550+ Bài Luyện Toán CPA' : (this.zone === 'hub' ? 'Đảo Toán Thông Minh' : zInfo.title)}</h2>
+                <button class="btn-clay btn-clay-sm" style="min-height:48px;" onclick="${['bank500','word_problems','thinking_l3'].includes(this.mode) ? "MATH_APP.switchMode('explore')" : (this.zone === 'hub' ? "MATH_SPEECH.stop();MATH_STORE.pauseSession();App.go('home')" : "MATH_APP.openZone('hub')")}">${['bank500','word_problems','thinking_l3'].includes(this.mode) ? '← 10 Khu Đảo Toán' : (this.zone === 'hub' ? '← Trang chủ' : '← 10 Khu Đảo Toán')}</button>
+                <h2 style="font-size:22px;font-weight:900;margin:0;">${this.mode === 'bank500' ? 'Kho 630+ Bài Luyện Toán CPA' : this.mode === 'word_problems' ? '📖 Toán Có Lời Văn' : this.mode === 'thinking_l3' ? '🧠 Tư Duy Nâng Cao (Cấp 3)' : (this.zone === 'hub' ? 'Đảo Toán Thông Minh V2' : zInfo.title)}</h2>
               </div>
-              <div class="vn-mode-switch">
-                <button class="vn-mode-btn ${this.mode === 'explore' ? 'active' : ''}" onclick="MATH_APP.switchMode('explore')">Khám phá tự do</button>
+              <div class="vn-mode-switch" style="flex-wrap:wrap;">
+                <button class="vn-mode-btn ${this.mode === 'explore' ? 'active' : ''}" onclick="MATH_APP.switchMode('explore')">Khám phá 10 khu</button>
                 <button class="vn-mode-btn ${this.mode === 'guided' ? 'active' : ''}" onclick="MATH_APP.switchMode('guided')">Học cùng Cô Linh</button>
-                <button class="vn-mode-btn ${this.mode === 'bank500' ? 'active' : ''}" onclick="MATH_APP.switchMode('bank500')">📚 Kho 550+ bài tập</button>
+                <button class="vn-mode-btn ${this.mode === 'word_problems' ? 'active' : ''}" onclick="MATH_APP.switchMode('word_problems')">📖 Toán lời văn</button>
+                <button class="vn-mode-btn ${this.mode === 'thinking_l3' ? 'active' : ''}" onclick="MATH_APP.switchMode('thinking_l3')">🧠 Tư duy C3</button>
+                <button class="vn-mode-btn ${this.mode === 'bank500' ? 'active' : ''}" onclick="MATH_APP.switchMode('bank500')">📚 Kho 630+ bài</button>
               </div>
             </div>
 
-            <!-- THANH CÔ LINH TRỰC QUAN (LUÔN HOẠT ĐỘNG KỂ CẢ KHI TẮT TIẾNG — G08) -->
+            <!-- THANH CÔ LINH TRỰC QUAN (CÓ NÚT NGHE LẠI, ĐỌC CHẬM, TẮT TIẾNG) -->
             <div class="math-colinh-strip">
               <div class="math-colinh-mini" onclick="MATH_SPEECH.repeat()" style="cursor:pointer;" title="Bấm để nghe Cô Linh nói lại">${ClayArt.coLinhBadge()}</div>
               <div id="math-colinh-caption" class="math-colinh-text">${MATH_SPEECH.lastCaption}</div>
               <div class="flex gap-1 flex-shrink-0">
                 <button class="btn-clay btn-clay-sm btn-clay-blue" style="min-width:48px;min-height:48px;padding:0 12px;" onclick="MATH_SPEECH.repeat()" title="Nghe lại">🔊</button>
+                <button class="btn-clay btn-clay-sm ${MATH_SPEECH.isSlow() ? 'btn-clay-amber' : ''}" style="min-width:48px;min-height:48px;padding:0 10px;" onclick="MATH_SPEECH.toggleSlow()" title="Bật/Tắt đọc chậm">🐢</button>
                 <button class="btn-clay btn-clay-sm" style="min-width:48px;min-height:48px;padding:0 10px;" onclick="MATH_SPEECH.toggleMute()" title="Bật/Tắt tiếng">${Store.data.soundOn ? '🔔' : '🔇'}</button>
               </div>
             </div>
 
             <!-- VÙNG 2: VÙNG HỌC CHÍNH -->
-            ${this.mode === 'bank500' ? MATH_BANK_500.render() : this.mode === 'guided' ? MATH_GUIDED.render() : this.zone === 'hub' ? `
+            ${this.mode === 'bank500' ? MATH_BANK_500.render() : this.mode === 'word_problems' ? MATH_V2_LABS.renderWordProblems() : this.mode === 'thinking_l3' ? MATH_V2_LABS.renderThinkingL3() : this.mode === 'guided' ? MATH_GUIDED.render() : this.zone === 'hub' ? `
+              <!-- THANH CHỌN 3 CẤP ĐỘ CHƯƠNG TRÌNH TOÁN V2 -->
+              <div style="background:#FFFFFF;border:2.5px solid #BAE6FD;border-radius:20px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="font-weight:900;font-size:15px;color:#0369A1;">🎯 Chương trình đang chọn: ${MATH_CURRICULUM.LEVELS[MATH_V2_LABS.getLevel() - 1].title}</div>
+                  <div style="font-size:12.5px;font-weight:700;color:var(--ink-soft);">${MATH_CURRICULUM.LEVELS[MATH_V2_LABS.getLevel() - 1].desc}</div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${MATH_CURRICULUM.LEVELS.map(lv => `
+                    <button class="btn-clay btn-clay-sm ${MATH_V2_LABS.getLevel() === lv.id ? 'btn-clay-green' : ''}" onclick="MATH_V2_LABS.setLevel(${lv.id})">${lv.short}</button>
+                  `).join('')}
+                </div>
+              </div>
               <!-- 3 LOẠI TIẾN ĐỘ TÁCH BIỆT RÕ RÀNG (PHẦN 21.1) -->
               <div class="math-progress-bar-row">
                 <div class="math-prog-card">
@@ -10429,9 +11853,9 @@
                 </div>
                 <div style="background:linear-gradient(135deg,#E0F2FE 0%,#FFFDF8 100%);border:3px solid #7DD3FC;border-radius:24px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
                   <div>
-                    <span class="node-ribbon" style="background:#BAE6FD;color:#0369A1;">Mới • 10 chủ đề CPA</span>
-                    <div style="font-size:17px;font-weight:900;margin-top:4px;">📚 Kho 550+ Bài Luyện Tập Toán</div>
-                    <div style="font-size:13px;font-weight:700;color:var(--ink-soft);">Đếm, Dãy số, So sánh, Tách gộp, Cộng/Trừ, Hình, Giờ (${m500Done}/550)</div>
+                    <span class="node-ribbon" style="background:#BAE6FD;color:#0369A1;">V2 • 12 chủ đề CPA & Lớp 1</span>
+                    <div style="font-size:17px;font-weight:900;margin-top:4px;">📚 Kho ${MATH_BANK_500.ensureBank().length} Bài Luyện Toán (Có nhập phím số)</div>
+                    <div style="font-size:13px;font-weight:700;color:var(--ink-soft);">Đếm, 0–100, Tách gộp, Đặt tính dọc, Lời văn, Thước cm, Giờ (${m500Done}/${MATH_BANK_500.ensureBank().length})</div>
                   </div>
                   <button class="btn-clay btn-clay-blue" onclick="MATH_APP.switchMode('bank500')">🚀 Luyện ngay</button>
                 </div>
@@ -10665,14 +12089,18 @@
                 <div class="flex flex-wrap gap-2">
                   <button class="btn-clay btn-clay-sm ${this.numMax === 10 ? 'btn-clay-blue' : ''}" onclick="MATH_APP.setNumMax(10)">Nền tảng 0–10</button>
                   <button class="btn-clay btn-clay-sm ${this.numMax === 20 ? 'btn-clay-blue' : ''}" onclick="MATH_APP.setNumMax(20)">Mở rộng 0–20</button>
+                  <button class="btn-clay btn-clay-sm ${this.numMax === 100 ? 'btn-clay-green' : ''}" onclick="MATH_APP.numMax=100;AudioFX.tap();App.render();">🎓 Lớp 1: 0–100 (Chục–Đơn vị)</button>
                   <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_APP.startNumberCheck()">✓ Kiểm tra độc lập</button>
                 </div>
               </div>
-              <div class="math-num-strip-compact">
-                ${Array.from({ length: this.numMax + 1 }, (_, i) => `<button class="math-num-btn ${i === n ? 'selected' : ''}" onclick="MATH_APP.selectNumber(${i})">${i}</button>`).join('')}
-              </div>
+              ${this.numMax === 100 ? '' : `
+                <div class="math-num-strip-compact">
+                  ${Array.from({ length: this.numMax + 1 }, (_, i) => `<button class="math-num-btn ${i === n ? 'selected' : ''}" onclick="MATH_APP.selectNumber(${i})">${i}</button>`).join('')}
+                </div>
+              `}
             </div>
 
+            ${this.numMax === 100 ? MATH_V2_LABS.renderPlaceValue100() : `
             <!-- BỐ CỤC 2 CỘT TRÊN IPAD NGANG (PHẦN 7.2) -->
             <div class="math-num-layout">
               <!-- CỘT TRÁI: CHỮ SỐ, GIỌNG ĐỌC, ĐỒ VẬT ĐA DẠNG, KHUNG 10 / 2 KHUNG 10 -->
@@ -10747,6 +12175,7 @@
                 </div>
               </div>
             </div>
+          `}
           </div>`;
       },
 
@@ -10959,10 +12388,12 @@
               <button class="btn-clay btn-clay-sm ${this.countTab === 'tap' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.countTab='tap';App.render();">Chạm đếm 1–1</button>
               <button class="btn-clay btn-clay-sm ${this.countTab === 'take' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.countTab='take';App.render();">Lấy đúng số lượng</button>
               <button class="btn-clay btn-clay-sm ${this.countTab === 'link' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.countTab='link';App.render();">Ghép số & lượng</button>
+              <button class="btn-clay btn-clay-sm ${this.countTab === 'subitize' ? 'btn-clay-pink' : ''}" onclick="MATH_APP.countTab='subitize';MATH_V2_LABS.startSubitize();">⚡ Nhìn nhanh (1–5)</button>
+              <button class="btn-clay btn-clay-sm ${this.countTab === 'skip' ? 'btn-clay-green' : ''}" onclick="MATH_APP.countTab='skip';App.render();">📦 Đếm nhóm 2, 5, 10</button>
               <button class="btn-clay btn-clay-sm ${this.countTab === 'test' ? 'btn-clay-amber' : ''}" onclick="MATH_APP.countTab='test';App.render();">Kiểm tra độc lập</button>
             </div>
 
-            ${this.countTab === 'tap' ? `
+            ${this.countTab === 'subitize' ? MATH_V2_LABS.renderSubitize() : this.countTab === 'skip' ? MATH_V2_LABS.renderSkipCount() : this.countTab === 'tap' ? `
               <div class="flex flex-wrap justify-center gap-1 mb-3">
                 ${layouts.map(l => `<button class="btn-clay btn-clay-sm ${this.countLayout === l.id ? 'btn-clay-green' : ''}" style="min-height:40px;font-size:13px;" onclick="MATH_APP.setCountLayout('${l.id}')">${l.label}</button>`).join('')}
               </div>
@@ -11191,9 +12622,10 @@
               <button class="btn-clay btn-clay-sm ${this.trainTab === 'neighbor' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initTrainTab('neighbor');App.render();">Liền trước – Liền sau</button>
               <button class="btn-clay btn-clay-sm ${this.trainTab === 'numberline' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initTrainTab('numberline');App.render();">Trục số tương tác</button>
               <button class="btn-clay btn-clay-sm ${this.trainTab === 'countdown' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initTrainTab('countdown');App.render();">Đếm ngược 10 → 0</button>
+              <button class="btn-clay btn-clay-sm ${this.trainTab === 'multi100' ? 'btn-clay-green' : ''}" onclick="MATH_APP.trainTab='multi100';App.render();">🎓 0–100 & Nhiều ô trống</button>
             </div>
 
-            ${this.trainTab === 'order' ? `
+            ${this.trainTab === 'multi100' ? MATH_V2_LABS.renderTrainV2() : this.trainTab === 'order' ? `
               <p style="font-size:18px;font-weight:900;margin-bottom:10px;">Chạm từng toa tàu phía dưới để nối theo thứ tự từ bé đến lớn:</p>
               <div class="flex flex-wrap justify-center items-center gap-2 mb-4">
                 ${ClayArt.propSVG('train', 60)}
@@ -11397,8 +12829,10 @@
               <button class="btn-clay btn-clay-sm ${this.cmpMode === 'zero' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.newCompare('zero',true);App.render();">So sánh với 0</button>
               <button class="btn-clay btn-clay-sm ${this.cmpMode === 'size_illusion' ? 'btn-clay-amber' : ''}" onclick="MATH_APP.newCompare('size_illusion',true);App.render();">To nhỏ khác nhau</button>
               <button class="btn-clay btn-clay-sm ${this.cmpMode === 'space_illusion' ? 'btn-clay-amber' : ''}" onclick="MATH_APP.newCompare('space_illusion',true);App.render();">Xếp thưa & xếp sát</button>
+              <button class="btn-clay btn-clay-sm ${this.cmpMode === 'cmp100' ? 'btn-clay-green' : ''}" onclick="MATH_APP.cmpMode='cmp100';App.render();">🎓 Số 2 chữ số (0–100)</button>
             </div>
 
+            ${this.cmpMode === 'cmp100' ? MATH_V2_LABS.renderCompare100() : `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto mb-3">
               <div style="background:#FFF2F5;border:3px solid #FFBFD0;border-radius:22px;padding:12px;">
                 <div class="font-black mb-2">Nhóm bên trái ${this.cmpStep === 'sym' ? `(${t.left})` : ''}</div>
@@ -11454,6 +12888,7 @@
               <button class="btn-clay btn-clay-sm" onclick="MATH_APP.cmpPairs=[];MATH_APP.cmpPickL=null;App.render();">↺ Bỏ ghép đôi</button>
               <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="MATH_APP.newCompare(MATH_APP.cmpMode,true);App.render();">Nhóm mới →</button>
             </div>
+          `}
           </div>`;
       },
 
@@ -11573,9 +13008,10 @@
               <button class="btn-clay btn-clay-sm ${this.bondTab === 'explore' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initBondTab('explore');App.render();">Khám phá cấu tạo số</button>
               <button class="btn-clay btn-clay-sm ${this.bondTab === 'task' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initBondTab('task');App.render();">Tách theo yêu cầu</button>
               <button class="btn-clay btn-clay-sm ${this.bondTab === 'missing' ? 'btn-clay-amber' : ''}" onclick="MATH_APP.initBondTab('missing');App.render();">Tìm nhóm còn thiếu (Độc lập)</button>
+              <button class="btn-clay btn-clay-sm ${this.bondTab === 'fact_family' ? 'btn-clay-pink' : ''}" onclick="MATH_APP.bondTab='fact_family';App.render();">🔗 4 Phép tính họ hàng</button>
             </div>
 
-            ${this.bondTab === 'missing' ? (() => {
+            ${this.bondTab === 'fact_family' ? MATH_V2_LABS.renderFactFamily() : this.bondTab === 'missing' ? (() => {
               if (!this.bondMissTask) this.initBondTab('missing');
               const t = this.bondMissTask;
               return `
@@ -11771,10 +13207,12 @@
               <button class="btn-clay btn-clay-sm ${this.addTab === 'cpa' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initAddTab('cpa');App.render();">Thao tác thêm & gộp</button>
               <button class="btn-clay btn-clay-sm ${this.addTab === 'numberline' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initAddTab('numberline');App.render();">Cộng trên trục số</button>
               <button class="btn-clay btn-clay-sm ${this.addTab === 'match' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initAddTab('match');App.render();">Nối phép cộng & hình</button>
+              <button class="btn-clay btn-clay-sm ${this.addTab === 'vertical' ? 'btn-clay-green' : ''}" onclick="MATH_APP.addTab='vertical';App.render();">📐 Đặt tính dọc 100</button>
+              <button class="btn-clay btn-clay-sm ${this.addTab === 'two_step' ? 'btn-clay-pink' : ''}" onclick="MATH_APP.addTab='two_step';App.render();">✨ Biểu thức 2 dấu</button>
               <button class="btn-clay btn-clay-sm ${this.addTab === 'test' ? 'btn-clay-amber' : ''}" onclick="MATH_APP.initAddTab('test');App.render();">Kiểm tra độc lập</button>
             </div>
 
-            ${this.addTab === 'cpa' || this.addTab === 'test' ? `
+            ${this.addTab === 'vertical' ? MATH_V2_LABS.renderVertical('+') : this.addTab === 'two_step' ? MATH_V2_LABS.renderTwoStepExpr() : this.addTab === 'cpa' || this.addTab === 'test' ? `
               <div class="flex flex-wrap justify-center gap-2 mb-3">
                 <span class="math-cpa-pill ${remain > 0 ? 'active' : ''}">1. Đưa thêm vào</span>
                 <span class="math-cpa-pill ${remain === 0 && !this.addShowEq ? 'active' : ''}">2. Tự đếm tổng</span>
@@ -11916,9 +13354,12 @@
             <div class="math-subtabs">
               <button class="btn-clay btn-clay-sm ${this.subTab === 'cpa' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initSubTab('cpa');App.render();">Bớt đi & tìm còn lại</button>
               <button class="btn-clay btn-clay-sm ${this.subTab === 'zero' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initSubTab('zero');App.render();">Phép trừ với số 0</button>
+              <button class="btn-clay btn-clay-sm ${this.subTab === 'meanings' ? 'btn-clay-pink' : ''}" onclick="MATH_APP.subTab='meanings';App.render();">❓ Thiếu & Chênh lệch</button>
+              <button class="btn-clay btn-clay-sm ${this.subTab === 'vertical' ? 'btn-clay-green' : ''}" onclick="MATH_APP.subTab='vertical';App.render();">📐 Đặt tính dọc 100</button>
               <button class="btn-clay btn-clay-sm ${this.subTab === 'test' ? 'btn-clay-amber' : ''}" onclick="MATH_APP.initSubTab('test');App.render();">Kiểm tra độc lập</button>
             </div>
 
+            ${this.subTab === 'meanings' ? MATH_V2_LABS.renderSubMeanings() : this.subTab === 'vertical' ? MATH_V2_LABS.renderVertical('-') : `
             <p style="font-size:18px;font-weight:900;margin-bottom:10px;">
               ${needMore > 0
                 ? `Ban đầu có đủ <b>${t.total}</b> ${t.unit} ${t.place}. Chạm để cho <b>${needMore}</b> ${t.unit} rời đi nhé!`
@@ -11959,6 +13400,7 @@
               <button class="btn-clay btn-clay-sm" onclick="MATH_APP.subRemoved=0;MATH_APP.subCounted=[];MATH_APP.subShowEq=false;MATH_APP.subFeedback='';App.render();">↺ Làm lại</button>
               <button class="btn-clay btn-clay-sm btn-clay-amber" onclick="MATH_APP.initSubTab(MATH_APP.subTab);App.render();">Phép trừ mới →</button>
             </div>
+          `}
           </div>`;
       },
 
@@ -12367,9 +13809,10 @@
               <button class="btn-clay btn-clay-sm ${this.patTab === 'create' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initPatternTab('create');App.render();">Tự tạo quy luật</button>
               <button class="btn-clay btn-clay-sm ${this.patTab === 'classify' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initPatternTab('classify');App.render();">Phân loại vào giỏ</button>
               <button class="btn-clay btn-clay-sm ${this.patTab === 'sort' ? 'btn-clay-amber' : ''}" onclick="MATH_APP.initPatternTab('sort');App.render();">Sắp xếp thứ tự</button>
+              <button class="btn-clay btn-clay-sm ${this.patTab === 'v2_logic' ? 'btn-clay-pink' : ''}" onclick="MATH_APP.patTab='v2_logic';App.render();">🧠 Tăng/giảm & Vì sao?</button>
             </div>
 
-            ${this.patTab === 'continue' ? (() => {
+            ${this.patTab === 'v2_logic' ? MATH_V2_LABS.renderPatternV2() : this.patTab === 'continue' ? (() => {
               const t = this.patTask;
               return `
                 <div class="node-ribbon mb-2" style="background:#EEF8FF;color:#145A96;">Quy luật ${t.ruleName}</div>
@@ -12649,10 +14092,12 @@
               <button class="btn-clay btn-clay-sm ${this.worldTab === 'height' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initWorldTab('height');App.render();">So sánh chiều cao</button>
               <button class="btn-clay btn-clay-sm ${this.worldTab === 'weight' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initWorldTab('weight');App.render();">Cân thăng bằng</button>
               <button class="btn-clay btn-clay-sm ${this.worldTab === 'time' ? 'btn-clay-blue' : ''}" onclick="MATH_APP.initWorldTab('time');App.render();">Thời gian & Trình tự</button>
+              <button class="btn-clay btn-clay-sm ${this.worldTab === 'ruler_cm' ? 'btn-clay-green' : ''}" onclick="MATH_APP.worldTab='ruler_cm';App.render();">📏 Thước cm (vạch 0)</button>
+              <button class="btn-clay btn-clay-sm ${this.worldTab === 'clock_cal' ? 'btn-clay-pink' : ''}" onclick="MATH_APP.worldTab='clock_cal';App.render();">⏰ Đồng hồ & Lịch tuần</button>
               <button class="btn-clay btn-clay-sm ${this.worldTab === 'market' ? 'btn-clay-amber' : ''}" onclick="MATH_APP.initWorldTab('market');App.render();">Đi chợ cùng gia đình</button>
             </div>
 
-            ${this.worldTab === 'length' ? `
+            ${this.worldTab === 'ruler_cm' ? MATH_V2_LABS.renderRulerCm() : this.worldTab === 'clock_cal' ? MATH_V2_LABS.renderClockCalendar() : this.worldTab === 'length' ? `
               <p style="font-size:18px;font-weight:900;margin-bottom:10px;">Đo <b>${lenIt.name}</b> bằng các khối vuông xếp nối liền không hở:</p>
               <div style="max-width:520px;margin:0 auto 12px;text-align:left;background:#FFFDF8;border:2.5px solid #E5D7BE;border-radius:20px;padding:14px;">
                 <div style="height:28px;width:${lenIt.units * 44}px;max-width:100%;border-radius:8px;background:${lenIt.color};border:2.5px solid ${lenIt.border};margin-bottom:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;">${lenIt.name}</div>
@@ -12838,6 +14283,21 @@
               <div style="font-size:13px;font-weight:700;color:var(--ink-navy);">${rec.zone.homeTip}</div>
             </div>
 
+            ${(() => {
+              const ax = mp.errorAxes || {};
+              const errs = Object.entries(ax).filter(([,v]) => v > 0).sort((a,b) => b[1] - a[1]);
+              return `
+                <div style="background:#FFF;border:2px solid #BAE6FD;border-radius:16px;padding:10px 12px;margin:8px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                  <div style="font-size:12.5px;font-weight:800;color:#0F172A;">
+                    🎯 Cấp độ Toán hiện tại: <b style="color:#0369A1;">${MATH_CURRICULUM.LEVELS[(mp.level || 1) - 1].title}</b>
+                    ${errs.length ? `<br/>🩺 Lỗi cần lưu ý: <b style="color:#B45309;">${errs.slice(0,2).map(([k,v]) => `${(MATH_V2_LABS.ERROR_TIPS[k]||{}).label || k} (${v} lần)`).join(', ')}</b>` : '<br/>✅ Chưa ghi nhận nhóm lỗi lặp lại.'}
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="MATH_V2_LABS.exportBackup()">💾 Xuất sao lưu JSON</button>
+                    <label class="btn-clay btn-clay-sm btn-clay-amber" style="cursor:pointer;">📂 Khôi phục JSON<input type="file" accept=".json" style="display:none;" onchange="MATH_V2_LABS.importBackup(this)"/></label>
+                  </div>
+                </div>`;
+            })()}
             <div style="font-size:13px;font-weight:900;color:#145A96;margin:8px 0 6px;">Bản đồ năng lực 10 khu vực (chạm để xem chi tiết từng kỹ năng):</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${MATH_CURRICULUM.ZONES.map(z => {
