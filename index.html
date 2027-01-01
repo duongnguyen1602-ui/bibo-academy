@@ -1265,6 +1265,79 @@
     .qtcs-quiz-opt.correct { background: #DCFCE7; border-color: #22C55E; box-shadow: 0 5px 0 #16A34A; color: #14532D; }
     .qtcs-quiz-opt.wrong { background: #FEE2E2; border-color: #EF4444; box-shadow: 0 5px 0 #DC2626; color: #991B1B; }
 
+    /* ===== ICON HÌNH TRÒN CÔ LINH NỔI & Ô HỎI ĐÁP NHỎ GỌN TẠI CHỖ ===== */
+    .colinh-fab {
+      position: fixed; right: 18px; bottom: 94px; z-index: 950;
+      width: 68px; height: 68px; border-radius: 50%; padding: 0;
+      border: 4px solid #FFD15C;
+      background: radial-gradient(circle at 30% 25%, #FFFDF5 0%, #FFE8B6 100%);
+      box-shadow: 0 6px 0 #E0A82E, 0 12px 26px rgba(23,59,86,0.22);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .colinh-fab:hover { transform: translateY(-3px) scale(1.05); }
+    .colinh-fab:active { transform: translateY(2px) scale(0.96); }
+    .colinh-fab-avatar {
+      width: 58px; height: 58px; border-radius: 50%; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; pointer-events: none;
+    }
+    .colinh-fab-badge {
+      position: absolute; top: -5px; right: -4px;
+      background: linear-gradient(135deg, #2563EB, #7C3AED); color: #FFFFFF;
+      font-size: 10.5px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+      border: 2px solid #FFFFFF; box-shadow: 0 3px 8px rgba(37,99,235,0.35);
+      pointer-events: none;
+    }
+    .colinh-mini-panel {
+      position: fixed; right: 18px; bottom: 172px; z-index: 960;
+      width: min(378px, calc(100vw - 24px));
+      max-height: min(510px, calc(100vh - 196px));
+      background: #FFFDF9; border: 3.5px solid #FFD15C; border-radius: 26px;
+      box-shadow: 0 10px 0 rgba(224,168,46,0.32), 0 20px 44px rgba(15,23,42,0.24);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .colinh-mini-head {
+      background: linear-gradient(135deg, #FFF5DC 0%, #FFE4EC 100%);
+      padding: 10px 12px; border-bottom: 2px solid #F4DFB8;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .colinh-mini-body {
+      flex: 1; overflow-y: auto; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      min-height: 155px; max-height: 265px; background: #FFFBF4;
+    }
+    .colinh-mini-msg {
+      padding: 9px 12px; border-radius: 16px; font-size: 13.5px; font-weight: 800;
+      line-height: 1.45; max-width: 90%; word-wrap: break-word;
+    }
+    .colinh-mini-msg.ai {
+      align-self: flex-start; background: #FFFFFF; color: #173B56;
+      border: 2px solid #EBDCC4; border-bottom-left-radius: 6px;
+    }
+    .colinh-mini-msg.user {
+      align-self: flex-end; background: #2E9AFE; color: #FFFFFF;
+      border-bottom-right-radius: 6px;
+    }
+    .colinh-mini-chips {
+      display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px;
+      border-top: 1.5px dashed #EBDCC4; background: #FFFDF9;
+    }
+    .colinh-mini-chip {
+      flex-shrink: 0; font-size: 12px; font-weight: 900; padding: 5px 10px;
+      border-radius: 999px; background: #F1F5FF; color: #1E40AF;
+      border: 1.5px solid #BFDBFE; cursor: pointer; white-space: nowrap;
+    }
+    .colinh-mini-chip:hover { background: #DBEAFE; }
+    .colinh-mini-foot {
+      padding: 8px 10px; border-top: 2px solid #F4DFB8; background: #FFFFFF;
+      display: flex; align-items: center; gap: 6px;
+    }
+    @media (max-width: 640px) {
+      .colinh-fab { right: 12px; bottom: 84px; width: 60px; height: 60px; }
+      .colinh-fab-avatar { width: 52px; height: 52px; }
+      .colinh-mini-panel { right: 12px; bottom: 152px; max-height: min(450px, calc(100vh - 170px)); }
+    }
+
     /* ===== GÓC BÀI TẬP THÔNG MINH (AI HOMEWORK TUTOR) ===== */
     .world-card-featured {
       grid-column: 1 / -1;
@@ -1502,12 +1575,19 @@
         <span id="dock-icon-gifts" style="width:38px;height:38px;display:inline-flex;"></span>
         <span>Kho quà</span>
       </div>
-      <div class="dock-item" id="dock-colinh" onclick="App.go('colinh')">
+      <div class="dock-item" id="dock-colinh" onclick="COLINH_AI.toggleFloatingPanel()">
         <span id="dock-icon-colinh" style="width:40px;height:40px;border-radius:50%;overflow:hidden;display:inline-flex;border:2px solid #FFD15C;"></span>
         <span>Cô Linh</span>
       </div>
     </div>
   </nav>
+
+  <!-- ICON HÌNH TRÒN CÔ LINH NỔI TRÊN MỌI GIAO DIỆN HỌC & Ô HỎI ĐÁP NHỎ GỌN -->
+  <button id="colinh-fab" class="colinh-fab no-print" onclick="COLINH_AI.toggleFloatingPanel()" aria-label="Hỏi Cô Linh AI" title="Hỏi Cô Linh AI (Gemini 3.5)">
+    <span id="colinh-fab-avatar" class="colinh-fab-avatar"></span>
+    <span class="colinh-fab-badge">AI</span>
+  </button>
+  <aside id="colinh-mini-panel" class="colinh-mini-panel no-print" style="display:none;" aria-label="Ô hỏi đáp Cô Linh AI"></aside>
 
   <!-- MODAL DÙNG CHUNG -->
   <div id="modal-overlay" class="modal-overlay" onclick="if(event.target===this)App.closeModal()">
@@ -2353,6 +2433,23 @@
             this.data.hwAiConfig.model = 'gemini-3.5-flash-lite';
           }
         }
+        if (!this.data.aiConfig || typeof this.data.aiConfig !== 'object') {
+          this.data.aiConfig = {
+            provider: 'gemini',
+            apiKey: (this.data.hwAiConfig && this.data.hwAiConfig.geminiKey) || '',
+            model: 'gemini-3.5-flash-lite'
+          };
+        } else {
+          if (!this.data.aiConfig.provider || (this.data.aiConfig.provider === 'local' && !this.data.aiConfig.explicitLocal)) {
+            this.data.aiConfig.provider = 'gemini';
+          }
+          if (!this.data.aiConfig.model || /^gemini-(?:1\.5|2\.0|2\.5)/i.test(this.data.aiConfig.model)) {
+            this.data.aiConfig.model = 'gemini-3.5-flash-lite';
+          }
+          if (!this.data.aiConfig.apiKey && this.data.hwAiConfig && this.data.hwAiConfig.geminiKey) {
+            this.data.aiConfig.apiKey = this.data.hwAiConfig.geminiKey;
+          }
+        }
         this.data.profiles.forEach(p => {
           this.ensureVnProfile(p);
           this.ensureMathProfile(p);
@@ -2681,6 +2778,8 @@
         if (dSch && !dSch.innerHTML) dSch.innerHTML = ClayArt.navCalendarIcon();
         if (dGift && !dGift.innerHTML) dGift.innerHTML = ClayArt.navGiftIcon();
         if (dCoLinh && !dCoLinh.innerHTML) dCoLinh.innerHTML = ClayArt.coLinhBadge();
+        const fabAv = document.getElementById('colinh-fab-avatar');
+        if (fabAv && !fabAv.innerHTML) fabAv.innerHTML = ClayArt.coLinhBadge();
       }
     };
 
@@ -20712,6 +20811,10 @@ QUY TẮC TUYỆT ĐỐI:
       thinking: false,
       listeningMic: false,
       recognition: null,
+      floatingOpen: false,
+      floatingShowKeyBox: false,
+      DEFAULT_GEMINI_MODEL: 'gemini-3.5-flash-lite',
+      GEMINI_MODELS: ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'],
 
       QUICK_PROMPTS: [
         '3 + 4 bằng mấy cô ơi?',
@@ -20730,57 +20833,174 @@ QUY TẮC TUYỆT ĐỐI:
           const vProf = VoiceAI.getActiveProfile();
           this.messages.push({
             role: 'ai',
-            text: `${vProf.name} chào ${p.name}! Con có thể hỏi bất cứ điều gì về Tiếng Việt, Toán, Tiếng Anh Phonics, Kỹ năng sống hoặc thế giới xung quanh nhé!`,
+            text: `${vProf.name} chào ${p.name}! Con đang cần cô giúp gì nào? Hỏi cô ngay tại đây mà không cần thoát bài học nhé!`,
             action: null
           });
         }
       },
 
       getAIConfig() {
-        const cfg = (Store.data && Store.data.aiConfig) || { provider: 'local', apiKey: '', model: '' };
-        return cfg;
+        const raw = (Store.data && Store.data.aiConfig) || {};
+        const hw = (Store.data && Store.data.hwAiConfig) || {};
+        const provider = raw.provider || 'gemini';
+        const sharedGeminiKey = String(raw.apiKey || hw.geminiKey || '').trim();
+        const apiKey = provider === 'gemini' ? sharedGeminiKey : String(raw.apiKey || '').trim();
+        let model = raw.model || this.DEFAULT_GEMINI_MODEL;
+        if (provider === 'gemini' && /^gemini-(?:1\.5|2\.0|2\.5)/i.test(model)) model = this.DEFAULT_GEMINI_MODEL;
+        const proxyUrl = String(hw.proxyUrl || '').trim();
+        return { provider, apiKey, model, proxyUrl };
       },
 
-      saveAIConfig() {
-        const provEl = document.getElementById('colinh-ai-provider');
-        const keyEl = document.getElementById('colinh-ai-key');
-        const provider = provEl ? provEl.value : 'local';
-        const apiKey = (keyEl ? keyEl.value : '').trim();
-        Store.data.aiConfig = { provider, apiKey };
+      isGeminiConnected() {
+        const c = this.getAIConfig();
+        return c.provider === 'gemini' && (c.apiKey.length >= 15 || /^https?:\/\//i.test(c.proxyUrl));
+      },
+
+      saveAIConfig(fromMini = false) {
+        let provider = 'gemini';
+        let apiKey = '';
+        if (fromMini) {
+          const keyEl = document.getElementById('colinh-mini-key');
+          apiKey = (keyEl ? keyEl.value : '').trim();
+          provider = 'gemini';
+        } else {
+          const provEl = document.getElementById('colinh-ai-provider');
+          const keyEl = document.getElementById('colinh-ai-key');
+          provider = provEl ? provEl.value : 'gemini';
+          apiKey = (keyEl ? keyEl.value : '').trim();
+        }
+        Store.data.aiConfig = {
+          provider,
+          apiKey,
+          model: provider === 'gemini' ? this.DEFAULT_GEMINI_MODEL : 'gpt-4o-mini',
+          explicitLocal: provider === 'local'
+        };
+        if (provider === 'gemini' && apiKey.length >= 15) {
+          if (!Store.data.hwAiConfig) Store.data.hwAiConfig = { mode: 'gemini', proxyUrl: '', geminiKey: apiKey, model: this.DEFAULT_GEMINI_MODEL, consentAccepted: true };
+          else {
+            Store.data.hwAiConfig.geminiKey = apiKey;
+            Store.data.hwAiConfig.model = this.DEFAULT_GEMINI_MODEL;
+            if (Store.data.hwAiConfig.mode === 'offline_ocr') Store.data.hwAiConfig.mode = 'gemini';
+          }
+        }
         Store.save();
-        notifyToast(provider === 'local' ? 'Đã chọn chế độ Cô Linh AI tích hợp sẵn!' : 'Đã lưu cấu hình AI nâng cao trên thiết bị này!');
-        App.render();
+        if (fromMini) {
+          this.floatingShowKeyBox = false;
+          this.renderMiniPanel();
+          notifyToast(apiKey.length >= 15 ? '✨ Đã kết nối Cô Linh AI với Gemini 3.5!' : 'Đã cập nhật khóa Gemini 3.5!');
+        } else {
+          notifyToast(provider === 'local' ? 'Đã chọn chế độ Cô Linh AI tích hợp sẵn!' : '✨ Đã lưu kết nối Gemini 3.5 trên thiết bị này!');
+          App.render();
+        }
+      },
+
+      getCurrentLearningContext() {
+        const view = (typeof App !== 'undefined' && App.view) || 'home';
+        if (view === 'vn_hub') {
+          const lt = (typeof VN_APP !== 'undefined' && VN_APP.selectedLetterId && typeof VN_LETTERS !== 'undefined')
+            ? VN_LETTERS.find(x => x.id === VN_APP.selectedLetterId) : null;
+          const z = (typeof VN_APP !== 'undefined' && VN_APP.zone) || 'hub';
+          if (lt && z === 'letters') {
+            return {
+              label: `Vườn Tiếng Việt · Chữ "${lt.lower}"`,
+              detail: `Bé đang học Vườn Tiếng Việt — chữ cái "${lt.upper} ${lt.lower}" (đọc là "${lt.speak}") và bảng 4 ô ly tập viết.`,
+              prompts: [`Cách viết chữ ${lt.lower} thế nào cô?`, `Tìm từ có chữ ${lt.lower} giúp con!`, 'Đánh vần giúp con nhé!']
+            };
+          }
+          return {
+            label: 'Vườn Tiếng Việt',
+            detail: `Bé đang học tại Vườn Tiếng Việt (khu vực: ${z}).`,
+            prompts: ['Đánh vần chữ cá thế nào?', '6 thanh điệu là gì cô ơi?', 'Cách viết chữ a thế nào?']
+          };
+        }
+        if (view === 'math_hub') {
+          const z = (typeof MATH_APP !== 'undefined' && MATH_APP.zone) || 'hub';
+          const num = (typeof MATH_APP !== 'undefined' && typeof MATH_APP.selectedNum === 'number') ? MATH_APP.selectedNum : null;
+          return {
+            label: z === 'numbers' && num !== null ? `Đảo Toán · Số ${num}` : 'Đảo Toán Thông Minh',
+            detail: `Bé đang học tại Đảo Toán (khu vực: ${z}${num !== null ? ', số ' + num : ''}).`,
+            prompts: ['Giải thích bài này giúp con!', '3 + 4 bằng mấy cô ơi?', '8 trừ 3 còn mấy?']
+          };
+        }
+        if (view === 'en_hub') {
+          const z = (typeof EN_APP !== 'undefined' && EN_APP.zone) || 'hub';
+          const ch = (typeof EN_APP !== 'undefined' && EN_APP.selectedAlpha) || '';
+          return {
+            label: z === 'alphabet' && ch ? `Rừng Anh Ngữ · Chữ ${ch}` : 'Rừng Anh Ngữ Phonics',
+            detail: `Bé đang học Rừng Anh Ngữ Smart Phonics (khu vực: ${z}${ch ? ', chữ ' + ch : ''}).`,
+            prompts: [ch ? `Chữ ${ch} tiếng Anh đọc sao cô?` : 'Chữ A tiếng Anh đọc sao?', 'Ghép âm từ cat thế nào?', 'Con mèo tiếng Anh là gì?']
+          };
+        }
+        if (view === 'hw_hub') {
+          return {
+            label: 'Góc Bài Tập Thông Minh',
+            detail: 'Bé đang làm bài tập trong Góc Bài Tập Thông Minh cùng Cô Linh.',
+            prompts: ['Gợi ý cách làm câu này cho con!', 'Đọc lại đề giúp con cô ơi!', 'Làm sao so sánh 2 số?']
+          };
+        }
+        if (view === 'cinema') {
+          const v = (typeof CinemaTheater !== 'undefined' && CinemaTheater.activeVideo) || null;
+          return {
+            label: v ? `Quà Tặng Cuộc Sống · #${v.rank}` : 'Quà Tặng Cuộc Sống',
+            detail: v ? `Bé đang xem phim "${v.title}" (Bài học: ${v.lesson}).` : 'Bé đang ở Rạp phim Quà Tặng Cuộc Sống (100 video).',
+            prompts: v ? [`Bài học của phim "${v.title}" là gì?`, 'Kể thêm ví dụ thực tế cho con!', 'Vì sao phải chăm chỉ?'] : ['Gợi ý cho con 1 phim hay nhé!', 'Vì sao không nên lãng phí đồ ăn?']
+          };
+        }
+        if (view === 'games') {
+          const g = (typeof BrainArcade !== 'undefined' && BrainArcade.activeGame)
+            ? ARCADE_CATALOG.find(x => x.id === BrainArcade.activeGame) : null;
+          return {
+            label: g ? `Trò chơi · ${g.title.replace(/^\d+\.\s*/, '')}` : 'Công Viên 20 Trò Chơi',
+            detail: g ? `Bé đang chơi "${g.title}" (${g.sub}).` : 'Bé đang ở Công Viên 20 Trò Chơi Trí Tuệ & Giải Trí.',
+            prompts: g ? ['Hướng dẫn con cách thắng trò này!', 'Cho con mẹo chơi thông minh nhé!'] : ['Trò trí tuệ nào hay nhất cô ơi?', 'Con nên chơi trò nào trước?']
+          };
+        }
+        if (view === 'gifts') {
+          return {
+            label: 'Kho Quà Đổi Sao',
+            detail: 'Bé đang xem Kho Quà Đổi Sao.',
+            prompts: ['Con có bao nhiêu sao rồi?', 'Làm sao kiếm thêm nhiều sao?']
+          };
+        }
+        return {
+          label: 'Bibo Academy',
+          detail: 'Bé đang ở màn hình Trang chủ Bibo Academy.',
+          prompts: ['Con nên học bài gì tiếp theo?', '3 + 4 bằng mấy cô ơi?', 'Vì sao trời lại mưa?']
+        };
       },
 
       buildSystemPrompt() {
         const p = Store.current();
+        const ctx = this.getCurrentLearningContext();
         const mathRec = typeof MATH_ADAPTIVE !== 'undefined' ? MATH_ADAPTIVE.recommendNext(p) : null;
         const enRec = typeof EN_ADAPTIVE !== 'undefined' ? EN_ADAPTIVE.recommendNext(p) : null;
-        return `Bạn là Cô Linh — giáo viên mầm non và tiền tiểu học dịu dàng, thông minh trong ứng dụng Bibo Academy dành cho bé ${p.name} (5–6 tuổi, ở Việt Nam).
+        return `Bạn là Cô Linh — giáo viên mầm non và tiểu học dịu dàng, thông minh trong ứng dụng Bibo Academy dành cho bé ${p.name} (5–8 tuổi, ở Việt Nam).
+Ngữ cảnh hiện tại trên màn hình của bé: ${ctx.detail}
 Nguyên tắc trả lời:
-1. Dùng tiếng Việt ấm áp, ngắn gọn (2–4 câu dễ nghe), câu văn phù hợp trẻ 5–6 tuổi.
-2. Khi dạy Toán: giải thích theo phương pháp CPA (dùng táo, ngón tay, đồ vật cụ thể trước rồi mới nêu kết quả).
-3. Khi dạy Tiếng Việt: đánh vần chuẩn lớp 1 Việt Nam.
-4. Khi dạy Tiếng Anh: dùng phương pháp Synthetic Phonics (phân biệt tên chữ và âm thuần, không đọc /m/ thành "mờ").
+1. Dùng tiếng Việt ấm áp, ngắn gọn (2–4 câu dễ nghe), câu văn phù hợp trẻ nhỏ, gọi bé là "${p.name}" hoặc "con".
+2. Khi dạy Toán: giải thích theo phương pháp CPA (dùng táo, ngón tay, đồ vật cụ thể trước rồi mới nêu kết quả), không cho đáp án ngay khi bé đang làm bài tập mà gợi ý từng bước.
+3. Khi dạy Tiếng Việt: đánh vần và hướng dẫn viết 4 ô ly chuẩn lớp 1 Việt Nam.
+4. Khi dạy Tiếng Anh: dùng Synthetic Phonics chuẩn Mỹ (phân biệt tên chữ và âm thuần, không đọc /m/ thành "mờ").
 5. Luôn an toàn tuyệt đối cho trẻ nhỏ, khích lệ sự cố gắng, không dùng từ ngữ khó hiểu hay tiêu cực.
-Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: ${mathRec ? mathRec.skill.name : 'Vương quốc số'}; gợi ý Tiếng Anh tiếp theo: ${enRec ? 'âm ' + enRec.sound.grapheme : 'âm m'}.`;
+Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: ${mathRec ? mathRec.skill.name : 'Vương quốc số'}; gợi ý Tiếng Anh: ${enRec ? 'âm ' + enRec.sound.grapheme : 'âm m'}.`;
       },
 
       async callExternalLLM(userText) {
         const cfg = this.getAIConfig();
-        if (!cfg || cfg.provider === 'local' || !cfg.apiKey) return null;
+        if (!cfg || cfg.provider === 'local') return null;
+        if (!cfg.apiKey && !/^https?:\/\//i.test(cfg.proxyUrl || '')) return null;
         const sysPrompt = this.buildSystemPrompt();
         const recent = this.messages.slice(-6).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
 
         try {
-          if (cfg.provider === 'openai') {
+          if (cfg.provider === 'openai' && cfg.apiKey) {
             const resp = await fetch('https://api.openai.com/v1/chat/completions', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.apiKey },
               body: JSON.stringify({
                 model: 'gpt-4o-mini',
                 temperature: 0.7,
-                max_tokens: 220,
+                max_tokens: 240,
                 messages: [{ role: 'system', content: sysPrompt }, ...recent, { role: 'user', content: userText }]
               })
             });
@@ -20789,22 +21009,51 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
             return data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content
               ? data.choices[0].message.content.trim() : null;
           } else if (cfg.provider === 'gemini') {
-            for (const gModel of ['gemini-3.5-flash-lite', 'gemini-helium']) {
-              const url = `https://generativelanguage.googleapis.com/v1beta/models/${gModel}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-              const resp = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  system_instruction: { parts: [{ text: sysPrompt }] },
-                  contents: [{ role: 'user', parts: [{ text: userText }] }],
-                  generationConfig: { temperature: 0.7, maxOutputTokens: 240 }
-                })
-              });
-              if (!resp.ok) continue;
-              const data = await resp.json();
-              const txt = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0]
-                ? data.candidates[0].content.parts[0].text.trim() : null;
-              if (txt) return txt;
+            const models = [cfg.model || this.DEFAULT_GEMINI_MODEL, ...this.GEMINI_MODELS].filter((m, i, a) => m && a.indexOf(m) === i);
+            const historyContents = recent.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] }));
+            historyContents.push({ role: 'user', parts: [{ text: userText }] });
+
+            if (cfg.apiKey) {
+              for (const gModel of models) {
+                /* 1. Try Gemini 3.5 Interactions API (/v1/interactions) */
+                try {
+                  const iResp = await fetch(`https://generativelanguage.googleapis.com/v1/interactions?key=${encodeURIComponent(cfg.apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      model: gModel,
+                      system_instruction: sysPrompt,
+                      input: recent.map(m => `${m.role === 'user' ? 'Bé' : 'Cô Linh'}: ${m.content}`).join('\n') + `\nBé: ${userText}`,
+                      generation_config: { temperature: 0.7, max_output_tokens: 260 }
+                    })
+                  });
+                  if (iResp.ok) {
+                    const iData = await iResp.json();
+                    const outs = Array.isArray(iData.outputs) ? iData.outputs : [];
+                    const tOut = outs.find(o => o && (o.type === 'text' || typeof o.text === 'string'));
+                    if (tOut && tOut.text && tOut.text.trim()) return { text: tOut.text.trim(), model: gModel };
+                  }
+                } catch (_) {}
+
+                /* 2. Fallback to v1beta generateContent */
+                try {
+                  const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(gModel)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+                  const resp = await fetch(gUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      system_instruction: { parts: [{ text: sysPrompt }] },
+                      contents: historyContents,
+                      generationConfig: { temperature: 0.7, maxOutputTokens: 260 }
+                    })
+                  });
+                  if (!resp.ok) continue;
+                  const data = await resp.json();
+                  const txt = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+                    ? data.candidates[0].content.parts[0].text.trim() : null;
+                  if (txt) return { text: txt, model: gModel };
+                } catch (_) {}
+              }
             }
           }
         } catch (err) {
@@ -21033,8 +21282,19 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         };
       },
 
-      async ask(customText = null) {
-        const inputEl = document.getElementById('colinh-chat-input');
+      refreshChatUI(fromMini = false) {
+        if (this.floatingOpen) {
+          this.renderMiniPanel();
+          this.scrollChatBottom();
+        }
+        if (!fromMini && typeof App !== 'undefined' && App.view === 'colinh') {
+          App.render();
+          this.scrollChatBottom();
+        }
+      },
+
+      async ask(customText = null, fromMini = false) {
+        const inputEl = document.getElementById(fromMini ? 'colinh-mini-input' : 'colinh-chat-input');
         const text = (customText !== null ? customText : (inputEl ? inputEl.value : '')).trim();
         if (!text || this.thinking) return;
         if (inputEl) inputEl.value = '';
@@ -21042,8 +21302,7 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         this.messages.push({ role: 'user', text });
         this.thinking = true;
         VoiceAI.setMood('think', false);
-        App.render();
-        this.scrollChatBottom();
+        this.refreshChatUI(fromMini);
 
         let replyText = null;
         let action = null;
@@ -21051,11 +21310,16 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         let sourceTag = 'Cô Linh AI tích hợp';
 
         const cfg = this.getAIConfig();
-        if (cfg && cfg.provider !== 'local' && cfg.apiKey) {
+        if (cfg && cfg.provider !== 'local' && (cfg.apiKey || /^https?:\/\//i.test(cfg.proxyUrl || ''))) {
           const llmReply = await this.callExternalLLM(text);
           if (llmReply) {
-            replyText = llmReply;
-            sourceTag = cfg.provider === 'openai' ? 'ChatGPT (OpenAI)' : 'Google Gemini';
+            if (typeof llmReply === 'string') {
+              replyText = llmReply;
+              sourceTag = cfg.provider === 'openai' ? 'ChatGPT (OpenAI)' : '✨ Gemini 3.5';
+            } else if (llmReply.text) {
+              replyText = llmReply.text;
+              sourceTag = `✨ Gemini 3.5 (${llmReply.model})`;
+            }
           }
         }
         if (!replyText) {
@@ -21068,8 +21332,7 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         this.thinking = false;
         this.messages.push({ role: 'ai', text: replyText, action, sourceTag });
         if (this.messages.length > 30) this.messages = this.messages.slice(-30);
-        App.render();
-        this.scrollChatBottom();
+        this.refreshChatUI(fromMini);
         VoiceAI.speak(replyText, null, mood);
       },
 
@@ -21077,19 +21340,21 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         setTimeout(() => {
           const box = document.getElementById('colinh-chat-messages');
           if (box) box.scrollTop = box.scrollHeight;
+          const mbox = document.getElementById('colinh-mini-messages');
+          if (mbox) mbox.scrollTop = mbox.scrollHeight;
         }, 40);
       },
 
-      toggleVoiceInput() {
+      toggleVoiceInput(fromMini = false) {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
-          notifyToast('Trình duyệt này chưa hỗ trợ nhập câu hỏi bằng giọng nói — con chọn nút câu hỏi gợi ý hoặc nhờ ba mẹ gõ nhé!');
+          notifyToast('Trình duyệt này chưa hỗ trợ nhập câu hỏi bằng giọng nói — con chọn nút gợi ý hoặc gõ nhé!');
           return;
         }
         if (this.listeningMic && this.recognition) {
           try { this.recognition.stop(); } catch (e) {}
           this.listeningMic = false;
-          App.render();
+          this.refreshChatUI(fromMini);
           return;
         }
         try {
@@ -21101,19 +21366,19 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
           this.recognition = rec;
           this.listeningMic = true;
           VoiceAI.setMood('listen', false);
-          App.render();
+          this.refreshChatUI(fromMini);
           rec.onresult = (ev) => {
             const transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
             this.listeningMic = false;
-            if (transcript) this.ask(transcript);
-            else App.render();
+            if (transcript) this.ask(transcript, fromMini);
+            else this.refreshChatUI(fromMini);
           };
-          rec.onerror = () => { this.listeningMic = false; App.render(); };
-          rec.onend = () => { this.listeningMic = false; App.render(); };
+          rec.onerror = () => { this.listeningMic = false; this.refreshChatUI(fromMini); };
+          rec.onend = () => { this.listeningMic = false; this.refreshChatUI(fromMini); };
           rec.start();
         } catch (e) {
           this.listeningMic = false;
-          App.render();
+          this.refreshChatUI(fromMini);
         }
       },
 
@@ -21135,16 +21400,17 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         const m = this.messages[idx];
         if (!m || !m.action || !m.action.fn) return;
         try {
+          if (this.floatingOpen) this.closeFloatingPanel();
           (new Function(m.action.fn))();
         } catch (e) {
           console.warn('COLINH_AI action error:', e);
         }
       },
 
-      clearChat() {
+      clearChat(fromMini = false) {
         this.messages = [];
         this.ensureHistory();
-        App.render();
+        this.refreshChatUI(fromMini);
       },
 
       setStudioTab(tab) {
@@ -21156,6 +21422,167 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
       setVoiceFilter(filter) {
         this.voiceFilter = filter;
         App.render();
+      },
+
+      /* ===== ICON HÌNH TRÒN CÔ LINH NỔI & Ô HỎI ĐÁP NHỎ GỌN TẠI CHỖ ===== */
+      toggleFloatingPanel() {
+        AudioFX.tap();
+        this.floatingOpen = !this.floatingOpen;
+        if (this.floatingOpen) {
+          this.ensureHistory();
+          this.renderMiniPanel();
+          this.scrollChatBottom();
+          setTimeout(() => {
+            const inp = document.getElementById('colinh-mini-input');
+            if (inp) inp.focus();
+          }, 80);
+        } else {
+          const panel = document.getElementById('colinh-mini-panel');
+          if (panel) panel.style.display = 'none';
+        }
+        this.syncFloatingChrome();
+      },
+
+      closeFloatingPanel() {
+        this.floatingOpen = false;
+        this.floatingShowKeyBox = false;
+        const panel = document.getElementById('colinh-mini-panel');
+        if (panel) panel.style.display = 'none';
+        this.syncFloatingChrome();
+      },
+
+      openFullStudio() {
+        this.closeFloatingPanel();
+        App.go('colinh');
+      },
+
+      syncFloatingChrome() {
+        const fab = document.getElementById('colinh-fab');
+        const av = document.getElementById('colinh-fab-avatar');
+        const panel = document.getElementById('colinh-mini-panel');
+        const dockCo = document.getElementById('dock-colinh');
+        if (av && !av.innerHTML && typeof ClayArt !== 'undefined') {
+          av.innerHTML = ClayArt.coLinhBadge();
+        }
+        const onStudio = typeof App !== 'undefined' && App.view === 'colinh';
+        if (fab) fab.style.display = onStudio ? 'none' : 'flex';
+        if (dockCo) dockCo.classList.toggle('active', onStudio || this.floatingOpen);
+        if (panel) {
+          if (onStudio) {
+            this.floatingOpen = false;
+            panel.style.display = 'none';
+          } else if (this.floatingOpen) {
+            this.renderMiniPanel();
+          } else {
+            panel.style.display = 'none';
+          }
+        }
+      },
+
+      renderMiniPanel() {
+        const panel = document.getElementById('colinh-mini-panel');
+        if (!panel) return;
+        this.ensureHistory();
+        const cfg = this.getAIConfig();
+        const connected = this.isGeminiConnected();
+        const ctx = this.getCurrentLearningContext();
+        const vProf = VoiceAI.getActiveProfile();
+
+        panel.style.display = 'flex';
+        panel.innerHTML = `
+          <div class="colinh-mini-head">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span style="width:38px;height:38px;border-radius:50%;overflow:hidden;border:2.5px solid #FFD15C;flex-shrink:0;display:inline-flex;background:#FFF;">
+                ${ClayArt.coLinhBadge()}
+              </span>
+              <div style="min-width:0;">
+                <div style="font-size:14.5px;font-weight:900;color:#173B56;line-height:1.15;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <span>${this.escHtml(vProf.name)}</span>
+                  <span style="font-size:10.5px;padding:1px 7px;border-radius:999px;background:${connected ? '#DCFCE7' : '#DBEAFE'};color:${connected ? '#15803D' : '#1D4ED8'};font-weight:900;">
+                    ${connected ? '✨ Gemini 3.5' : '🤖 Gemini 3.5'}
+                  </span>
+                </div>
+                <div style="font-size:11.5px;font-weight:800;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  📍 ${this.escHtml(ctx.label)}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+              <button type="button" onclick="COLINH_AI.floatingShowKeyBox=!COLINH_AI.floatingShowKeyBox;COLINH_AI.renderMiniPanel();"
+                title="Cài đặt API Gemini 3.5"
+                style="border:2px solid #E5D4B5;background:#FFFFFF;border-radius:10px;padding:4px 7px;font-size:12px;font-weight:900;cursor:pointer;">
+                ${connected ? '⚙️' : '🔑'}
+              </button>
+              <button type="button" onclick="COLINH_AI.openFullStudio()"
+                title="Đổi 10 giọng đọc & Phòng Cô Linh"
+                style="border:2px solid #E5D4B5;background:#FFFFFF;border-radius:10px;padding:4px 7px;font-size:12px;font-weight:900;cursor:pointer;">
+                🎙️
+              </button>
+              <button type="button" onclick="COLINH_AI.closeFloatingPanel()"
+                title="Thu gọn"
+                style="border:2px solid #FBCFE8;background:#FFF1F2;color:#BE123C;border-radius:10px;padding:4px 8px;font-size:13px;font-weight:900;cursor:pointer;">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          ${this.floatingShowKeyBox ? `
+            <div style="padding:10px 12px;background:#EFF6FF;border-bottom:2px solid #BFDBFE;font-size:12px;font-weight:800;color:#1E3A8A;">
+              <div style="margin-bottom:6px;">
+                ✨ <b>Kết nối Gemini 3.5 (${this.DEFAULT_GEMINI_MODEL})</b> — Dùng chung khóa với Góc Bài Tập, lưu riêng trên máy này:
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="colinh-mini-key" type="password" value="${this.escHtml(cfg.apiKey || '')}"
+                  placeholder="Dán Gemini API Key (AIza...)..."
+                  style="flex:1;height:36px;border-radius:10px;border:2px solid #93C5FD;padding:0 10px;font-size:12.5px;font-weight:800;background:#FFFFFF;color:#173B56;" />
+                <button type="button" class="btn-clay btn-clay-sm btn-clay-green" style="padding:4px 10px;font-size:12px;"
+                  onclick="COLINH_AI.saveAIConfig(true)">Lưu</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div id="colinh-mini-messages" class="colinh-mini-body">
+            ${this.messages.slice(-12).map((m, idx) => {
+              const realIdx = Math.max(0, this.messages.length - 12) + idx;
+              return `
+                <div class="colinh-mini-msg ${m.role}">
+                  <div>${this.escHtml(m.text)}</div>
+                  ${m.role === 'ai' ? `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;">
+                      <span style="font-size:10.5px;color:#94A3B8;font-weight:800;">${this.escHtml(m.sourceTag || 'Cô Linh AI')}</span>
+                      <button type="button" onclick="COLINH_AI.speakMessage(${realIdx})"
+                        style="border:none;background:#FEF3C7;color:#92400E;border-radius:8px;padding:2px 7px;font-size:11px;font-weight:900;cursor:pointer;">
+                        🔊 Nghe
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+            ${this.thinking ? `<div class="colinh-mini-msg ai" style="opacity:0.75;">✨ Cô Linh (Gemini 3.5) đang suy nghĩ trả lời con...</div>` : ''}
+          </div>
+
+          <div class="colinh-mini-chips">
+            ${ctx.prompts.map(q => `
+              <button type="button" class="colinh-mini-chip" onclick="COLINH_AI.ask(${JSON.stringify(q).replace(/"/g, '&quot;')}, true)">
+                ${this.escHtml(q)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="colinh-mini-foot">
+            <button type="button" onclick="COLINH_AI.toggleVoiceInput(true)"
+              title="Nói câu hỏi bằng giọng nói"
+              style="width:38px;height:38px;border-radius:12px;border:2px solid ${this.listeningMic ? '#EF4444' : '#E2D4BC'};background:${this.listeningMic ? '#FEE2E2' : '#FFFBF2'};font-size:16px;cursor:pointer;flex-shrink:0;">
+              ${this.listeningMic ? '⏹️' : '🎤'}
+            </button>
+            <input id="colinh-mini-input" type="text" placeholder="Hỏi Cô Linh ngay tại đây..."
+              onkeydown="if(event.key==='Enter')COLINH_AI.ask(null, true)"
+              style="flex:1;height:38px;border-radius:12px;border:2px solid #E2D4BC;padding:0 11px;font-size:13.5px;font-weight:800;color:#173B56;background:#FFFFFF;" />
+            <button type="button" class="btn-clay btn-clay-sm btn-clay-green" style="padding:7px 12px;font-size:13px;"
+              onclick="COLINH_AI.ask(null, true)">Gửi</button>
+          </div>
+        `;
       }
     };
 
@@ -21320,6 +21747,7 @@ Tiến độ hiện tại của ${p.name}: ${p.stars} sao vàng; gợi ý Toán 
         else if (this.view === 'schedule') stage.innerHTML = this.renderSchedule();
         else if (this.view === 'gifts') stage.innerHTML = this.renderGiftShop();
         else if (this.view === 'colinh') stage.innerHTML = this.renderCoLinhStudio();
+        if (typeof COLINH_AI !== 'undefined' && COLINH_AI.syncFloatingChrome) COLINH_AI.syncFloatingChrome();
       },
 
       /* ================= TRANG CHỦ BÁM SÁT 100% HÌNH THAM CHIẾU + MỤC THỨ 7 GÓC BÀI TẬP THÔNG MINH ================= */
