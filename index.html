@@ -1905,6 +1905,29 @@
           square: `<rect x="22" y="22" width="56" height="56" rx="10" fill="#60A5FA" stroke="#2563EB" stroke-width="4"/>`,
           circle: `<circle cx="50" cy="50" r="28" fill="#F472B6" stroke="#DB2777" stroke-width="4"/><ellipse cx="40" cy="38" rx="7" ry="4" transform="rotate(-25 40 38)" fill="#FFF" opacity="0.5"/>`,
           diamond: `<polygon points="50,14 82,50 50,86 18,50" fill="#FB923C" stroke="#EA580C" stroke-width="4" stroke-linejoin="round"/>`,
+          snail: `<path d="M22 70 Q50 74 78 68 Q84 62 76 58 Q68 58 64 62 Q44 64 26 62 Q18 64 22 70 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="2.5"/>
+                  <circle cx="46" cy="48" r="18" fill="#FB923C" stroke="#C2410C" stroke-width="3.5"/>
+                  <path d="M46 48 m-8 0 a8 8 0 1 1 16 0 a5 5 0 1 1 -10 0" fill="none" stroke="#FFF7ED" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="72" y1="58" x2="77" y2="46" stroke="#CA8A04" stroke-width="2.5" stroke-linecap="round"/><circle cx="78" cy="45" r="2.5" fill="#173B56"/>
+                  <line x1="66" y1="58" x2="68" y2="47" stroke="#CA8A04" stroke-width="2.5" stroke-linecap="round"/><circle cx="68" cy="46" r="2.5" fill="#173B56"/>`,
+          sun: `<circle cx="50" cy="50" r="20" fill="#FACC15" stroke="#EA580C" stroke-width="3.5"/>
+                <g stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round">
+                  <line x1="50" y1="14" x2="50" y2="23"/><line x1="50" y1="77" x2="50" y2="86"/>
+                  <line x1="14" y1="50" x2="23" y2="50"/><line x1="77" y1="50" x2="86" y2="50"/>
+                  <line x1="25" y1="25" x2="31" y2="31"/><line x1="69" y1="69" x2="75" y2="75"/>
+                  <line x1="75" y1="25" x2="69" y2="31"/><line x1="31" y1="69" x2="25" y2="75"/>
+                </g>`,
+          heart: `<path d="M50 82 C20 62 16 36 30 24 C40 16 48 24 50 32 C52 24 60 16 70 24 C84 36 80 62 50 82 Z" fill="#FB7185" stroke="#E11D48" stroke-width="3.5" stroke-linejoin="round"/>
+                  <ellipse cx="36" cy="36" rx="5" ry="3" transform="rotate(-30 36 36)" fill="#FFF" opacity="0.5"/>`,
+          flag: `<line x1="28" y1="18" x2="28" y2="84" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>
+                 <path d="M30 22 Q52 16 76 26 L76 54 Q52 44 30 50 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="3.5" stroke-linejoin="round"/>
+                 <circle cx="28" cy="18" r="4" fill="#F59E0B"/>`,
+          face_sad: `<circle cx="50" cy="50" r="28" fill="#FDE68A" stroke="#D97706" stroke-width="3.5"/>
+                     <circle cx="40" cy="44" r="3.5" fill="#173B56"/><circle cx="60" cy="44" r="3.5" fill="#173B56"/>
+                     <path d="M38 64 Q50 54 62 64" fill="none" stroke="#173B56" stroke-width="3.5" stroke-linecap="round"/>`,
+          face_happy: `<circle cx="50" cy="50" r="28" fill="#FEF08A" stroke="#CA8A04" stroke-width="3.5"/>
+                       <circle cx="40" cy="44" r="3.5" fill="#173B56"/><circle cx="60" cy="44" r="3.5" fill="#173B56"/>
+                       <path d="M38 58 Q50 69 62 58" fill="none" stroke="#173B56" stroke-width="3.5" stroke-linecap="round"/>`,
           house: `<polygon points="50,18 84,46 16,46" fill="#FF6B6B"/><rect x="24" y="46" width="52" height="36" rx="4" fill="#FFE8A3"/>
                   <rect x="43" y="58" width="14" height="24" rx="3" fill="#B8733E"/>`,
           feather: `<path d="M26 76 C30 42, 54 22, 78 20 C72 48, 56 68, 26 76 Z" fill="#A5D8FF"/>
@@ -13267,7 +13290,9 @@
         return ({
           cylinder: 'hình trụ', hexagon: 'hình lục giác', star: 'ngôi sao', ball: 'quả bóng',
           apple: 'quả táo', fish: 'con cá', duck: 'chú vịt', cat: 'chú mèo',
-          triangle: 'hình tam giác', square: 'hình vuông', circle: 'hình tròn', cube: 'khối lập phương', flower: 'bông hoa'
+          triangle: 'hình tam giác', square: 'hình vuông', circle: 'hình tròn', diamond: 'hình thoi',
+          cube: 'khối lập phương', flower: 'bông hoa', snail: 'ốc sên', sun: 'mặt trời',
+          heart: 'trái tim', flag: 'lá cờ', face_sad: 'mặt mếu', face_happy: 'mặt cười'
         })[prop] || 'hình';
       }
     };
@@ -13867,20 +13892,59 @@
         ctx.drawImage(img, 0, 0, w, h);
         const imgData = ctx.getImageData(0, 0, w, h);
         const d = imgData.data;
-        let minL = 255, maxL = 0;
-        const lums = new Uint8Array(w * h);
-        for (let i = 0, p = 0; i < lums.length; i++, p += 4) {
-          const lum = Math.round(0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]);
-          lums[i] = lum; if (lum < minL) minL = lum; if (lum > maxL) maxL = lum;
+        /* Bradley-Roth Local Adaptive Threshold (tăng độ nét giấy chụp điện thoại bị bóng/tối không đều!) */
+        const n = w * h;
+        const gray = new Uint8Array(n);
+        const integ = new Float64Array(n);
+        for (let y = 0; y < h; y++) {
+          let rowSum = 0;
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            const idx = rowOff + x;
+            const p = idx * 4;
+            const lum = Math.round(0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]);
+            gray[idx] = lum;
+            rowSum += lum;
+            integ[idx] = rowSum + (y > 0 ? integ[idx - w] : 0);
+          }
         }
-        const span = Math.max(20, maxL - minL);
-        for (let i = 0, p = 0; i < lums.length; i++, p += 4) {
-          let v = Math.round(((lums[i] - minL) / span) * 255);
-          v = v < 148 ? Math.max(0, Math.round(v * 0.76)) : Math.min(255, Math.round(255 - (255 - v) * 0.62));
-          d[p] = d[p + 1] = d[p + 2] = v;
+        const half = Math.max(10, Math.round(Math.min(w, h) / 48));
+        for (let y = 0; y < h; y++) {
+          const y1 = Math.max(0, y - half), y2 = Math.min(h - 1, y + half);
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            const x1 = Math.max(0, x - half), x2 = Math.min(w - 1, x + half);
+            const count = (x2 - x1 + 1) * (y2 - y1 + 1);
+            let sum = integ[y2 * w + x2];
+            if (x1 > 0) sum -= integ[y2 * w + (x1 - 1)];
+            if (y1 > 0) sum -= integ[(y1 - 1) * w + x2];
+            if (x1 > 0 && y1 > 0) sum += integ[(y1 - 1) * w + (x1 - 1)];
+            const localMean = sum / count;
+            const idx = rowOff + x;
+            const g = gray[idx];
+            /* Giữ nhẹ sắc độ xám quanh biên để nét chữ không bị răng cưa */
+            const v = (g < localMean * 0.89 && localMean - g > 10) ? Math.max(0, Math.round(g * 0.45)) : 255;
+            const p = idx * 4;
+            d[p] = d[p + 1] = d[p + 2] = v;
+          }
         }
         ctx.putImageData(imgData, 0, 0);
         return { dataUrl: c.toDataURL('image/png'), width: w, height: h };
+      },
+
+      isGarbageOcrLine(text) {
+        const s = String(text || '').trim();
+        if (s.length < 2) return true;
+        /* Nếu có cấu trúc toán học rõ (số + dấu/ô trống hoặc tiêu đề Bài/Câu) -> giữ lại */
+        if (/^(?:bài|bai|câu|cau|phần|phan)\s*\d+/i.test(s)) return false;
+        if (/\d\s*[+\-−=<>]\s*\d/.test(s) || /\d+\s*(?:\.\.\.|___|□|\?)\s*\d+/.test(s)) return false;
+        const toks = s.split(/\s+/).filter(Boolean);
+        if (toks.length >= 3 && toks.every(t => /^\d{1,2}$/.test(t) || /^[_\[\]□?]+$/.test(t))) return false;
+        /* Tỉ lệ ký tự lạ / toàn chữ hoa rác / chuỗi phụ âm vô nghĩa */
+        const cleanChars = (s.match(/[0-9a-zA-ZÀ-ỹ]/g) || []).length;
+        if (cleanChars / s.length < 0.52) return true;
+        if (/[A-Z]{5,}/.test(s) && !/(PHIẾU|TOÁN|TIẾNG|VIỆT|BÀI|TẬP|ENGLISH|PHONICS|LỚN|NHẤT|BÉ)/i.test(s)) return true;
+        return false;
       },
 
       async tryChromeBuiltInVision(pageObj, pageNumber) {
@@ -13939,16 +14003,29 @@
         this.workerPromise = (async () => {
           const Tess = await this.ensureTesseractScript();
           const base = new URL('./ocr/', location.href).href;
-          const opts = {
-            logger: (m) => {
-              if (!onProgress || !m) return;
-              const pct = Math.round((m.progress || 0) * 100);
-              if (m.status === 'loading language traineddata') onProgress(`Đang tải gói chữ Việt–Anh lưu Offline (${pct}%)...`);
-              else if (m.status === 'recognizing text') onProgress(`Đang phân tích cấu trúc bài tập trên máy (${pct}%)...`);
-            }
+          const makeOpts = (useLocal) => {
+            const o = {
+              logger: (m) => {
+                if (!onProgress || !m) return;
+                const pct = Math.round((m.progress || 0) * 100);
+                if (m.status === 'loading language traineddata') onProgress(`Đang tải gói chữ Việt–Anh lưu Offline (${pct}%)...`);
+                else if (m.status === 'recognizing text') onProgress(`Đang phân tích cấu trúc bài tập trên máy (${pct}%)...`);
+              }
+            };
+            if (useLocal) { o.workerPath = base + 'worker.min.js'; o.corePath = base; o.langPath = base; }
+            return o;
           };
-          if (this.usingSameOrigin) { opts.workerPath = base + 'worker.min.js'; opts.corePath = base; opts.langPath = base; }
-          const w = await Tess.createWorker(['vie', 'eng'], 1, opts);
+          let w = null;
+          try {
+            w = await Tess.createWorker(['vie', 'eng'], 1, makeOpts(this.usingSameOrigin));
+          } catch (localErr) {
+            if (this.usingSameOrigin) {
+              this.usingSameOrigin = false;
+              w = await Tess.createWorker(['vie', 'eng'], 1, makeOpts(false));
+            } else {
+              throw localErr;
+            }
+          }
           this.worker = w;
           return w;
         })().catch(err => { this.workerPromise = null; throw err; });
@@ -13963,7 +14040,7 @@
             confidence: Number(ln.confidence != null ? ln.confidence : 75) / 100,
             bbox: ln.bbox || { x0: 40, y0: 40, x1: (imgW || 800) - 40, y1: 110 }
           }))
-          .filter(ln => ln.text.length >= 2);
+          .filter(ln => ln.text.length >= 2 && !this.isGarbageOcrLine(ln.text));
 
         const toNorm = (b) => {
           const W = Math.max(1, imgW || 800), H = Math.max(1, imgH || 600);
@@ -14204,7 +14281,7 @@
        TẦNG 1D: HW_VISION — ĐIỀU PHỐI MULTIMODAL AI VISION (PROXY / GEMINI / OFFLINE OCR)
     ========================================================================= */
     const HW_VISION = {
-      busy: false, progressText: '', lastError: '', pendingConnection: false,
+      busy: false, progressText: '', lastError: '', lastErrorKind: '', pendingConnection: false,
 
       getConfig() {
         const cfg = (Store.data && Store.data.hwAiConfig) || { mode: 'offline_ocr', proxyUrl: '', geminiKey: '', model: 'gemini-2.5-flash', consentAccepted: false };
@@ -14244,7 +14321,7 @@ QUY TẮC TUYỆT ĐỐI:
    - "circle_max": khoanh vào số lớn nhất -> givenValues: [3, 8, 5, 2]
    - "circle_min": khoanh vào số bé nhất -> givenValues: [6, 2, 9, 5]
    - "number_sequence": dãy điền số (phân biệt rõ TĂNG DẦN hay GIẢM DẦN!) -> givenValues: [null, null, 8, null, 6]
-   - "visual_count_write": đếm nhóm hình & viết số -> visualObjects: [{"groupId":"g1","label":"hình trụ","prop":"cylinder|hexagon|star|ball|apple|fish|duck|triangle|square|circle|cube","count":6}]
+   - "visual_count_write": đếm nhóm hình & viết số (hỗ trợ cả thẻ có 1 nhóm hoặc 2 nhóm ngăn cách bởi gạch chéo như [7 hình trụ | 5 hình lục giác], [4 ngôi sao | 2 quả bóng], [8 ốc sên | 1 mặt trời], [3 chú vịt | 6 lá cờ]) -> visualObjects: [{"groupId":"g1","label":"hình trụ","prop":"cylinder|hexagon|star|ball|snail|sun|heart|flag|face_sad|face_happy|apple|fish|duck|cat|triangle|square|circle|diamond|cube|flower","count":7}]
    - "add_sub": cộng trừ CPA -> givenValues: {"a":5,"b":3,"op":"+","prop":"apple"}
    - "number_bond", "neighbor_number", "pattern_next", "order", "mcq", "fill", "match", "vn_blend", "en_phonics", "writing"
 5. Trả về DUY NHẤT JSON hợp lệ:
@@ -14325,7 +14402,7 @@ QUY TẮC TUYỆT ĐỐI:
       },
 
       async analyzeSelectedPages(stagedPages, titleOverride = '') {
-        this.lastError = ''; this.pendingConnection = false;
+        this.lastError = ''; this.lastErrorKind = ''; this.pendingConnection = false;
         const selected = (stagedPages || []).filter(p => p.selected);
         if (!selected.length) { this.lastError = 'Vui lòng chọn ít nhất 1 trang.'; return { ok: false, error: this.lastError }; }
         const cfg = this.getConfig();
@@ -14394,11 +14471,15 @@ QUY TẮC TUYỆT ĐỐI:
           HW_STORE.upsert(ws);
           return { ok: true, worksheet: ws, needsParentReview };
         } catch (err) {
-          /* Nếu OCR WASM bị chặn (sandbox/offline) -> mở màn hình Phụ huynh kiểm duyệt / kết nối AI trung thực, KHÔNG bịa nội dung và KHÔNG bắt bé vẽ lên ảnh! */
-          this.lastError = err.message === 'OCR_WASM_UNAVAILABLE'
-            ? 'Trình duyệt hiện tại đang chặn tải bộ OCR WASM (hoặc đang ngoại tuyến chưa lưu cache). Để phân tích ảnh tự động bằng AI Vision (đọc được cả hình vẽ, dãy số, bảng biểu), ba mẹ hãy mở bản web chính thức trên GitHub Pages hoặc kết nối AI Vision Cloud (Gemini/Proxy) trong ⚙️ Cấu hình AI!'
-            : (err.message || 'Không thể phân tích ảnh bài tập.');
-          return { ok: false, error: this.lastError };
+          /* Nếu OCR WASM bị chặn (khung Preview sandbox / offline chưa cache) -> hiển thị thẻ hướng dẫn có nút bấm xử lý ngay, KHÔNG bắt bé vẽ lên ảnh! */
+          if (err && err.message === 'OCR_WASM_UNAVAILABLE') {
+            this.lastErrorKind = 'ocr_sandbox_blocked';
+            this.lastError = 'Khung Xem trước (Preview) đang chặn tải tệp OCR từ bên ngoài. Hãy mở bản Web chính thức (GitHub Pages) hoặc bật AI Vision Cloud (Gemini miễn phí) để phân tích tự động cả chữ, ô trống và hình vẽ!';
+          } else {
+            this.lastErrorKind = 'generic';
+            this.lastError = (err && err.message) || 'Không thể phân tích ảnh bài tập.';
+          }
+          return { ok: false, error: this.lastError, errorKind: this.lastErrorKind };
         } finally {
           this.busy = false; this.progressText = ''; App.render();
         }
@@ -15959,9 +16040,14 @@ QUY TẮC TUYỆT ĐỐI:
               <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">URL Máy chủ Proxy (nếu chọn Proxy):</label>
               <input id="hw-cfg-proxy" value="${HW_UTILS.escHtml(c.proxyUrl)}" placeholder="https://your-worker.workers.dev/analyze" style="width:100%;height:44px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:700;" />
             </div>
+            <div style="background:#EFF6FF;border:2px solid #93C5FD;border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:700;color:#1E3A8A;">
+              <div style="font-weight:900;margin-bottom:4px;">⚡ Cách nhanh nhất (30 giây • Miễn phí):</div>
+              <div>1. Lấy mã Gemini miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#1D4ED8;text-decoration:underline;font-weight:900;">Google AI Studio ↗</a>.</div>
+              <div>2. Dán vào ô <b>Gemini API Key cá nhân</b> bên dưới (chỉ lưu riêng trên máy ba mẹ, không gửi đi đâu khác) rồi tích đồng ý & bấm <b>Lưu cấu hình</b>.</div>
+            </div>
             <div>
               <label style="font-size:13px;font-weight:900;display:block;margin-bottom:4px;">Gemini API Key cá nhân (nếu chọn Gemini cục bộ):</label>
-              <input id="hw-cfg-key" type="password" value="${HW_UTILS.escHtml(c.geminiKey)}" placeholder="AIza..." style="width:100%;height:44px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:700;" />
+              <input id="hw-cfg-key" type="password" value="${HW_UTILS.escHtml(c.geminiKey)}" oninput="if(this.value.trim().length>=15){const m=document.getElementById('hw-cfg-mode');if(m&&m.value==='offline_ocr')m.value='gemini';const cb=document.getElementById('hw-cfg-consent');if(cb)cb.checked=true;}" placeholder="AIza..." style="width:100%;height:44px;background:#FFFFFF;color:#173B56;border:2px solid #CBD5E1;border-radius:12px;padding:0 10px;font-weight:700;" />
             </div>
             <label class="flex items-start gap-2 cursor-pointer" style="font-size:13px;font-weight:700;">
               <input id="hw-cfg-consent" type="checkbox" ${c.consentAccepted ? 'checked' : ''} style="margin-top:4px;width:18px;height:18px;" />
@@ -16183,14 +16269,23 @@ QUY TẮC TUYỆT ĐỐI:
                     <button class="btn-clay btn-clay-sm btn-clay-pink" style="min-height:40px;font-size:13px;" onclick="HW_APP.removeStagedPage(${this.stagedActiveIdx})">🗑️ Xóa</button>
                   </div>
                   ${cfg.mode === 'offline_ocr' ? `
-                    <div class="p-3 rounded-xl" style="background:#ECFDF5;border:2px solid #86EFAC;font-size:12.5px;font-weight:800;color:#14532D;">
-                      <div>🧠 <b>Đang dùng OCR trên máy (Việt–Anh):</b> Tự tách Bài & Câu con thành giao diện số hóa (KHÔNG vẽ lên ảnh). Với phần hình vẽ minh họa phức tạp, ba mẹ có thể bật <button style="text-decoration:underline;font-weight:900;background:none;border:none;color:#145A96;cursor:pointer;" onclick="HW_APP.openAiConfigModal()">AI Vision Cloud (Gemini/Proxy)</button> hoặc xác nhận nhanh ở bước Kiểm duyệt!</div>
+                    <div class="p-3 rounded-xl" style="background:#ECFDF5;border:2px solid #86EFAC;font-size:12.5px;line-height:1.55;font-weight:800;color:#14532D;">
+                      <div>🧠 <b>Đang dùng OCR trên máy (Việt–Anh):</b> Tự tách Bài & Câu con thành giao diện số hóa (KHÔNG vẽ lên ảnh). Với phiếu có hình vẽ/ô trống phức tạp, ba mẹ nên bật <button type="button" style="display:inline;padding:0;margin:0;min-height:0;height:auto;line-height:inherit;text-decoration:underline;font-weight:900;background:none;border:none;color:#145A96;cursor:pointer;" onclick="HW_APP.openAiConfigModal()">AI Vision Cloud (Gemini/Proxy)</button> hoặc xác nhận nhanh ở bước Kiểm duyệt!</div>
                     </div>` : `
                     <label class="flex items-start gap-2 cursor-pointer p-2 rounded-xl" style="background:#EFF6FF;font-size:12px;font-weight:700;color:#1E3A8A;">
                       <input type="checkbox" ${cfg.consentAccepted ? 'checked' : ''} onchange="HW_VISION.saveConfig({consentAccepted:this.checked});App.render();" style="margin-top:2px;width:17px;height:17px;" />
                       <span>Tôi đồng ý gửi ${selectedCount} trang tới AI Vision Cloud để dựng phiếu bài tập số.</span>
                     </label>`}
-                  ${HW_VISION.lastError ? `<div id="hw-vision-notice" class="p-3 rounded-xl" style="background:#FEF3C7;border:2px solid #F59E0B;font-size:12.5px;font-weight:800;color:#92400E;">⚠️ ${HW_UTILS.escHtml(HW_VISION.lastError)}</div>` : ''}
+                  ${HW_VISION.lastError ? `
+                    <div id="hw-vision-notice" class="p-3 rounded-xl space-y-2" style="background:#FEF3C7;border:2px solid #F59E0B;font-size:12.5px;line-height:1.5;font-weight:800;color:#92400E;">
+                      <div>⚠️ ${HW_UTILS.escHtml(HW_VISION.lastError)}</div>
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        ${HW_VISION.lastErrorKind === 'ocr_sandbox_blocked' ? `
+                          <a href="https://duongnguyen1602-ui.github.io/bibo-academy/" target="_blank" rel="noopener" class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:38px;font-size:12px;text-decoration:none;">🌐 Mở Web chính thức (chạy đủ OCR) ↗</a>` : ''}
+                        <button type="button" class="btn-clay btn-clay-sm btn-clay-amber" style="min-height:38px;font-size:12px;" onclick="HW_APP.openAiConfigModal()">✨ Bật AI Vision (Gemini miễn phí)</button>
+                        <button type="button" class="btn-clay btn-clay-sm" style="min-height:38px;font-size:12px;" onclick="HW_APP.openParentBuilderFromStaged()">👨‍👩‍👧 Dựng nhanh theo ảnh</button>
+                      </div>
+                    </div>` : ''}
                   <button class="btn-clay btn-clay-green" style="width:100%;" onclick="HW_APP.runAiAnalyze()" ${HW_VISION.busy ? 'disabled' : ''}>
                     ✨ Phân tích & Dựng Phiếu Số Hóa (${selectedCount} trang)
                   </button>
@@ -16402,7 +16497,6 @@ QUY TẮC TUYỆT ĐỐI:
           </div>`;
       }
     };
-
 
     /* =========================================================================
        7. CÔNG VIÊN 20 TRÒ CHƠI BIBO (10 TRÒ TRÍ TUỆ + 10 TRÒ GIẢI TRÍ THỰC SỰ)
