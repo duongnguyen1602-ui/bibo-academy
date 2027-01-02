@@ -2598,30 +2598,93 @@
     ];
 
     const REWARD_ICONS = [
-      { id: 'park',       emoji: '🎡', label: 'Công viên',    bg: '#E0F2FE', border: '#7DD3FC' },
-      { id: 'book',       emoji: '📚', label: 'Truyện tranh', bg: '#F3E8FF', border: '#D8B4FE' },
-      { id: 'crayon',     emoji: '🎨', label: 'Bút màu',      bg: '#FEF3C7', border: '#FCD34D' },
-      { id: 'cake',       emoji: '🧁', label: 'Làm bánh',     bg: '#FFE4E6', border: '#FDA4AF' },
-      { id: 'lego',       emoji: '🧱', label: 'Lắp ghép',     bg: '#DCFCE7', border: '#86EFAC' },
-      { id: 'sticker',    emoji: '✨', label: 'Sticker',      bg: '#FEF9C3', border: '#FDE047' },
-      { id: 'icecream',   emoji: '🍦', label: 'Ăn kem',       bg: '#FCE7F3', border: '#F9A8D4' },
-      { id: 'pizza',      emoji: '🍕', label: 'Pizza / Đồ ăn',bg: '#FFEDD5', border: '#FDBA74' },
-      { id: 'milk_tea',   emoji: '🧋', label: 'Đồ uống ngon', bg: '#FEF3C7', border: '#F59E0B' },
-      { id: 'fruit',      emoji: '🍓', label: 'Trái cây',     bg: '#FFE4E6', border: '#FB7185' },
-      { id: 'car',        emoji: '🚗', label: 'Ô tô đồ chơi', bg: '#DBEAFE', border: '#60A5FA' },
-      { id: 'robot',      emoji: '🤖', label: 'Robot',        bg: '#E0E7FF', border: '#818CF8' },
-      { id: 'doll',       emoji: '🧸', label: 'Gấu bông',     bg: '#FEF3C7', border: '#FBBF24' },
-      { id: 'ball',       emoji: '⚽', label: 'Bóng đá',      bg: '#DCFCE7', border: '#4ADE80' },
-      { id: 'bike',       emoji: '🚲', label: 'Đạp xe',       bg: '#CFFAFE', border: '#22D3EE' },
-      { id: 'zoo',        emoji: '🦁', label: 'Đi sở thú',    bg: '#FFEDD5', border: '#FB923C' },
-      { id: 'swim',       emoji: '🏊', label: 'Đi bơi',       bg: '#E0F2FE', border: '#38BDF8' },
-      { id: 'movie',      emoji: '🎬', label: 'Xem hoạt hình',bg: '#EDE9FE', border: '#A78BFA' },
-      { id: 'game_time',  emoji: '🎮', label: 'Chơi thêm giờ',bg: '#E0E7FF', border: '#6366F1' },
-      { id: 'music',      emoji: '🎵', label: 'Đàn / Nhạc',   bg: '#FCE7F3', border: '#F472B6' },
-      { id: 'backpack',   emoji: '🎒', label: 'Đồ học tập',   bg: '#DBEAFE', border: '#3B82F6' },
-      { id: 'hug',        emoji: '❤️', label: 'Ôm bố mẹ',     bg: '#FFE4E6', border: '#F43F5E' },
-      { id: 'trophy',     emoji: '🏆', label: 'Cúp bé ngoan', bg: '#FEF9C3', border: '#EAB308' },
-      { id: 'gift',       emoji: '🎁', label: 'Quà bí mật',   bg: '#FFE4E6', border: '#FB7185' }
+      /* 24 icon nền tảng (giữ nguyên toàn bộ ID cũ) */
+      { id: 'park',       cat: 'outing',  emoji: '🎡', label: 'Công viên',     bg: '#E0F2FE', border: '#7DD3FC' },
+      { id: 'book',       cat: 'study',   emoji: '📚', label: 'Truyện tranh',  bg: '#F3E8FF', border: '#D8B4FE' },
+      { id: 'crayon',     cat: 'study',   emoji: '🎨', label: 'Bút màu',       bg: '#FEF3C7', border: '#FCD34D' },
+      { id: 'cake',       cat: 'food',    emoji: '🧁', label: 'Làm bánh',      bg: '#FFE4E6', border: '#FDA4AF' },
+      { id: 'lego',       cat: 'toys',    emoji: '🧱', label: 'Lắp ghép',      bg: '#DCFCE7', border: '#86EFAC' },
+      { id: 'sticker',    cat: 'study',   emoji: '✨', label: 'Sticker',       bg: '#FEF9C3', border: '#FDE047' },
+      { id: 'icecream',   cat: 'food',    emoji: '🍦', label: 'Ăn kem',        bg: '#FCE7F3', border: '#F9A8D4' },
+      { id: 'pizza',      cat: 'food',    emoji: '🍕', label: 'Pizza / Đồ ăn', bg: '#FFEDD5', border: '#FDBA74' },
+      { id: 'milk_tea',   cat: 'food',    emoji: '🧋', label: 'Đồ uống ngon',  bg: '#FEF3C7', border: '#F59E0B' },
+      { id: 'fruit',      cat: 'food',    emoji: '🍓', label: 'Trái cây',      bg: '#FFE4E6', border: '#FB7185' },
+      { id: 'car',        cat: 'toys',    emoji: '🚗', label: 'Ô tô đồ chơi',  bg: '#DBEAFE', border: '#60A5FA' },
+      { id: 'robot',      cat: 'toys',    emoji: '🤖', label: 'Robot',         bg: '#E0E7FF', border: '#818CF8' },
+      { id: 'doll',       cat: 'toys',    emoji: '🧸', label: 'Gấu bông',      bg: '#FEF3C7', border: '#FBBF24' },
+      { id: 'ball',       cat: 'toys',    emoji: '⚽', label: 'Bóng đá',       bg: '#DCFCE7', border: '#4ADE80' },
+      { id: 'bike',       cat: 'toys',    emoji: '🚲', label: 'Đạp xe',        bg: '#CFFAFE', border: '#22D3EE' },
+      { id: 'zoo',        cat: 'outing',  emoji: '🦁', label: 'Đi sở thú',     bg: '#FFEDD5', border: '#FB923C' },
+      { id: 'swim',       cat: 'outing',  emoji: '🏊', label: 'Đi bơi',        bg: '#E0F2FE', border: '#38BDF8' },
+      { id: 'movie',      cat: 'outing',  emoji: '🎬', label: 'Xem hoạt hình', bg: '#EDE9FE', border: '#A78BFA' },
+      { id: 'game_time',  cat: 'toys',    emoji: '🎮', label: 'Chơi thêm giờ', bg: '#E0E7FF', border: '#6366F1' },
+      { id: 'music',      cat: 'study',   emoji: '🎵', label: 'Đàn / Nhạc',    bg: '#FCE7F3', border: '#F472B6' },
+      { id: 'backpack',   cat: 'study',   emoji: '🎒', label: 'Đồ học tập',    bg: '#DBEAFE', border: '#3B82F6' },
+      { id: 'hug',        cat: 'study',   emoji: '❤️', label: 'Ôm bố mẹ',      bg: '#FFE4E6', border: '#F43F5E' },
+      { id: 'trophy',     cat: 'study',   emoji: '🏆', label: 'Cúp bé ngoan',  bg: '#FEF9C3', border: '#EAB308' },
+      { id: 'gift',       cat: 'study',   emoji: '🎁', label: 'Quà bí mật',    bg: '#FFE4E6', border: '#FB7185' },
+
+      /* +12 Icon Quần áo & Thời trang cho bé */
+      { id: 'tshirt',     cat: 'clothes', emoji: '👕', label: 'Áo thun mới',   bg: '#DBEAFE', border: '#60A5FA' },
+      { id: 'jeans',      cat: 'clothes', emoji: '👖', label: 'Quần mới',      bg: '#E0E7FF', border: '#818CF8' },
+      { id: 'shorts',     cat: 'clothes', emoji: '🩳', label: 'Quần short',    bg: '#CCFBF1', border: '#2DD4BF' },
+      { id: 'jacket',     cat: 'clothes', emoji: '🧥', label: 'Áo khoác',      bg: '#FEF3C7', border: '#F59E0B' },
+      { id: 'dress',      cat: 'clothes', emoji: '👗', label: 'Váy xinh',      bg: '#FCE7F3', border: '#F472B6' },
+      { id: 'sneaker',    cat: 'clothes', emoji: '👟', label: 'Giày thể thao', bg: '#DCFCE7', border: '#4ADE80' },
+      { id: 'sandal',     cat: 'clothes', emoji: '🩴', label: 'Dép mới',       bg: '#FFEDD5', border: '#FB923C' },
+      { id: 'cap',        cat: 'clothes', emoji: '🧢', label: 'Mũ lưỡi trai',  bg: '#E0F2FE', border: '#38BDF8' },
+      { id: 'socks',      cat: 'clothes', emoji: '🧦', label: 'Tất xinh',      bg: '#FFE4E6', border: '#FB7185' },
+      { id: 'glasses',    cat: 'clothes', emoji: '🕶️', label: 'Kính râm',      bg: '#F1F5F9', border: '#94A3B8' },
+      { id: 'watch',      cat: 'clothes', emoji: '⌚', label: 'Đồng hồ bé',    bg: '#EDE9FE', border: '#A78BFA' },
+      { id: 'crown',      cat: 'clothes', emoji: '👑', label: 'Vương miện',    bg: '#FEF9C3', border: '#EAB308' },
+
+      /* +14 Icon Đồ chơi siêu thích */
+      { id: 'dino',       cat: 'toys',    emoji: '🦖', label: 'Khủng long',    bg: '#DCFCE7', border: '#22C55E' },
+      { id: 'rocket',     cat: 'toys',    emoji: '🚀', label: 'Tên lửa',       bg: '#E0E7FF', border: '#6366F1' },
+      { id: 'train',      cat: 'toys',    emoji: '🚂', label: 'Tàu hỏa',       bg: '#FFEDD5', border: '#F97316' },
+      { id: 'plane',      cat: 'toys',    emoji: '✈️', label: 'Máy bay',       bg: '#E0F2FE', border: '#0EA5E9' },
+      { id: 'fire_truck', cat: 'toys',    emoji: '🚒', label: 'Xe cứu hỏa',    bg: '#FEE2E2', border: '#EF4444' },
+      { id: 'police_car', cat: 'toys',    emoji: '🚓', label: 'Xe cảnh sát',   bg: '#DBEAFE', border: '#2563EB' },
+      { id: 'puzzle',     cat: 'toys',    emoji: '🧩', label: 'Xếp hình',      bg: '#F3E8FF', border: '#A855F7' },
+      { id: 'kite',       cat: 'toys',    emoji: '🪁', label: 'Thả diều',      bg: '#CFFAFE', border: '#06B6D4' },
+      { id: 'yoyo',       cat: 'toys',    emoji: '🪀', label: 'Con quay Yoyo', bg: '#DCFCE7', border: '#10B981' },
+      { id: 'magic_wand', cat: 'toys',    emoji: '🪄', label: 'Đũa phép',      bg: '#FAE8FF', border: '#D946EF' },
+      { id: 'superhero',  cat: 'toys',    emoji: '🦸', label: 'Siêu nhân',     bg: '#DBEAFE', border: '#3B82F6' },
+      { id: 'scooter',    cat: 'toys',    emoji: '🛴', label: 'Xe trượt',      bg: '#FEF3C7', border: '#F59E0B' },
+      { id: 'skateboard', cat: 'toys',    emoji: '🛹', label: 'Ván trượt',     bg: '#FFEDD5', border: '#FB923C' },
+      { id: 'basketball', cat: 'toys',    emoji: '🏀', label: 'Bóng rổ',       bg: '#FFEDD5', border: '#EA580C' },
+
+      /* +12 Icon Đồ ăn & Thức uống bé mê */
+      { id: 'donut',      cat: 'food',    emoji: '🍩', label: 'Bánh Donut',    bg: '#FCE7F3', border: '#EC4899' },
+      { id: 'cookie',     cat: 'food',    emoji: '🍪', label: 'Bánh quy',      bg: '#FEF3C7', border: '#D97706' },
+      { id: 'chocolate',  cat: 'food',    emoji: '🍫', label: 'Sô-cô-la',      bg: '#FDE68A', border: '#B45309' },
+      { id: 'candy',      cat: 'food',    emoji: '🍬', label: 'Kẹo ngọt',      bg: '#FAE8FF', border: '#E879F9' },
+      { id: 'lollipop',   cat: 'food',    emoji: '🍭', label: 'Kẹo mút',       bg: '#FFE4E6', border: '#F43F5E' },
+      { id: 'popcorn',    cat: 'food',    emoji: '🍿', label: 'Bỏng ngô',      bg: '#FEF9C3', border: '#FACC15' },
+      { id: 'burger',     cat: 'food',    emoji: '🍔', label: 'Gà / Burger',   bg: '#FFEDD5', border: '#F97316' },
+      { id: 'fries',      cat: 'food',    emoji: '🍟', label: 'Khoai chiên',   bg: '#FEF3C7', border: '#F59E0B' },
+      { id: 'sushi',      cat: 'food',    emoji: '🍣', label: 'Sushi / Mì',    bg: '#FFE4E6', border: '#FB7185' },
+      { id: 'watermelon', cat: 'food',    emoji: '🍉', label: 'Dưa hấu',       bg: '#DCFCE7', border: '#22C55E' },
+      { id: 'juice',      cat: 'food',    emoji: '🧃', label: 'Nước ép',       bg: '#CCFBF1', border: '#14B8A6' },
+      { id: 'milk',       cat: 'food',    emoji: '🥛', label: 'Sữa tươi',      bg: '#E0F2FE', border: '#38BDF8' },
+
+      /* +8 Icon Đi chơi, Trải nghiệm & Thú cưng */
+      { id: 'beach',      cat: 'outing',  emoji: '🏖️', label: 'Đi biển',       bg: '#CFFAFE', border: '#06B6D4' },
+      { id: 'camping',    cat: 'outing',  emoji: '⛺', label: 'Cắm trại',      bg: '#DCFCE7', border: '#16A34A' },
+      { id: 'carousel',   cat: 'outing',  emoji: '🎠', label: 'Khu vui chơi',  bg: '#FCE7F3', border: '#EC4899' },
+      { id: 'aquarium',   cat: 'outing',  emoji: '🐬', label: 'Thủy cung',     bg: '#E0F2FE', border: '#0284C7' },
+      { id: 'puppy',      cat: 'outing',  emoji: '🐶', label: 'Chơi cún con',  bg: '#FEF3C7', border: '#F59E0B' },
+      { id: 'kitten',     cat: 'outing',  emoji: '🐱', label: 'Chơi mèo con',  bg: '#FFEDD5', border: '#FB923C' },
+      { id: 'bowling',    cat: 'outing',  emoji: '🎳', label: 'Chơi Bowling',  bg: '#E0E7FF', border: '#6366F1' },
+      { id: 'guitar',     cat: 'outing',  emoji: '🎸', label: 'Đàn Guitar',    bg: '#FEE2E2', border: '#EF4444' },
+
+      /* +6 Icon Đồ học tập, Sáng tạo & Quà thưởng */
+      { id: 'pencil_box', cat: 'study',   emoji: '✏️', label: 'Hộp bút mới',   bg: '#FEF9C3', border: '#EAB308' },
+      { id: 'notebook',   cat: 'study',   emoji: '📓', label: 'Vở đẹp',        bg: '#E0E7FF', border: '#818CF8' },
+      { id: 'globe',      cat: 'study',   emoji: '🌍', label: 'Quả địa cầu',   bg: '#DCFCE7', border: '#22C55E' },
+      { id: 'camera',     cat: 'study',   emoji: '📷', label: 'Máy ảnh bé',    bg: '#F1F5F9', border: '#64748B' },
+      { id: 'piggy_bank', cat: 'study',   emoji: '🐷', label: 'Bỏ ống heo',    bg: '#FCE7F3', border: '#F472B6' },
+      { id: 'medal',      cat: 'study',   emoji: '🏅', label: 'Huy chương',    bg: '#FEF3C7', border: '#F59E0B' }
     ];
 
     const DEFAULT_REWARDS = [
@@ -26494,7 +26557,7 @@ QUY TẮC TUYỆT ĐỐI:
 
           <div class="no-print" style="background:#F7F3EB;padding:14px;border-radius:20px;margin-bottom:14px;">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div style="font-weight:900;">Kho quà đổi sao của gia đình (có 24 Icon trực quan & giọng đọc):</div>
+              <div style="font-weight:900;">Kho quà đổi sao của gia đình (có ${REWARD_ICONS.length} Icon trực quan & giọng đọc):</div>
               <button class="btn-clay btn-clay-sm btn-clay-amber" style="min-height:40px;font-size:13px;" onclick="App.openRewardManagerModal()">🎁 Mở Trình Tạo & Chọn Icon Quà</button>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -28590,6 +28653,18 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
         this.renderRewardManagerModal();
       },
 
+      rewardIconCat: 'all',
+
+      setRewardIconCat(cat) {
+        const titleEl = document.getElementById('rw-mgr-title');
+        const costEl = document.getElementById('rw-mgr-cost');
+        if (titleEl) this.rewardDraft.title = titleEl.value;
+        if (costEl) this.rewardDraft.cost = Math.max(1, parseInt(costEl.value, 10) || 15);
+        this.rewardIconCat = cat || 'all';
+        AudioFX.tap();
+        this.renderRewardManagerModal();
+      },
+
       selectRewardDraftIcon(iconId) {
         this.rewardDraft.icon = iconId;
         const titleEl = document.getElementById('rw-mgr-title');
@@ -28735,9 +28810,28 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
                 </div>
 
                 <div>
-                  <label style="font-size:13.5px;font-weight:900;color:#173B56;display:block;margin-bottom:6px;">3. Chọn Icon hình ảnh hiển thị ngoài màn hình (giúp bé chưa biết chữ nhận ra ngay!):</label>
-                  <div id="rw-icon-picker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:230px;overflow-y:auto;padding:4px;">
-                    ${REWARD_ICONS.map(ic => {
+                  <label style="font-size:13.5px;font-weight:900;color:#173B56;display:block;margin-bottom:6px;">3. Chọn Icon hình ảnh hiển thị ngoài màn hình (${REWARD_ICONS.length} icon — giúp bé chưa biết chữ nhận ra ngay!):</label>
+                  <div class="flex flex-wrap gap-1.5 mb-2" id="rw-icon-cat-tabs">
+                    ${[
+                      { id: 'all',     label: `✨ Tất cả (${REWARD_ICONS.length})` },
+                      { id: 'clothes', label: `👕 Quần áo (${REWARD_ICONS.filter(x => x.cat === 'clothes').length})` },
+                      { id: 'toys',    label: `🧸 Đồ chơi (${REWARD_ICONS.filter(x => x.cat === 'toys').length})` },
+                      { id: 'food',    label: `🍦 Đồ ăn (${REWARD_ICONS.filter(x => x.cat === 'food').length})` },
+                      { id: 'outing',  label: `🎡 Đi chơi (${REWARD_ICONS.filter(x => x.cat === 'outing').length})` },
+                      { id: 'study',   label: `📚 Học & Quà (${REWARD_ICONS.filter(x => x.cat === 'study').length})` }
+                    ].map(c => {
+                      const isAct = (this.rewardIconCat || 'all') === c.id;
+                      return `<button type="button" data-icon-cat="${c.id}" onclick="App.setRewardIconCat('${c.id}')"
+                        style="padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900;cursor:pointer;
+                          background:${isAct ? '#1B8FE3' : '#FFFFFF'};
+                          color:${isAct ? '#FFFFFF' : '#173B56'};
+                          border:2px solid ${isAct ? '#146CB0' : '#D8C8B0'};">
+                        ${c.label}
+                      </button>`;
+                    }).join('')}
+                  </div>
+                  <div id="rw-icon-picker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:260px;overflow-y:auto;padding:4px;">
+                    ${REWARD_ICONS.filter(ic => (this.rewardIconCat || 'all') === 'all' || ic.cat === this.rewardIconCat).map(ic => {
                       const active = d.icon === ic.id;
                       return `
                         <button type="button" data-icon-id="${ic.id}" onclick="App.selectRewardDraftIcon('${ic.id}')"
