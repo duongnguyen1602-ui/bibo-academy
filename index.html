@@ -1771,9 +1771,10 @@
         </button>
 
         <!-- Sao thưởng 3D -->
-        <button class="clay-pill star-pill" onclick="App.go('gifts')" title="Mở Kho quà đổi sao">
+        <button class="clay-pill star-pill" id="header-star-btn" onclick="App.go('gifts')" title="Mở Kho quà đổi sao (5 câu đúng = +1 sao)">
           <span id="header-star-icon" style="width:28px;height:28px;display:inline-flex;"></span>
           <span id="header-star-count">15</span>
+          <span id="header-star-progress" style="font-size:12px;font-weight:900;background:rgba(255,255,255,0.88);color:#92400E;padding:2px 7px;border-radius:999px;border:1.5px solid #F59E0B;line-height:1.2;">0/5</span>
         </button>
 
         <!-- Cổng Phụ huynh -->
@@ -2968,17 +2969,43 @@
         return target;
       },
 
-      addStars(n, uniqueRewardId = null) {
+      STARS_PER_CORRECT_NEEDED: 5,
+
+      getStarProgress(p = null) {
+        const prof = p || this.current();
+        if (!prof) return 0;
+        const val = Math.max(0, Math.floor(Number(prof.starProgress) || 0));
+        return val % this.STARS_PER_CORRECT_NEEDED;
+      },
+
+      addStars(n, uniqueRewardId = null, silentToast = false) {
         const p = this.current();
+        if (!p || !(Number(n) > 0)) return false;
         p.rewardedIds = p.rewardedIds || [];
         if (uniqueRewardId) {
           if (p.rewardedIds.includes(uniqueRewardId)) return false;
           p.rewardedIds.push(uniqueRewardId);
         }
-        p.stars = Math.max(0, (p.stars || 0) + n);
-        if (n > 0) this.allocateStarsToReward(p, n);
+        const need = this.STARS_PER_CORRECT_NEEDED;
+        p.starProgress = Math.max(0, Math.floor(Number(p.starProgress) || 0)) + 1;
+        p.totalCorrectForStars = Math.max(0, Math.floor(Number(p.totalCorrectForStars) || 0)) + 1;
+
+        let earnedStars = 0;
+        if (p.starProgress >= need) {
+          earnedStars = Math.floor(p.starProgress / need);
+          p.starProgress = p.starProgress % need;
+          p.stars = Math.max(0, (p.stars || 0) + earnedStars);
+          this.allocateStarsToReward(p, earnedStars);
+        }
         this.save();
         this.syncChrome();
+        if (!silentToast && typeof notifyToast === 'function') {
+          if (earnedStars > 0) {
+            notifyToast(`🌟 Tuyệt vời! Đủ ${need}/${need} câu trả lời đúng → Cộng +${earnedStars} ⭐ thưởng!`);
+          } else {
+            notifyToast(`✨ Đúng rồi! Tích lũy ${p.starProgress}/${need} câu đúng (còn ${need - p.starProgress} câu nữa được +1 ⭐)`);
+          }
+        }
         return true;
       },
 
@@ -2986,7 +3013,7 @@
         const p = this.current();
         if (!p.done.includes(lessonId)) {
           p.done.push(lessonId);
-          this.addStars(3, 'done-' + lessonId);
+          this.addStars(1, 'done-' + lessonId);
         }
         p.review = (p.review || []).filter(x => x !== lessonId);
         this.save();
@@ -3032,6 +3059,10 @@
         setTxt('header-child-name', p.name);
         setHTML('header-star-icon', ClayArt.starIcon(26));
         setTxt('header-star-count', p.stars || 0);
+        const sp = this.getStarProgress(p);
+        setTxt('header-star-progress', `${sp}/${this.STARS_PER_CORRECT_NEEDED}`);
+        const starBtn = document.getElementById('header-star-btn');
+        if (starBtn) starBtn.title = `Kho quà đổi sao • 5 câu trả lời đúng = +1 sao (đang tích lũy ${sp}/${this.STARS_PER_CORRECT_NEEDED} câu đúng)`;
         setHTML('header-lock-icon', ClayArt.lockIcon(20));
         const dHome = document.getElementById('dock-icon-home');
         const dSch = document.getElementById('dock-icon-schedule');
@@ -5115,8 +5146,8 @@
             vn.resumeLesson8 = null;
             if (!vn.novelPassed.includes(s.novel.w)) vn.novelPassed.push(s.novel.w);
             VN_CURRICULUM_V3.recordProgress(s.id, s.usedHintOnStep8 ? 'guided' : 'independent', 'lesson8-novel');
-            Store.addStars(2, 'vn-l8-' + s.id);
-            s.feedback = `🏆 XUẤT SẮC! Con đã tự đọc được tiếng mới "${s.novel.w}" (${s.novel.e}) và hoàn thành đủ 8 bước! (+2 ⭐)`;
+            Store.addStars(1, 'vn-l8-' + s.id);
+            s.feedback = `🏆 XUẤT SẮC! Con đã tự đọc được tiếng mới "${s.novel.w}" (${s.novel.e}) và hoàn thành đủ 8 bước!`;
             VoiceAI.speak(`Tuyệt vời quá! Con đã tự đọc được tiếng mới ${s.novel.w}!`, 0.9, 'praise');
           } else {
             if (stepNo >= 4) VN_CURRICULUM_V3.recordProgress(s.id, 'guided', 'lesson8-s' + stepNo);
@@ -5337,8 +5368,7 @@
           VN_APP.recordMastery(id, true);
           if (this.solvedIds.length === this.deck.length) {
             this.targetId = null;
-            Store.addStars(3, 'vn-shuf-all-' + new Date().toLocaleDateString('vi-VN'));
-            notifyToast('🌟 Tuyệt vời! Con nhớ trọn bộ 29 chữ cái không cần thứ tự (+3 sao)!');
+            Store.addStars(1, 'vn-shuf-all-' + new Date().toLocaleDateString('vi-VN'));
             VoiceAI.speak(`Hoan hô ${Store.current().name}! Con đã nhớ xuất sắc toàn bộ bảng chữ cái xáo trộn rồi!`, 0.94, 'praise');
           } else {
             this.pickNextTarget(false);
@@ -5369,8 +5399,7 @@
         this.fcRevealed = false;
         this.fcIdx++;
         if (this.fcIdx >= this.deck.length && this.solvedIds.length >= Math.min(10, this.deck.length)) {
-          Store.addStars(2, 'vn-shuf-fc-' + new Date().toLocaleDateString('vi-VN'));
-          notifyToast(`🎉 Hoàn thành kiểm tra thẻ ngẫu nhiên (${this.solvedIds.length}/${this.deck.length} chữ nhớ tốt)! +2 ⭐`);
+          Store.addStars(1, 'vn-shuf-fc-' + new Date().toLocaleDateString('vi-VN'));
         }
         App.render();
       },
@@ -5400,7 +5429,6 @@
           this.mcPickL = null;
           if (this.mcSolved.length === this.mcLeft.length) {
             Store.addStars(1, 'vn-shuf-mc-' + Date.now());
-            notifyToast('🎉 Ghép chuẩn tất cả 6 cặp chữ Hoa – Thường! +1 ⭐');
           }
         } else {
           AudioFX.gentleRetry();
@@ -5934,10 +5962,7 @@
           if (!done.includes(item.id)) {
             done.push(item.id);
             Store.save();
-            if (done.length % 2 === 0) {
-              Store.addStars(1, 'vn500-mile-' + done.length);
-              notifyToast(`🌟 Xuất sắc! Con đã hoàn thành ${done.length} bài Tiếng Việt (+1 ⭐)!`);
-            }
+            Store.addStars(1, 'vn500-q-' + item.id);
           }
           this.feedback = `🎉 Chính xác! Đáp án đúng là "${item.ans}"!`;
           VoiceAI.speak('Giỏi quá! Chính xác rồi!', 0.94, 'praise');
@@ -7189,8 +7214,8 @@
           AudioFX.chimeSuccess();
           const vn = VN_CURRICULUM_V3.ensureV3Profile();
           if (!vn.storiesDone.includes(st.id)) { vn.storiesDone.push(st.id); Store.save(); }
-          Store.addStars(2, 'st-' + st.id);
-          this.storyQuizFeedback = `🎉 Chính xác! Đáp án là "${st.quiz.ans}" (+2 ⭐)!`;
+          Store.addStars(1, 'st-' + st.id);
+          this.storyQuizFeedback = `🎉 Chính xác! Đáp án là "${st.quiz.ans}"!`;
           VoiceAI.speak('Đúng rồi! Con đọc hiểu truyện rất giỏi!', 0.92, 'praise');
         } else {
           AudioFX.gentleRetry();
@@ -11532,7 +11557,7 @@
           if (!done.includes(item.id)) {
             done.push(item.id);
             Store.save();
-            if (done.length % 2 === 0) Store.addStars(1, 'm500-mile-' + done.length);
+            Store.addStars(1, 'math500-q-' + item.id);
           }
           this.feedback = `🎉 Chính xác! Đáp án là ${item.ans}!`;
           MATH_SPEECH.speak('Chính xác! Con tự tính rất giỏi!', 'praise');
@@ -11558,10 +11583,7 @@
           if (isNew) {
             done.push(item.id);
             Store.save();
-            if (done.length % 2 === 0) {
-              Store.addStars(1, 'math500-mile-' + done.length);
-              notifyToast(`🌟 Tuyệt vời! Con đã hoàn thành ${done.length} bài Đảo Toán (+1 ⭐)!`);
-            }
+            Store.addStars(1, 'math500-q-' + item.id);
           }
           this.feedback = `🎉 Chính xác! Đáp án đúng là ${item.ans}!`;
           MATH_SPEECH.speak(`Giỏi quá! Đáp án đúng là ${item.ans}!`);
@@ -25858,13 +25880,13 @@ QUY TẮC TUYỆT ĐỐI:
           const isNew = !p.watched.includes(key);
           if (isNew) {
             p.watched.push(key);
-            Store.addStars(2, 'qtcs-yt-' + v.id);
+            Store.addStars(1, 'qtcs-yt-' + v.id);
             Store.save();
           }
           this.quizMsg = isNew
-            ? '🎉 Tuyệt vời quá! Con đã rút ra bài học thật ý nghĩa và nhận được +2 ⭐!'
+            ? '🎉 Tuyệt vời quá! Con đã rút ra bài học thật ý nghĩa và được cộng +1 câu đúng tích sao!'
             : '🎉 Chính xác! Con nhớ bài học của câu chuyện này rất kỹ!';
-          notifyToast(isNew ? `🌟 Đúng rồi! +2 sao cho bài học "${v.title}"!` : `🌟 Đúng rồi! Bài học thật ý nghĩa!`);
+          if (!isNew) notifyToast('🌟 Đúng rồi! Bài học thật ý nghĩa!');
           VoiceAI.speak(`Giỏi quá! ${v.lesson}`, 0.94, 'praise');
         } else {
           AudioFX.gentleRetry();
@@ -25883,13 +25905,13 @@ QUY TẮC TUYỆT ĐỐI:
           return `
             <div class="qtcs-quiz-card" style="text-align:center;">
               <div style="font-size:18px;font-weight:900;color:#8A3B00;margin-bottom:6px;">
-                🌟 Xem xong phim, đừng quên rút ra bài học để nhận +2 ⭐ nhé!
+                🌟 Xem xong phim, đừng quên rút ra bài học để tích điểm đổi sao (5 câu đúng = +1 ⭐) nhé!
               </div>
               <p style="font-size:14px;font-weight:700;color:#64748B;margin-bottom:12px;">
                 Khi video chạy hết, câu hỏi sẽ tự động hiện ra — hoặc con bấm nút dưới đây khi đã xem xong câu chuyện!
               </p>
               <button class="btn-clay btn-clay-green" onclick="CinemaTheater.openLessonQuiz(false)">
-                ✨ Xem xong rồi! Trả lời câu hỏi nhận +2 ⭐
+                ✨ Xem xong rồi! Trả lời câu hỏi tích sao ⭐
               </button>
             </div>
           `;
@@ -25974,8 +25996,7 @@ QUY TẮC TUYỆT ĐỐI:
           p.watched = p.watched || [];
           if (!p.watched.includes(this.activeStory.id)) {
             p.watched.push(this.activeStory.id);
-            Store.addStars(2, 'qtcs-off-' + this.activeStory.id);
-            notifyToast('Con đã xem xong câu chuyện ý nghĩa (+2 sao)!');
+            Store.addStars(1, 'qtcs-off-' + this.activeStory.id);
           }
           this.activeStory = null;
           App.render();
@@ -26590,6 +26611,7 @@ QUY TẮC TUYỆT ĐỐI:
         this.resetConfirm = false;
         const p = Store.current();
         p.done = []; p.review = []; p.stars = 5;
+        p.starProgress = 0; p.totalCorrectForStars = 0;
         p.rewardStars = {}; p.targetRewardId = null; p.lastStarAlloc = null;
         p.math = null; p.en = null; p.hw = null; p.rewardedIds = [];
         Store.ensureMathProfile(p);
@@ -28466,16 +28488,15 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
               <div style="background:#EAFBF0;padding:14px;border-radius:20px;font-weight:800;">3. Uống một ngụm nước lọc ấm áp</div>
             </div>
             <button class="btn-clay btn-clay-green" onclick="App.finishEyeBreak()">
-              Con đã thực hiện xong (+1 sao)
+              Con đã thực hiện xong (+1 điểm tích sao)
             </button>
           </div>
         `);
       },
 
       finishEyeBreak() {
-        Store.addStars(1);
         this.closeModal();
-        notifyToast('Thói quen tốt bảo vệ mắt (+1 sao)!');
+        Store.addStars(1);
       },
 
       /* ================= MÀN HÌNH KHO QUÀ CỬA HÀNG ĐỒ CHƠI 3D (CÓ CHẠM ĐỌC & PHỤ HUYNH TỰ TẠO QUÀ + ICON) ================= */
@@ -28801,6 +28822,7 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
                 <span class="node-ribbon" style="background:#FFE6A3;color:#804D00;">Cửa hàng phần thưởng gia đình</span>
                 <h2 style="font-size:26px;font-weight:900;margin-top:4px;">Kho Quà Đổi Sao Của ${this.escGiftHtml(p.name)}</h2>
                 <div style="font-size:13.5px;font-weight:800;color:#145A96;margin-top:4px;">🔊 Chạm vào hình món quà bất kỳ để nghe Cô Linh đọc • Chọn 1 món quà yêu thích để dồn hết sao vào quà đó nhé!</div>
+                <div style="font-size:12.5px;font-weight:900;color:#92400E;margin-top:4px;">⭐ Quy luật tặng sao: <b>5 câu trả lời đúng</b> (cộng dồn tất cả các môn học) = <b>+1 sao</b> • Hiện đang tích lũy: <b>${Store.getStarProgress(p)}/${Store.STARS_PER_CORRECT_NEEDED}</b> câu đúng.</div>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button id="btn-parent-create-reward" class="btn-clay btn-clay-sm btn-clay-blue" style="min-height:48px;" onclick="App.openRewardManagerModal(null)">
