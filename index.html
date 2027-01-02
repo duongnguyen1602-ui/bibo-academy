@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="referrer" content="no-referrer" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1442,25 +1442,22 @@
       font-weight: 900; font-size: 12px; color: #FFFFFF; background: #16A34A;
       border: 2px solid #FFFFFF;
     }
-    .qtcs-player-wrap {
-      position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 520px;
+    .qtcs-player-shell {
       background: #0F172A; border-radius: 26px; overflow: hidden;
       border: 5px solid #FFFFFF; box-shadow: 0 12px 28px rgba(23,59,86,0.18);
     }
-    .qtcs-player-wrap iframe, #qtcs-yt-host {
-      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    .qtcs-player-bar {
+      background: linear-gradient(90deg, #1E293B 0%, #0F172A 100%);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 16px; color: #FFFFFF; font-weight: 900; font-size: 14px;
+      user-select: none;
     }
-    /* Transparent shields preventing accidental clicks out to YouTube app/web */
-    .qtcs-shield-top {
-      position: absolute; top: 0; left: 0; right: 0; height: 58px; z-index: 6;
-      background: linear-gradient(180deg, rgba(15,23,42,0.84) 0%, rgba(15,23,42,0) 100%);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 16px; color: #FFFFFF; font-weight: 900; font-size: 14.5px;
-      pointer-events: auto; user-select: none;
+    .qtcs-player-wrap {
+      position: relative; width: 100%; height: 0; padding-bottom: 56.25%;
+      background: #000000;
     }
-    .qtcs-shield-br {
-      position: absolute; right: 46px; bottom: 0; width: 84px; height: 48px; z-index: 6;
-      background: transparent; pointer-events: auto;
+    .qtcs-player-wrap iframe, #qtcs-yt-slot {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; display: block;
     }
     .qtcs-quiz-card {
       background: linear-gradient(180deg,#FFFDF4 0%,#FFF4DC 100%);
@@ -15228,6 +15225,7 @@
             return;
           }
           const audio = document.createElement('audio');
+          try { audio.setAttribute('referrerpolicy', 'no-referrer'); } catch (_) {}
           audio.preload = 'auto';
           audio.src = urls[uIdx++];
           if ('preservesPitch' in audio) audio.preservesPitch = true;
@@ -25794,86 +25792,108 @@ QUY TẮC TUYỆT ĐỐI:
         }
       },
 
-      mountInAppPlayer(v) {
-        const host = document.getElementById('qtcs-yt-host');
-        if (!host || !this.activeVideo || this.activeVideo.id !== v.id) return;
+      ytHostMode: 'youtube', // 'youtube' | 'nocookie'
 
-        const makeFallbackIframe = () =>
-          `<iframe src="https://www.youtube.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen title="${v.title}"></iframe>`;
+      buildEmbedUrl(vid, mode = 'youtube') {
+        const host = mode === 'nocookie' ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
+        const params = new URLSearchParams({
+          enablejsapi: '1',
+          playsinline: '1',
+          rel: '0',
+          modestbranding: '1',
+          iv_load_policy: '3',
+          fs: '1',
+          cc_load_policy: '0'
+        });
+        if (window.location && /^https?:/.test(window.location.origin)) {
+          params.set('origin', window.location.origin);
+        }
+        return `${host}/embed/${vid}?${params.toString()}`;
+      },
 
-        // Fallback direct inline iframe if YT API blocked/slow
+      switchEmbedHost() {
+        if (!this.activeVideo) return;
+        AudioFX.tap();
+        const nextMode = this.ytHostMode === 'youtube' ? 'nocookie' : 'youtube';
+        this.mountInAppPlayer(this.activeVideo, nextMode);
+        notifyToast(nextMode === 'nocookie' ? 'Đã chuyển sang máy chủ phát dự phòng (No-Cookie)!' : 'Đã chuyển lại máy chủ YouTube chính!');
+      },
+
+      mountInAppPlayer(v, hostMode = 'youtube') {
+        const slot = document.getElementById('qtcs-yt-slot');
+        if (!slot || !this.activeVideo || this.activeVideo.id !== v.id) return;
+        this.ytHostMode = hostMode;
         clearTimeout(this.ytFallbackTimer);
-        this.ytFallbackTimer = setTimeout(() => {
-          if (!this.ytReady && this.activeVideo && this.activeVideo.id === v.id) {
-            const h = document.getElementById('qtcs-yt-host');
-            if (h && !h.querySelector('iframe')) {
-              h.innerHTML = makeFallbackIframe();
-            }
-          }
-        }, 2200);
+        if (this.ytPlayer && typeof this.ytPlayer.destroy === 'function') {
+          try { this.ytPlayer.destroy(); } catch (_) {}
+        }
+        this.ytPlayer = null;
+        this.ytReady = false;
+        this.ytPlaying = false;
 
+        // Render real HTML iframe FIRST with referrerpolicy="strict-origin-when-cross-origin" & playsinline=1
+        // so iPad Safari & iOS PWA ALWAYS send valid Referer and never hit YouTube Error 153 / Video unavailable!
+        const safeTitle = String(v.title || 'Quà tặng cuộc sống').replace(/"/g, '&quot;');
+        const embedUrl = this.buildEmbedUrl(v.id, hostMode);
+        slot.innerHTML = `<iframe id="qtcs-yt-iframe"
+          src="${embedUrl}"
+          title="${safeTitle}"
+          frameborder="0"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+          allowfullscreen
+          webkitallowfullscreen
+          playsinline></iframe>`;
+
+        // Attach YouTube IFrame API to the EXISTING iframe (never replaces or drops referrerpolicy)
         this.ensureYTAPI(() => {
           if (!this.activeVideo || this.activeVideo.id !== v.id) return;
-          const h = document.getElementById('qtcs-yt-host');
-          if (!h) return;
+          const ifr = document.getElementById('qtcs-yt-iframe');
+          if (!ifr) return;
           try {
-            const pVars = {
-              autoplay: 0,
-              rel: 0,
-              modestbranding: 1,
-              playsinline: 1,
-              iv_load_policy: 3,
-              fs: 1,
-              cc_load_policy: 0
-            };
-            if (window.location && /^https?:/.test(window.location.origin)) {
-              pVars.origin = window.location.origin;
-            }
-            this.ytPlayer = new window.YT.Player('qtcs-yt-host', {
-              host: 'https://www.youtube.com',
-              videoId: v.id,
-              playerVars: pVars,
+            this.ytPlayer = new window.YT.Player('qtcs-yt-iframe', {
               events: {
-                onReady: (ev) => {
+                onReady: () => {
                   this.ytReady = true;
-                  clearTimeout(this.ytFallbackTimer);
-                  try {
-                    const ifr = ev.target.getIframe();
-                    if (ifr) {
-                      ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-                      ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-                    }
-                  } catch (_) {}
                 },
                 onStateChange: (ev) => {
                   this.ytPlaying = (ev.data === 1);
                   const btn = document.getElementById('qtcs-play-toggle');
                   if (btn) btn.textContent = this.ytPlaying ? '⏸️ Tạm dừng' : '▶️ Tiếp tục xem';
                   if (ev.data === 0) {
-                    // Video ended -> immediately cover YouTube end-screen and open lesson quiz!
+                    const cover = document.getElementById('qtcs-ended-cover');
+                    if (cover) cover.style.display = 'flex';
                     this.openLessonQuiz(true);
                   }
                 },
-                onError: () => {
-                  const h2 = document.getElementById('qtcs-yt-host');
-                  if (h2) h2.innerHTML = makeFallbackIframe();
+                onError: (ev) => {
+                  const code = ev && ev.data;
+                  // Auto-retry once with youtube-nocookie if primary embed fails
+                  if (this.ytHostMode === 'youtube') {
+                    this.mountInAppPlayer(v, 'nocookie');
+                  } else if (code === 101 || code === 150) {
+                    notifyToast('Tập này bị giới hạn phát nhúng — con thử bấm tập tiếp theo nhé!');
+                  }
                 }
               }
             });
-          } catch (_) {
-            h.innerHTML = makeFallbackIframe();
-          }
+          } catch (_) {}
         });
       },
 
       togglePlay() {
         AudioFX.tap();
-        if (!this.ytPlayer || typeof this.ytPlayer.getPlayerState !== 'function') return;
+        if (!this.ytPlayer || typeof this.ytPlayer.getPlayerState !== 'function') {
+          notifyToast('Con chạm trực tiếp nút ▶ giữa video để bắt đầu xem trên iPad nhé!');
+          return;
+        }
         try {
           const st = this.ytPlayer.getPlayerState();
           if (st === 1) this.ytPlayer.pauseVideo();
           else this.ytPlayer.playVideo();
-        } catch (_) {}
+        } catch (_) {
+          notifyToast('Con chạm trực tiếp nút ▶ giữa video để phát nhé!');
+        }
       },
 
       seekBy(sec) {
@@ -25893,7 +25913,10 @@ QUY TẮC TUYỆT ĐỐI:
           if (document.fullscreenElement) document.exitFullscreen();
           else if (wrap.requestFullscreen) wrap.requestFullscreen();
           else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
-        } catch (_) {}
+          else notifyToast('Trên iPad, con chạm nút phóng to [ ] ở góc phải video nhé!');
+        } catch (_) {
+          notifyToast('Trên iPad, con chạm nút phóng to [ ] ở góc phải video nhé!');
+        }
       },
 
       openLessonQuiz(autoEnded = false) {
@@ -25904,8 +25927,8 @@ QUY TẮC TUYỆT ĐỐI:
         this.quizOpen = true;
         this.quizPicked = -1;
         this.quizMsg = autoEnded
-          ? '🎉 Con đã xem hết tập phim rồi! Trả lời đúng câu hỏi dưới đây để rút ra bài học và nhận +2 sao nhé!'
-          : '🌟 Con hãy trả lời câu hỏi dưới đây để rút ra bài học ý nghĩa và nhận +2 sao nhé!';
+          ? '🎉 Con đã xem hết tập phim rồi! Trả lời đúng câu hỏi dưới đây để rút ra bài học và tích điểm đổi sao (5 câu đúng = +1 ⭐) nhé!'
+          : '🌟 Con hãy trả lời câu hỏi dưới đây để rút ra bài học ý nghĩa và tích điểm đổi sao (5 câu đúng = +1 ⭐) nhé!';
         const v = this.activeVideo;
         this.prepareQuizOptions(v);
         const box = document.getElementById('qtcs-quiz-zone');
@@ -26100,22 +26123,23 @@ QUY TẮC TUYỆT ĐỐI:
                   </div>
                 </div>
                 <span class="node-ribbon" style="background:${done ? '#DCFCE7' : catInfo.bg};color:${done ? '#15803D' : catInfo.fg};">
-                  ${done ? '✅ Đã rút bài học (+2⭐)' : catInfo.label}
+                  ${done ? '✅ Đã rút bài học' : catInfo.label}
                 </span>
               </div>
 
-              <div class="qtcs-player-wrap" id="qtcs-player-wrap">
-                <div id="qtcs-yt-host"></div>
-                <div class="qtcs-shield-top">
+              <div class="qtcs-player-shell">
+                <div class="qtcs-player-bar">
                   <span>🎬 Tập #${v.rank} · ${v.title}</span>
-                  <span style="font-size:12px;background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:999px;">🔒 Xem an toàn trong Bibo</span>
+                  <span style="font-size:12px;background:rgba(255,255,255,0.16);padding:3px 10px;border-radius:999px;">🔒 Xem trực tiếp trong Bibo</span>
                 </div>
-                <div class="qtcs-shield-br" title="Xem trực tiếp trong Bibo Academy"></div>
-                <div id="qtcs-ended-cover" class="arcade-overlay" style="display:none;z-index:8;">
-                  <div class="arcade-overlay-card">
-                    <div style="font-size:24px;font-weight:900;margin-bottom:6px;">🎬 Đã xem xong tập phim!</div>
-                    <p style="font-size:14.5px;font-weight:800;color:#475569;margin-bottom:14px;">Con kéo xuống trả lời câu hỏi rút ra bài học cùng Cô Linh để nhận +2 sao nhé!</p>
-                    <button class="btn-clay btn-clay-amber btn-clay-sm" onclick="document.getElementById('qtcs-ended-cover').style.display='none';CinemaTheater.seekBy(-99999);CinemaTheater.togglePlay();">🔄 Xem lại từ đầu</button>
+                <div class="qtcs-player-wrap" id="qtcs-player-wrap">
+                  <div id="qtcs-yt-slot"></div>
+                  <div id="qtcs-ended-cover" class="arcade-overlay" style="display:none;z-index:8;">
+                    <div class="arcade-overlay-card">
+                      <div style="font-size:24px;font-weight:900;margin-bottom:6px;">🎬 Đã xem xong tập phim!</div>
+                      <p style="font-size:14.5px;font-weight:800;color:#475569;margin-bottom:14px;">Con kéo xuống trả lời câu hỏi rút ra bài học cùng Cô Linh để tích điểm đổi sao (5 câu đúng = +1 ⭐) nhé!</p>
+                      <button class="btn-clay btn-clay-amber btn-clay-sm" onclick="document.getElementById('qtcs-ended-cover').style.display='none';CinemaTheater.seekBy(-99999);CinemaTheater.togglePlay();">🔄 Xem lại từ đầu</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -26125,9 +26149,9 @@ QUY TẮC TUYỆT ĐỐI:
                   <button id="qtcs-play-toggle" class="btn-clay btn-clay-sm btn-clay-blue" onclick="CinemaTheater.togglePlay()">⏯️ Phát / Tạm dừng</button>
                   <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.seekBy(-15)">⏪ Lùi 15s</button>
                   <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.seekBy(15)">⏩ Tua 15s</button>
-                  <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.toggleFullscreen()">⛶ Phóng to</button>
+                  <button class="btn-clay btn-clay-sm" onclick="CinemaTheater.switchEmbedHost()" title="Đổi máy chủ phát nếu video tải chậm">🔄 Đổi nguồn phát</button>
                 </div>
-                <button class="btn-clay btn-clay-sm btn-clay-green" onclick="CinemaTheater.openLessonQuiz(false)">🌟 Trả lời câu hỏi nhận +2 ⭐</button>
+                <button class="btn-clay btn-clay-sm btn-clay-green" onclick="CinemaTheater.openLessonQuiz(false)">🌟 Trả lời câu hỏi tích sao ⭐</button>
               </div>
 
               <div id="qtcs-quiz-zone">${this.renderQuizHTML()}</div>
