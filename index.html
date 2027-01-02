@@ -2612,6 +2612,9 @@
           });
           if (changed) this.save();
         }
+        if (!this.data.pin || typeof this.data.pin !== 'string') this.data.pin = '1234';
+        if (typeof this.data.lockGifts !== 'boolean') this.data.lockGifts = true;
+        if (typeof this.data.lockGames !== 'boolean') this.data.lockGames = true;
         if (!Array.isArray(this.data.rewards)) this.data.rewards = DEFAULT_REWARDS.map(x => ({ ...x }));
         if (!this.data.voiceMode) this.data.voiceMode = 'hanoi-cloud';
         if (!this.data.voiceProfileId) this.data.voiceProfileId = 'nu-linh-hn';
@@ -26036,22 +26039,76 @@ QUY TẮC TUYỆT ĐỐI:
     ========================================================================= */
     const ParentGate = {
       resetConfirm: false,
+      pendingTarget: 'dashboard',
 
-      openPin() {
+      isLocked(section) {
+        if (section === 'gifts') return Store.data.lockGifts !== false;
+        if (section === 'games' || section === 'game') return Store.data.lockGames !== false;
+        return false;
+      },
+
+      openPin(target = 'dashboard') {
         this.resetConfirm = false;
+        this.pendingTarget = target || 'dashboard';
+        const cfgMap = {
+          dashboard: {
+            title: '🔐 Cổng Dành Cho Phụ Huynh',
+            desc: 'Nhập mật khẩu phụ huynh để xem báo cáo tiến độ, đổi mật khẩu và cài đặt ứng dụng.',
+            btn: 'Mở bảng quản lý'
+          },
+          gifts: {
+            title: '🔒 Mở khóa Kho quà đổi sao',
+            desc: 'Mục Kho quà đổi sao đang được khóa. Bố mẹ vui lòng nhập mật khẩu để mở cho bé.',
+            btn: 'Mở Kho quà'
+          },
+          games: {
+            title: '🔒 Mở khóa Trò chơi trí tuệ',
+            desc: 'Mục Trò chơi trí tuệ đang được khóa. Bố mẹ vui lòng nhập mật khẩu để mở cho bé.',
+            btn: 'Mở Trò chơi'
+          }
+        };
+        const cfg = cfgMap[this.pendingTarget] || cfgMap.dashboard;
+        const padKeys = ['1','2','3','4','5','6','7','8','9','clear','0','back'];
+
         App.openModal(`
-          <div class="flex items-center justify-between mb-3">
-            <h3 style="font-size:22px;font-weight:900;">Cổng Dành Cho Phụ Huynh</h3>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 style="font-size:21px;font-weight:900;color:var(--ink-navy);">${cfg.title}</h3>
             <button class="btn-clay btn-clay-sm" onclick="App.closeModal()">Đóng</button>
           </div>
-          <p style="font-weight:700;color:var(--ink-soft);margin-bottom:14px;">Nhập mã PIN phụ huynh để xem báo cáo tiến độ & thiết lập phần thưởng Kho quà (Mặc định: <b>1234</b>):</p>
-          <div class="flex flex-wrap gap-3 items-center">
-            <input id="pin-field" type="password" inputmode="numeric" maxlength="4" placeholder="1234"
-              style="height:60px;width:160px;border-radius:20px;border:3px solid #DFCEB4;padding:0 18px;font-size:22px;font-weight:900;text-align:center;"
-              onkeydown="if(event.key==='Enter')ParentGate.checkPin()" />
-            <button class="btn-clay btn-clay-green" onclick="ParentGate.checkPin()">Mở bảng quản lý</button>
+          <p style="font-weight:700;color:var(--ink-soft);margin-bottom:14px;line-height:1.45;">${cfg.desc}</p>
+
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div id="pin-dots" aria-hidden="true" style="display:flex;gap:10px;justify-content:center;min-height:20px;align-items:center;">
+              <span style="width:14px;height:14px;border-radius:999px;background:#E5D9C3;display:inline-block;"></span>
+              <span style="width:14px;height:14px;border-radius:999px;background:#E5D9C3;display:inline-block;"></span>
+              <span style="width:14px;height:14px;border-radius:999px;background:#E5D9C3;display:inline-block;"></span>
+              <span style="width:14px;height:14px;border-radius:999px;background:#E5D9C3;display:inline-block;"></span>
+            </div>
+
+            <div class="flex flex-wrap gap-3 items-center justify-center w-full">
+              <input id="pin-field" type="password" inputmode="numeric" pattern="[0-9]*"
+                autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false"
+                maxlength="8" placeholder="••••" aria-label="Nhập mật khẩu"
+                style="height:56px;width:190px;border-radius:18px;border:3px solid #DFCEB4;background:#FFFFFF;color:var(--ink-navy);padding:0 18px;font-size:24px;font-weight:900;letter-spacing:6px;text-align:center;"
+                oninput="ParentGate.syncPinDots()"
+                onkeydown="if(event.key==='Enter')ParentGate.checkPin()" />
+              <button class="btn-clay btn-clay-green" style="min-height:56px;" onclick="ParentGate.checkPin()">${cfg.btn}</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(68px,88px));gap:10px;margin-top:4px;">
+              ${padKeys.map(k => {
+                if (k === 'clear') {
+                  return `<button type="button" class="btn-clay btn-clay-sm" style="height:52px;font-size:14px;font-weight:900;" onclick="ParentGate.clearPinInput()">Xóa</button>`;
+                }
+                if (k === 'back') {
+                  return `<button type="button" class="btn-clay btn-clay-sm" style="height:52px;font-size:18px;font-weight:900;" onclick="ParentGate.backspacePin()" aria-label="Xóa một số">⌫</button>`;
+                }
+                return `<button type="button" class="btn-clay btn-clay-sm" style="height:52px;font-size:21px;font-weight:900;" onclick="ParentGate.tapPinDigit('${k}')">${k}</button>`;
+              }).join('')}
+            </div>
+
+            <div id="pin-msg" style="color:#D9385A;font-weight:800;min-height:22px;text-align:center;"></div>
           </div>
-          <div id="pin-msg" style="color:#D9385A;font-weight:800;margin-top:10px;"></div>
         `);
         setTimeout(() => {
           const el = document.getElementById('pin-field');
@@ -26059,14 +26116,75 @@ QUY TẮC TUYỆT ĐỐI:
         }, 80);
       },
 
+      syncPinDots() {
+        const el = document.getElementById('pin-field');
+        const dots = document.getElementById('pin-dots');
+        if (!el || !dots) return;
+        const clean = el.value.replace(/\D/g, '').slice(0, 8);
+        if (clean !== el.value) el.value = clean;
+        const expectedLen = Math.max(4, clean.length);
+        let html = '';
+        for (let i = 0; i < expectedLen; i++) {
+          const filled = i < clean.length;
+          html += `<span style="width:14px;height:14px;border-radius:999px;background:${filled ? '#2A7DE1' : '#E5D9C3'};transform:${filled ? 'scale(1.12)' : 'scale(1)'};transition:all .15s;display:inline-block;"></span>`;
+        }
+        dots.innerHTML = html;
+      },
+
+      tapPinDigit(d) {
+        const el = document.getElementById('pin-field');
+        if (!el || el.value.length >= 8) return;
+        AudioFX.tap();
+        el.value += String(d);
+        this.syncPinDots();
+        const msgEl = document.getElementById('pin-msg');
+        if (msgEl) msgEl.textContent = '';
+      },
+
+      backspacePin() {
+        const el = document.getElementById('pin-field');
+        if (!el) return;
+        el.value = el.value.slice(0, -1);
+        this.syncPinDots();
+      },
+
+      clearPinInput() {
+        const el = document.getElementById('pin-field');
+        if (!el) return;
+        el.value = '';
+        this.syncPinDots();
+        const msgEl = document.getElementById('pin-msg');
+        if (msgEl) msgEl.textContent = '';
+      },
+
       checkPin() {
         const el = document.getElementById('pin-field');
         const val = (el ? el.value : '').trim();
-        if (val === Store.data.pin) this.openDashboard();
-        else {
+        const activePin = String(Store.data.pin || '1234');
+        if (val && val === activePin) {
+          AudioFX.tap();
+          const target = this.pendingTarget || 'dashboard';
+          if (target === 'gifts') {
+            App.closeModal();
+            VoiceAI.speak('Kho quà đổi sao! Con chọn món quà yêu thích để dồn sao hoặc chạm vào từng quà để nghe Cô Linh đọc nhé!', null, 'guide');
+            App.go('gifts', null, true);
+          } else if (target === 'games') {
+            App.closeModal();
+            VoiceAI.speak('Công viên 20 trò chơi mới tinh! Có 10 trò trí tuệ siêu thông minh và 10 trò giải trí cực vui cho con khám phá nhé!', null, 'guide');
+            BrainArcade.openHub();
+            App.go('games', null, true);
+          } else {
+            this.openDashboard();
+          }
+        } else {
           AudioFX.gentleRetry();
+          if (el) {
+            el.value = '';
+            el.focus();
+          }
+          this.syncPinDots();
           const msgEl = document.getElementById('pin-msg');
-          if (msgEl) msgEl.textContent = 'Mã PIN chưa đúng (mặc định là 1234).';
+          if (msgEl) msgEl.textContent = 'Mật khẩu chưa đúng. Bố mẹ vui lòng thử lại!';
         }
       },
 
@@ -26153,6 +26271,34 @@ QUY TẮC TUYỆT ĐỐI:
             </div>
           </div>
 
+          <div class="no-print" style="background:#EFF6FF;border:2.5px solid #BFDBFE;padding:16px;border-radius:20px;margin-bottom:14px;">
+            <div style="font-weight:900;color:#1E3A8A;margin-bottom:10px;font-size:15.5px;">🔐 Mật khẩu & Khóa mục (Phụ huynh • Kho quà đổi sao • Trò chơi trí tuệ)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+              <button type="button" id="btn-toggle-lock-gifts" class="btn-clay btn-clay-sm ${this.isLocked('gifts') ? 'btn-clay-green' : ''}" onclick="ParentGate.toggleSectionLock('gifts')">
+                🔒 Khóa "Kho quà đổi sao": <b>${this.isLocked('gifts') ? 'Đang BẬT' : 'Đang TẮT'}</b>
+              </button>
+              <button type="button" id="btn-toggle-lock-games" class="btn-clay btn-clay-sm ${this.isLocked('games') ? 'btn-clay-green' : ''}" onclick="ParentGate.toggleSectionLock('games')">
+                🔒 Khóa "Trò chơi trí tuệ": <b>${this.isLocked('games') ? 'Đang BẬT' : 'Đang TẮT'}</b>
+              </button>
+            </div>
+            <div style="background:#FFFFFF;border:2px solid #DBEAFE;border-radius:16px;padding:12px;">
+              <div style="font-weight:800;color:var(--ink-navy);margin-bottom:8px;font-size:13.5px;">Đổi mật khẩu (dùng chung cho Phụ huynh, Kho quà đổi sao và Trò chơi trí tuệ):</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
+                <input id="pin-old" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="8" placeholder="Mật khẩu hiện tại"
+                  style="height:46px;background:#F8FAFC;color:#173B56;border-radius:12px;border:2px solid #CBD5E1;padding:0 12px;font-weight:800;" />
+                <input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="8" placeholder="Mật khẩu mới (4–8 số)"
+                  style="height:46px;background:#F8FAFC;color:#173B56;border-radius:12px;border:2px solid #CBD5E1;padding:0 12px;font-weight:800;" />
+                <input id="pin-confirm" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" maxlength="8" placeholder="Nhập lại mật khẩu mới"
+                  style="height:46px;background:#F8FAFC;color:#173B56;border-radius:12px;border:2px solid #CBD5E1;padding:0 12px;font-weight:800;"
+                  onkeydown="if(event.key==='Enter')ParentGate.changePin()" />
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="pin-change-msg" style="font-size:13px;font-weight:800;min-height:18px;"></div>
+                <button type="button" id="btn-save-new-pin" class="btn-clay btn-clay-sm btn-clay-blue" onclick="ParentGate.changePin()">🔑 Lưu mật khẩu mới</button>
+              </div>
+            </div>
+          </div>
+
           <div class="no-print" style="background:#F7F3EB;padding:14px;border-radius:20px;margin-bottom:14px;">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div style="font-weight:900;">Kho quà đổi sao của gia đình (có 24 Icon trực quan & giọng đọc):</div>
@@ -26172,6 +26318,63 @@ QUY TẮC TUYỆT ĐỐI:
             </button>
           </div>
         `);
+      },
+
+      toggleSectionLock(section) {
+        if (section === 'gifts') {
+          Store.data.lockGifts = !this.isLocked('gifts');
+          notifyToast(Store.data.lockGifts ? 'Đã BẬT khóa mật khẩu cho Kho quà đổi sao!' : 'Đã TẮT khóa mật khẩu cho Kho quà đổi sao.');
+        } else if (section === 'games') {
+          Store.data.lockGames = !this.isLocked('games');
+          notifyToast(Store.data.lockGames ? 'Đã BẬT khóa mật khẩu cho Trò chơi trí tuệ!' : 'Đã TẮT khóa mật khẩu cho Trò chơi trí tuệ.');
+        }
+        Store.save();
+        App.render();
+        this.openDashboard();
+      },
+
+      changePin() {
+        const oldEl = document.getElementById('pin-old');
+        const newEl = document.getElementById('pin-new');
+        const confEl = document.getElementById('pin-confirm');
+        const msgEl = document.getElementById('pin-change-msg');
+        const oldVal = (oldEl ? oldEl.value : '').trim();
+        const newVal = (newEl ? newEl.value : '').trim();
+        const confVal = (confEl ? confEl.value : '').trim();
+        const currentPin = String(Store.data.pin || '1234');
+
+        const setMsg = (txt, ok) => {
+          if (!msgEl) return;
+          msgEl.style.color = ok ? '#15803D' : '#D9385A';
+          msgEl.textContent = txt;
+        };
+
+        if (oldVal !== currentPin) {
+          AudioFX.gentleRetry();
+          setMsg('Mật khẩu hiện tại chưa đúng!', false);
+          if (oldEl) { oldEl.value = ''; oldEl.focus(); }
+          return;
+        }
+        if (!/^\d{4,8}$/.test(newVal)) {
+          AudioFX.gentleRetry();
+          setMsg('Mật khẩu mới cần gồm 4 đến 8 chữ số!', false);
+          if (newEl) newEl.focus();
+          return;
+        }
+        if (newVal !== confVal) {
+          AudioFX.gentleRetry();
+          setMsg('Mật khẩu nhập lại không khớp!', false);
+          if (confEl) { confEl.value = ''; confEl.focus(); }
+          return;
+        }
+        Store.data.pin = newVal;
+        Store.save();
+        if (oldEl) oldEl.value = '';
+        if (newEl) newEl.value = '';
+        if (confEl) confEl.value = '';
+        AudioFX.chimeSuccess();
+        setMsg('✅ Đã đổi mật khẩu thành công!', true);
+        notifyToast('Đã cập nhật mật khẩu mới thành công!');
       },
 
       saveName() {
@@ -27190,7 +27393,17 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
       basketCount: 0,
       storyTimer: null,
 
-      go(view, worldKey = null) {
+      go(view, worldKey = null, pinVerified = false) {
+        if (!pinVerified && view === 'gifts' && this.view !== 'gifts' && ParentGate.isLocked('gifts')) {
+          AudioFX.tap();
+          ParentGate.openPin('gifts');
+          return;
+        }
+        if (!pinVerified && view === 'games' && this.view !== 'games' && ParentGate.isLocked('games')) {
+          AudioFX.tap();
+          ParentGate.openPin('games');
+          return;
+        }
         clearInterval(this.storyTimer);
         if (view !== 'games') BrainArcade.cleanup();
         if (view !== 'cinema') CinemaTheater.cleanup();
@@ -27233,6 +27446,16 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
       },
 
       enterWorld(worldKey) {
+        if (worldKey === 'gifts' && this.view !== 'gifts' && ParentGate.isLocked('gifts')) {
+          AudioFX.tap();
+          ParentGate.openPin('gifts');
+          return;
+        }
+        if (worldKey === 'game' && this.view !== 'games' && ParentGate.isLocked('games')) {
+          AudioFX.tap();
+          ParentGate.openPin('games');
+          return;
+        }
         const worldGreetings = {
           vn: 'Vườn Tiếng Việt! Cùng cô Linh khám phá chữ cái, ghép vần và đọc truyện nhé!',
           math: 'Đảo Toán thông minh! Con chọn khu vực khám phá hoặc Học cùng Cô Linh nhé!',
@@ -27261,13 +27484,13 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
           EN_AUDIO.setCaption(worldGreetings.en);
           this.go('en_hub', 'en');
         } else if (worldKey === 'gifts') {
-          this.go('gifts');
+          this.go('gifts', null, true);
         } else if (worldKey === 'homework') {
           HW_APP.openHub();
           this.go('hw_hub', 'homework');
         } else if (worldKey === 'game') {
           BrainArcade.openHub();
-          this.go('games');
+          this.go('games', null, true);
         } else if (worldKey === 'movie') {
           CinemaTheater.openHub();
           this.go('cinema');
@@ -27397,12 +27620,16 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
           </section>
 
           <section class="worlds-grid">
-            ${worlds.map(w => `
-              <article class="world-card" onclick="App.enterWorld('${w.key}')">
+            ${worlds.map(w => {
+              const locked = ParentGate.isLocked(w.key);
+              return `
+              <article class="world-card" style="position:relative;" onclick="App.enterWorld('${w.key}')">
+                ${locked ? `<span title="Đã khóa mật khẩu phụ huynh" aria-label="Đã khóa mật khẩu" style="position:absolute;top:12px;right:12px;z-index:4;background:rgba(255,255,255,0.92);border:2px solid rgba(23,59,86,0.14);border-radius:999px;padding:4px 9px;font-size:13px;font-weight:900;color:#173B56;box-shadow:0 4px 10px rgba(0,0,0,0.08);">🔒</span>` : ''}
                 <div class="world-art">${ClayArt.worldDiorama(w.key)}</div>
                 <div class="world-footer" style="background:${w.bg};">${w.title}</div>
               </article>
-            `).join('')}
+            `;
+            }).join('')}
 
             <!-- MỤC THỨ 7: GÓC BÀI TẬP THÔNG MINH (AI HOMEWORK TUTOR) -->
             <article class="world-card-featured" id="home-card-homework" onclick="App.enterWorld('homework')">
