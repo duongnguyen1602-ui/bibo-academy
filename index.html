@@ -264,6 +264,75 @@
       box-shadow: 0 2px 0 var(--cta-green-dark), 0 6px 12px rgba(37,154,88,0.22);
     }
 
+    /* DẢI PHẦN QUÀ ĐANG TÍCH SAO NGAY TRÊN BANNER CHÀO BÉ */
+    .hero-reward-strip {
+      position: relative; z-index: 2;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+      max-width: 100%;
+    }
+    .hero-rw-chip {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 10px 5px 6px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #F1DFBE;
+      box-shadow: 0 3px 0 #E5CFA8, 0 4px 10px rgba(23,59,86,0.07);
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.14s;
+      max-width: 162px;
+      text-align: left;
+    }
+    .hero-rw-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #E5CFA8, 0 8px 14px rgba(23,59,86,0.11);
+    }
+    .hero-rw-chip:active { transform: translateY(1px); }
+    .hero-rw-chip.is-target {
+      border-color: #F59E0B;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%);
+      box-shadow: 0 3px 0 #D97706, 0 4px 12px rgba(245,158,11,0.18);
+    }
+    .hero-rw-chip.is-ready {
+      border-color: #22C55E;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+      box-shadow: 0 3px 0 #16A34A, 0 4px 12px rgba(34,197,94,0.18);
+    }
+    .hero-rw-icon {
+      position: relative;
+      width: 34px; height: 34px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 18px; line-height: 1; flex-shrink: 0;
+    }
+    .hero-rw-target-dot {
+      position: absolute; top: -4px; right: -4px;
+      font-size: 11px; line-height: 1;
+      background: #FFFFFF; border-radius: 999px; padding: 1px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    }
+    .hero-rw-meta {
+      display: flex; flex-direction: column; min-width: 0; gap: 2px;
+    }
+    .hero-rw-name {
+      font-size: 12px; font-weight: 900; color: var(--ink-navy);
+      line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hero-rw-stars {
+      font-size: 11.5px; font-weight: 900; color: #B45309;
+      line-height: 1.1; white-space: nowrap;
+    }
+    .hero-rw-chip.is-ready .hero-rw-stars { color: #15803D; }
+    .hero-rw-bar {
+      width: 72px; height: 4px; border-radius: 999px;
+      background: #E2E8F0; overflow: hidden;
+    }
+    .hero-rw-bar > span {
+      display: block; height: 100%; border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
     /* LƯỚI 6 THẾ GIỚI HỌC TẬP 3D SANG TRỌNG (3 CỘT X 2 HÀNG TRÊN IPAD LANDSCAPE) */
     .worlds-grid {
       display: grid;
@@ -22679,6 +22748,99 @@ QUY TẮC TUYỆT ĐỐI:
       keyHandler: null,
       funRuntime: null,
 
+      /* --- Giới hạn 10 phút mỗi phiên chơi Trò chơi trí tuệ --- */
+      SESSION_LIMIT_MS: 10 * 60 * 1000,
+      sessionDeadline: 0,
+      sessionInterval: null,
+      sessionExpired: false,
+      sessionWarned1Min: false,
+
+      startPlayTimer(durationMs = this.SESSION_LIMIT_MS) {
+        this.stopPlayTimer();
+        this.sessionExpired = false;
+        this.sessionWarned1Min = false;
+        this.sessionDeadline = Date.now() + Math.max(1000, Number(durationMs) || this.SESSION_LIMIT_MS);
+        this.updateTimerBadge();
+        this.sessionInterval = setInterval(() => this.tickPlayTimer(), 1000);
+      },
+      stopPlayTimer() {
+        if (this.sessionInterval) {
+          clearInterval(this.sessionInterval);
+          this.sessionInterval = null;
+        }
+        this.sessionDeadline = 0;
+      },
+      getRemainingMs() {
+        if (!this.sessionDeadline) return 0;
+        return Math.max(0, this.sessionDeadline - Date.now());
+      },
+      formatRemaining(ms = this.getRemainingMs()) {
+        const totalSec = Math.ceil(Math.max(0, ms) / 1000);
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      },
+      renderTimerBadge() {
+        const rem = this.getRemainingMs();
+        const low = rem > 0 && rem <= 60 * 1000;
+        const text = this.sessionDeadline ? this.formatRemaining(rem) : '10:00';
+        return `<span id="arcade-play-timer" title="Thời gian chơi còn lại trong phiên 10 phút"
+          style="display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:900;background:${low ? '#FEE2E2' : '#FFF7ED'};color:${low ? '#B91C1C' : '#9A3412'};border:2.5px solid ${low ? '#FCA5A5' : '#FDBA74'};box-shadow:0 3px 0 ${low ? '#FECACA' : '#FED7AA'};">
+          ⏱️ <span>${text}</span>
+        </span>`;
+      },
+      updateTimerBadge() {
+        const badge = document.getElementById('arcade-play-timer');
+        if (!badge || !this.sessionDeadline) return;
+        const rem = this.getRemainingMs();
+        const low = rem > 0 && rem <= 60 * 1000;
+        badge.style.background = low ? '#FEE2E2' : '#FFF7ED';
+        badge.style.color = low ? '#B91C1C' : '#9A3412';
+        badge.style.borderColor = low ? '#FCA5A5' : '#FDBA74';
+        badge.style.boxShadow = `0 3px 0 ${low ? '#FECACA' : '#FED7AA'}`;
+        const span = badge.querySelector('span');
+        if (span) span.textContent = this.formatRemaining(rem);
+      },
+      tickPlayTimer() {
+        if (App.view !== 'games') {
+          this.stopPlayTimer();
+          return;
+        }
+        const rem = this.getRemainingMs();
+        this.updateTimerBadge();
+        if (!this.sessionWarned1Min && rem > 0 && rem <= 60 * 1000) {
+          this.sessionWarned1Min = true;
+          notifyToast('⏰ Còn 1 phút chơi trò chơi nữa nhé con!');
+        }
+        if (rem <= 0) {
+          this.handleTimeExpired();
+        }
+      },
+      handleTimeExpired() {
+        this.stopPlayTimer();
+        this.cleanup();
+        this.activeGame = null;
+        this.sessionExpired = true;
+        VoiceAI.stop();
+        App.go('home');
+        AudioFX.gentleRetry();
+        App.openModal(`
+          <div style="text-align:center;padding:6px 4px;">
+            <div style="font-size:52px;line-height:1;margin-bottom:10px;">⏰</div>
+            <h3 style="font-size:23px;font-weight:900;color:var(--ink-navy);margin-bottom:8px;">Hết 10 phút chơi rồi!</h3>
+            <p style="font-size:15px;font-weight:700;color:var(--ink-soft);line-height:1.5;margin-bottom:18px;">
+              Bé đã chơi đủ 10 phút rồi. Mình nghỉ mắt hoặc quay lại học bài cùng Cô Linh nhé!<br/>
+              Muốn chơi tiếp 10 phút nữa, hãy nhờ bố mẹ nhập mật khẩu.
+            </p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button type="button" class="btn-clay btn-clay-green" onclick="App.closeModal()">🏠 Ở lại Trang chủ</button>
+              <button type="button" class="btn-clay btn-clay-blue" onclick="ParentGate.openPin('games')">🔒 Nhờ bố mẹ mở thêm 10 phút</button>
+            </div>
+          </div>
+        `);
+        VoiceAI.speak('Hết 10 phút chơi rồi! Mình nghỉ mắt một chút nhé. Muốn chơi tiếp, con nhờ bố mẹ nhập mật khẩu nha!', null, 'gentle');
+      },
+
       /* --- Shared per-child arcade stats --- */
       getStat(id) {
         const p = Store.current();
@@ -22808,7 +22970,8 @@ QUY TẮC TUYỆT ĐỐI:
                   <h2 style="font-size:22px;font-weight:900;margin:0;">${meta.title}</h2>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                ${this.renderTimerBadge()}
                 <button class="btn-clay btn-clay-sm btn-clay-blue" onclick="BrainArcade.speakTip()">🔊 Cô Linh hướng dẫn</button>
                 <span class="node-ribbon" style="background:${meta.cat === 'brain' ? '#E8D5FF' : '#FFE0C5'};color:${meta.cat === 'brain' ? '#5B21B6' : '#8A3B00'};">
                   ${meta.cat === 'brain' ? '🧠 Trí tuệ' : '🎮 Giải trí'}
@@ -22832,10 +22995,13 @@ QUY TẮC TUYỆT ĐỐI:
                   <p style="font-size:13.5px;font-weight:700;color:var(--ink-soft);margin:2px 0 0;">10 trò trí tuệ siêu thông minh & 10 trò giải trí thực sự 60fps hấp dẫn cho bé!</p>
                 </div>
               </div>
-              <div class="vn-mode-switch">
-                <button class="vn-mode-btn ${this.filter === 'all' ? 'active' : ''}" onclick="BrainArcade.filter='all';App.render();">Tất cả (20)</button>
-                <button class="vn-mode-btn ${this.filter === 'brain' ? 'active' : ''}" onclick="BrainArcade.filter='brain';App.render();">🧠 10 Trí tuệ</button>
-                <button class="vn-mode-btn ${this.filter === 'fun' ? 'active' : ''}" onclick="BrainArcade.filter='fun';App.render();">🎮 10 Giải trí</button>
+              <div class="flex flex-wrap items-center gap-2">
+                ${this.renderTimerBadge()}
+                <div class="vn-mode-switch">
+                  <button class="vn-mode-btn ${this.filter === 'all' ? 'active' : ''}" onclick="BrainArcade.filter='all';App.render();">Tất cả (20)</button>
+                  <button class="vn-mode-btn ${this.filter === 'brain' ? 'active' : ''}" onclick="BrainArcade.filter='brain';App.render();">🧠 10 Trí tuệ</button>
+                  <button class="vn-mode-btn ${this.filter === 'fun' ? 'active' : ''}" onclick="BrainArcade.filter='fun';App.render();">🎮 10 Giải trí</button>
+                </div>
               </div>
             </div>
 
@@ -26043,13 +26209,16 @@ QUY TẮC TUYỆT ĐỐI:
 
       isLocked(section) {
         if (section === 'gifts') return Store.data.lockGifts !== false;
-        if (section === 'games' || section === 'game') return Store.data.lockGames !== false;
+        if (section === 'games' || section === 'game') {
+          return Store.data.lockGames !== false || (typeof BrainArcade !== 'undefined' && !!BrainArcade.sessionExpired);
+        }
         return false;
       },
 
       openPin(target = 'dashboard') {
         this.resetConfirm = false;
         this.pendingTarget = target || 'dashboard';
+        const isExpiredGames = (this.pendingTarget === 'games' && typeof BrainArcade !== 'undefined' && BrainArcade.sessionExpired);
         const cfgMap = {
           dashboard: {
             title: '🔐 Cổng Dành Cho Phụ Huynh',
@@ -26062,9 +26231,11 @@ QUY TẮC TUYỆT ĐỐI:
             btn: 'Mở Kho quà'
           },
           games: {
-            title: '🔒 Mở khóa Trò chơi trí tuệ',
-            desc: 'Mục Trò chơi trí tuệ đang được khóa. Bố mẹ vui lòng nhập mật khẩu để mở cho bé.',
-            btn: 'Mở Trò chơi'
+            title: isExpiredGames ? '⏰ Mở thêm 10 phút Trò chơi' : '🔒 Mở khóa Trò chơi trí tuệ',
+            desc: isExpiredGames
+              ? 'Đã hết 10 phút chơi! Bố mẹ vui lòng nhập mật khẩu để mở thêm 10 phút chơi mới cho bé.'
+              : 'Mục Trò chơi trí tuệ đang được khóa (mỗi lần mở chơi tối đa 10 phút). Bố mẹ vui lòng nhập mật khẩu để mở cho bé.',
+            btn: 'Mở 10 phút chơi'
           }
         };
         const cfg = cfgMap[this.pendingTarget] || cfgMap.dashboard;
@@ -26170,8 +26341,9 @@ QUY TẮC TUYỆT ĐỐI:
             App.go('gifts', null, true);
           } else if (target === 'games') {
             App.closeModal();
-            VoiceAI.speak('Công viên 20 trò chơi mới tinh! Có 10 trò trí tuệ siêu thông minh và 10 trò giải trí cực vui cho con khám phá nhé!', null, 'guide');
+            VoiceAI.speak('Công viên 20 trò chơi mới tinh! Con có 10 phút chơi thật vui nhé!', null, 'guide');
             BrainArcade.openHub();
+            BrainArcade.startPlayTimer();
             App.go('games', null, true);
           } else {
             this.openDashboard();
@@ -27405,7 +27577,12 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
           return;
         }
         clearInterval(this.storyTimer);
-        if (view !== 'games') BrainArcade.cleanup();
+        if (view !== 'games') {
+          BrainArcade.stopPlayTimer();
+          BrainArcade.cleanup();
+        } else if (!BrainArcade.sessionDeadline) {
+          BrainArcade.startPlayTimer();
+        }
         if (view !== 'cinema') CinemaTheater.cleanup();
         if (this.view === 'math_hub' && view !== 'math_hub') {
           MATH_WRITING.stopAnim();
@@ -27462,7 +27639,7 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
           en: 'Rừng Anh Ngữ Smart Phonics! Mình cùng nghe âm, ghép từ và học tiếng Anh vui nhé!',
           gifts: 'Kho quà đổi sao! Con chọn món quà yêu thích để dồn sao hoặc chạm vào từng quà để nghe Cô Linh đọc nhé!',
           skill: 'Kỹ năng sống! Học cách tự lập, lễ phép và chuẩn bị vào Lớp 1!',
-          game: 'Công viên 20 trò chơi mới tinh! Có 10 trò trí tuệ siêu thông minh và 10 trò giải trí cực vui cho con khám phá nhé!',
+          game: 'Công viên 20 trò chơi mới tinh! Con có 10 phút chơi thật vui nhé!',
           movie: 'Rạp phim Quà tặng cuộc sống! Cùng xem những câu chuyện ấm áp nhé!',
           homework: 'Góc Bài Tập Thông Minh! Con muốn chụp ảnh bài tập, tải ảnh, tải PDF hay tiếp tục bài đang làm cùng Cô Linh nào?'
         };
@@ -27490,6 +27667,7 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
           this.go('hw_hub', 'homework');
         } else if (worldKey === 'game') {
           BrainArcade.openHub();
+          BrainArcade.startPlayTimer();
           this.go('games', null, true);
         } else if (worldKey === 'movie') {
           CinemaTheater.openHub();
@@ -27564,6 +27742,125 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
         if (typeof COLINH_AI !== 'undefined' && COLINH_AI.syncFloatingChrome) COLINH_AI.syncFloatingChrome();
       },
 
+      shortRewardName(rw) {
+        if (!rw || !rw.title) return 'Quà tặng';
+        const raw = String(rw.title).trim();
+        const defaultShortMap = {
+          'Đi công viên cuối tuần cùng bố mẹ': 'Công viên',
+          'Đọc thêm 2 cuốn truyện tranh trước giờ ngủ': 'Truyện tranh',
+          'Hộp bút màu sáp 24 màu mới': 'Bút màu',
+          'Cùng mẹ làm bánh thơm ngon tại nhà': 'Làm bánh',
+          '30 phút chơi lắp ghép sáng tạo': 'Lắp ghép',
+          'Sticker trang trí cặp sách Lớp 1': 'Sticker'
+        };
+        if (defaultShortMap[raw]) return defaultShortMap[raw];
+        const rawWords = raw.split(/\s+/).filter(Boolean);
+        if (rawWords.length <= 2) return rawWords.join(' ');
+        const cleaned = raw
+          .replace(/^(?:đi|cùng\s+(?:mẹ|bố|ba|bố\s+mẹ)|đọc\s+thêm\s+\d+\s+cuốn|hộp|mua\s+(?:một\s+|bộ\s+)?|\d+\s+phút\s+(?:chơi|xem)|chơi|được)\s+/i, '')
+          .trim();
+        const words = (cleaned || raw).split(/\s+/).filter(Boolean).slice(0, 2);
+        const joined = words.join(' ');
+        return joined ? (joined.charAt(0).toUpperCase() + joined.slice(1)) : 'Quà tặng';
+      },
+
+      renderHeroRewards(p) {
+        Store.ensureRewardProgress(p);
+        const rewards = (Store.data && Array.isArray(Store.data.rewards)) ? Store.data.rewards : DEFAULT_REWARDS;
+        if (!rewards.length) return '';
+
+        const active = rewards
+          .map(rw => {
+            const saved = Store.getRewardSavedStars(p, rw.id);
+            const isTarget = p.targetRewardId === rw.id;
+            const cost = Math.max(1, Number(rw.cost) || 1);
+            return { rw, saved, cost, isTarget, pct: Math.min(100, Math.round((saved / cost) * 100)) };
+          })
+          .filter(x => x.isTarget || x.saved > 0)
+          .sort((a, b) => {
+            if (a.isTarget !== b.isTarget) return a.isTarget ? -1 : 1;
+            if (b.pct !== a.pct) return b.pct - a.pct;
+            return b.saved - a.saved;
+          });
+
+        if (!active.length) {
+          const free = Store.getFreeStars(p);
+          return `
+            <div class="hero-reward-strip" id="hero-reward-strip">
+              <button type="button" class="hero-rw-chip" onclick="App.speakHeroReward(null)" title="Chạm để nghe Cô Linh hướng dẫn tích sao đổi quà">
+                <span class="hero-rw-icon" style="background:#FFFBEB;border:2px solid #F59E0B;">🎁</span>
+                <span class="hero-rw-meta">
+                  <span class="hero-rw-name">Tích sao</span>
+                  <span class="hero-rw-stars">⭐ ${free > 0 ? free + ' sao' : 'Chọn quà'}</span>
+                </span>
+              </button>
+            </div>
+          `;
+        }
+
+        const maxVisible = 4;
+        const shown = active.slice(0, maxVisible);
+        const extra = active.length - shown.length;
+
+        return `
+          <div class="hero-reward-strip" id="hero-reward-strip">
+            ${shown.map(item => {
+              const ic = this.resolveRewardIcon(item.rw);
+              const shortName = this.shortRewardName(item.rw);
+              const ready = item.saved >= item.cost;
+              const remain = Math.max(0, item.cost - item.saved);
+              const barColor = ready
+                ? 'linear-gradient(90deg,#22C55E,#16A34A)'
+                : item.isTarget
+                  ? 'linear-gradient(90deg,#F59E0B,#FBBF24)'
+                  : 'linear-gradient(90deg,#38BDF8,#2563EB)';
+              return `
+                <button type="button" class="hero-rw-chip ${ready ? 'is-ready' : item.isTarget ? 'is-target' : ''}"
+                  data-hero-rw-id="${item.rw.id}"
+                  onclick="App.speakHeroReward('${item.rw.id}')"
+                  title="${this.escGiftHtml(item.rw.title)} (${item.saved}/${item.cost} sao${remain > 0 ? ', còn thiếu ' + remain + ' sao' : ' — đã đủ đổi quà!'})">
+                  <span class="hero-rw-icon" style="background:${ic.bg};border:2px solid ${ic.border};">
+                    ${ic.emoji}
+                    ${item.isTarget ? '<span class="hero-rw-target-dot" aria-hidden="true">🎯</span>' : ''}
+                  </span>
+                  <span class="hero-rw-meta">
+                    <span class="hero-rw-name">${this.escGiftHtml(shortName)}</span>
+                    <span class="hero-rw-stars">⭐ ${item.saved}/${item.cost}${ready ? ' ✓' : ''}</span>
+                    <span class="hero-rw-bar"><span style="width:${item.pct}%;background:${barColor};"></span></span>
+                  </span>
+                </button>
+              `;
+            }).join('')}
+            ${extra > 0 ? `<button type="button" class="hero-rw-chip" style="padding:6px 10px;" onclick="App.go('gifts')" title="Xem thêm ${extra} phần quà đang tích sao"><span style="font-size:12px;font-weight:900;color:#145A96;">+${extra} quà</span></button>` : ''}
+          </div>
+        `;
+      },
+
+      speakHeroReward(rwId) {
+        const p = Store.current();
+        Store.ensureRewardProgress(p);
+        AudioFX.tap();
+        if (!rwId) {
+          const free = Store.getFreeStars(p);
+          VoiceAI.speak(
+            free > 0
+              ? `Con đang có ${free} ngôi sao vàng. Hãy nhờ bố mẹ mở Kho quà để chọn món quà yêu thích dồn sao nhé!`
+              : 'Con hãy học thật ngoan để kiếm sao vàng tích lũy đổi quà nhé!',
+            null, 'guide'
+          );
+          return;
+        }
+        const rw = (Store.data.rewards || DEFAULT_REWARDS).find(x => x.id === rwId);
+        if (!rw) return;
+        const saved = Store.getRewardSavedStars(p, rw.id);
+        const remain = Math.max(0, rw.cost - saved);
+        if (remain === 0) {
+          VoiceAI.speak(`Tuyệt vời quá! Món quà ${rw.title} đã đủ ${saved} trên ${rw.cost} ngôi sao rồi! Con nhờ bố mẹ mở Kho quà để đổi thưởng nhé!`, null, 'cheer');
+        } else {
+          VoiceAI.speak(`Món quà ${rw.title}: con đang có ${saved} trên ${rw.cost} ngôi sao, chỉ cần thêm ${remain} sao nữa thôi là đạt được rồi! Cố lên nhé!`, null, 'guide');
+        }
+      },
+
       /* ================= TRANG CHỦ BÁM SÁT 100% HÌNH THAM CHIẾU + MỤC THỨ 7 GÓC BÀI TẬP THÔNG MINH ================= */
       renderHome() {
         const p = Store.current();
@@ -27606,6 +27903,8 @@ Tiến độ của ${p.name}: ${p.stars} sao vàng; gợi ý Toán tiếp theo: 
                 <svg width="22" height="24" viewBox="0 0 24 24"><polygon points="5,3 21,12 5,21" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/></svg>
                 <span>Học cùng cô</span>
               </button>
+
+              ${this.renderHeroRewards(p)}
             </div>
 
             <div class="hero-kid-wrap">
